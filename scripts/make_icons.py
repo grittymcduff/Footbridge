@@ -91,10 +91,6 @@ save(fav_png, 32, f'{IMG}/favicon-32.png')
 png(fav_png, 256).save(f'{ROOT}/public/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
 print('wrote public/favicon.ico')
 
-# Logo used on the home and privacy pages (no background; works on light pages).
-open(f'{IMG}/footbridge.svg', 'w').write(svg(bridge(NAVY, DAY_PIER, DAY_WATER, glow=(15, .18, 9, .24))))
-print('wrote public/img/footbridge.svg')
-
 # Notification badge: Android shows only the shape (white on transparent), so no lantern glow or water.
 badge = bridge('#FFFFFF', '#FFFFFF', '#FFFFFF', glow_fill=None, flame='#FFFFFF', lamp='#FFFFFF')
 save(svg(badge, None, scale=.9), 72, f'{IMG}/badge-72.png')
