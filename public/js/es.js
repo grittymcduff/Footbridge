@@ -514,6 +514,12 @@ window.ES_DICT = {
     'Recent activity': 'Actividad reciente',
     'Nothing yet.': 'Nada todavía.',
     'Next appointment': 'Próxima cita',
+    'Open my screen': 'Abrir mi pantalla',
+    'This phone or tablet needs to be approved': 'Hay que aprobar este teléfono o tableta',
+    'If you use Footbridge on another phone or tablet, open it there and it will ask to approve this one. Check that it shows this code:':
+      'Si usa Footbridge en otro teléfono o tableta, ábralo allí y le pedirá aprobar este. Confirme que muestre este código:',
+    'Or ask someone who helps care for you to send a new invite link.':
+      'O pida a alguien que le ayuda con su cuidado que le envíe un nuevo enlace de invitación.',
     "Connect {name}'s MyChart": 'Conectar el MyChart de {name}',
     'Connect MyChart': 'Conectar MyChart',
     'You sign in to MyChart: theirs, or your own if you have proxy access to their account. This device then reads their medicine list and allergies directly from MyChart, and you choose what to add.':

@@ -26,6 +26,7 @@ function render() {
   }
   C = P();
   S.cur = C.id;
+  if (caredFor()) view = 'p';
   LIVE?.beforeRender(C);
   ensureShared(C);
   if (LOCK && LOCK.cur === C.id) view = 'p';
@@ -88,7 +89,12 @@ function render() {
   sceneAfterRender();
   save();
 }
+// The person cared for, signed in on their own device, only ever gets their own screen.
+function caredFor() {
+  return LIVE?.role?.(C) === 'recipient';
+}
 document.getElementById('vC').onclick = () => {
+  if (caredFor()) return;
   view = 'c';
   render();
 };

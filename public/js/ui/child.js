@@ -14,7 +14,9 @@ function lockLine() {
   return LOCK
     ? `<div class="lockwho"><p style="margin:0">${by ? t('{who} locked this screen.', { who: `<b>${esc(by)}</b>` }) + ' ' + t('Ask {who} to unlock it.', { who: esc(by) }) : t('A caregiver locked this screen.')}</p>
   <p style="margin:8px 0 0">${ph ? `<a class="btn" href="tel:${esc(telNum(ph))}">${esc(t('Call {who}', { who: by }))}</a> ` : ''}<button class="ghost lockb" data-a="unlock">${kid ? 'Parent: unlock' : 'Caregiver: unlock'}</button></p></div>`
-    : `<p style="text-align:center;margin:8px 0 0"><button class="ghost lockb" data-a="lockSetup">Lock this screen</button></p>`;
+    : LIVE?.role?.(C) === 'recipient' // their own device: there's no caregiver side to lock away
+      ? ''
+      : `<p style="text-align:center;margin:8px 0 0"><button class="ghost lockb" data-a="lockSetup">Lock this screen</button></p>`;
 }
 function rKid() {
   const now = new Date(),

@@ -123,6 +123,12 @@ export async function start(PL) {
         .catch(() => {});
     return c;
   }
+  // Signed in only as a person cared for (every circle, open or still locked, has them as "recipient"):
+  // they get their own simple screen and never the caregiver side, its menus or its setup steps.
+  const caredOnly = () => {
+    const roles = [...[...entries.values()].map(e => e.circle.role), ...locked.map(c => c.role)];
+    return roles.length > 0 && roles.every(r => r === 'recipient');
+  };
   async function loadAll() {
     const me = await api.me();
     user = me.user;
@@ -315,6 +321,11 @@ export async function start(PL) {
       <div class="sso" style="margin-top:14px"><button class="pri">Agree and continue</button><button type="button" class="ghost" data-l="signout">No thanks, sign out</button></div></form>`;
     // home: choose who to open, add someone, or unlock on this device
     const people = [...entries.values()].map(e => e.local);
+    if (caredOnly())
+      return `${logo}<h1 id="gH">Welcome, ${esc(user.displayName)}</h1>${noteHtml()}
+      ${people.length ? `<div class="sso">${people.map(p => `<button class="pri" data-l="open" data-id="${esc(p.id)}">${esc(t('Open my screen'))}</button>`).join('')}</div>` : ''}
+      ${locked.length ? `<div class="lock" style="display:block"><b>${esc(t('This phone or tablet needs to be approved'))}</b><p style="margin:4px 0 0">${esc(t('If you use Footbridge on another phone or tablet, open it there and it will ask to approve this one. Check that it shows this code:'))}</p><p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p style="margin:0">${esc(t('Or ask someone who helps care for you to send a new invite link.'))}</p></div>` : ''}
+      <div class="sso" style="margin-top:14px"><button class="ghost" data-l="signout">Sign out</button></div>`;
     return `${logo}<h1 id="gH">Welcome, ${esc(user.displayName)}</h1>${noteHtml()}
       ${people.length ? `<p class="lead">Who would you like to open?</p><div class="sso">${people.map(p => `<button data-l="open" data-id="${esc(p.id)}">${esc(p.full)}</button>`).join('')}</div>` : `<p class="lead">Start by adding the person you help care for. You can invite the rest of the team next.</p>`}
       ${locked.length ? `<div class="lock" style="display:block"><b>${esc(t('This device needs to be approved'))}</b><p style="margin:4px 0 0">${esc(t('Open Footbridge on a device you already use. It will ask to approve this one. Check that it shows this code:'))}</p><p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p class="muted" style="margin:0;font-size:var(--fs-sm)">${esc(t('This screen updates by itself once you approve it.'))}</p></div>` : ''}
@@ -445,6 +456,7 @@ export async function start(PL) {
     }
     if (a === 'signout') return signOut();
     if (a === 'new') {
+      if (caredOnly()) return;
       PL.openPersonForm();
       return;
     }
@@ -615,6 +627,7 @@ export async function start(PL) {
     push,
     can: (C, s) => entries.get(C.id)?.circle.can(s) ?? true,
     role: C => entries.get(C.id)?.circle.role,
+    caredOnly,
     gate: renderGate,
     beforeRender,
     teamCard,
