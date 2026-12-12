@@ -186,7 +186,10 @@ ${BR}${LANTERN}${DECK}
   }
 
   window.FBScene = { svg, tod, weather, paint, data: town => cached(town)?.data || null, force: null };
-  // Keep the time of day current and refresh weather now and then.
+  // Draw every scene on the page once it has loaded, then keep the time of day current and
+  // refresh the weather now and then.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => paint());
+  else paint();
   setInterval(() => paint(), 5 * 60e3);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && paint());
 })();

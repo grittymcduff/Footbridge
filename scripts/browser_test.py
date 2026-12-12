@@ -40,6 +40,7 @@ with sync_playwright() as p:
     # --- Sarah sets up her mother ---
     sarah = page("Sarah"); sarah.goto(BASE + "/signin")
     sarah.wait_for_selector("#lDev")
+    ok(sarah.eval_on_selector(".fbhero", "e => !!e.querySelector('svg.fbs[data-tod]')"), "The sign-in screen shows the Footbridge scene")
     dev_sign_in(sarah, "Sarah " + RUN, check=True)
     sarah.wait_for_selector("[data-l=new]"); sarah.click("[data-l=new]")
     sarah.fill("#nN", "Mom"); sarah.fill("#nF", "Margaret Doyle"); sarah.fill("#nR", "Mother"); sarah.click("#fP .pri")
