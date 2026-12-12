@@ -48,7 +48,7 @@ function rOverviewKid() {
     .map(e => ({ e, n: nextOcc(e, ds(addD(T, 1))) }))
     .filter(x => x.n)
     .sort((a, b) => a.n.localeCompare(b.n))[0];
-  return `${glance()}${LIVE && !C.guardianConsent ? `<div class="alert" style="background:var(--warnbg);color:var(--ink)"><b>${esc(t('Please confirm you’re {name}’s parent or guardian.', { name: C.name }))}</b> ${esc(t('Breadbox keeps information about children only with a parent or guardian’s consent.'))} <button class="pri" data-a="guardian">${esc(t('Confirm'))}</button></div>` : ''}${sinceCard()}${claimsCard()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
+  return `${glance()}${LIVE && !C.guardianConsent ? `<div class="alert" style="background:var(--warnbg);color:var(--ink)"><b>${esc(t('Please confirm you’re {name}’s parent or guardian.', { name: C.name }))}</b> ${esc(t('Footbridge keeps information about children only with a parent or guardian’s consent.'))} <button class="pri" data-a="guardian">${esc(t('Confirm'))}</button></div>` : ''}${sinceCard()}${claimsCard()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
   <div class="hdacts"><button class="evb" data-a="newEvent">Add event</button><button class="pri" data-a="newChore">Add chore</button></div></div>
   ${upMsgCards()}
   ${dealCards()}
@@ -437,6 +437,7 @@ function rInfo() {
   return `<div class="hd"><div><h1>${kid ? 'Info' : 'Care info'} for ${esc(C.full)}</h1><p class="sub">${kid ? `School, health and family details in one place, plus who ${esc(C.name)} can call. Saves as you type.` : 'Everything the care team or a new helper needs in one place. Saves as you type.'}</p></div>${canSee('care') ? `<div class="hdacts"><button data-a="shER">Emergency sheet</button>${kid ? '' : '<button data-a="shVisit">Doctor visit summary</button>'}</div>` : ''}</div>
   <div class="cols"><div class="card"><div class="two"><div><label for="pN">Name shown on their screen</label><input id="pN" data-pf="name" value="${esc(C.name)}"></div><div><label for="pF">Full name</label><input id="pF" data-pf="full" value="${esc(C.full)}"></div></div>
   <label for="pR">How you're connected (optional)</label><input id="pR" data-pf="rel" value="${esc(C.rel)}" placeholder="${kid ? 'Son, daughter, grandchild…' : 'Parent, spouse, client, neighbor…'}">
+  ${kid ? '' : `<label for="pT">Town (optional)</label><input id="pT" data-pf="town" value="${esc(C.town || '')}" placeholder="Canton, CT" autocomplete="off"><p class="muted" style="font-size:var(--fs-xs);margin:4px 0 0">Shows the weather where ${esc(C.name)} lives in the picture on their screen. Only the town name is used, never a phone's location.</p>`}
   ${kid ? `<label class="chk" style="margin-top:12px;border-radius:var(--r-md)"><input type="checkbox" data-a="toggleMeds" ${C.useMeds ? 'checked' : ''}>Track medicines for ${esc(C.name)} (shows the Medications tab)</label>` : ''}
   ${
     canSee('care')
@@ -448,12 +449,12 @@ function rInfo() {
           .join('')
       : noAccess('Care info')
   }
-  <div class="acts" style="margin-top:16px"><button class="ghost" data-a="delPerson" style="color:var(--coral)">Remove ${esc(C.name)} from Breadbox</button></div></div>
+  <div class="acts" style="margin-top:16px"><button class="ghost" data-a="delPerson" style="color:var(--coral)">Remove ${esc(C.name)} from Footbridge</button></div></div>
   <div>${docsCard()}${
     (kid && !C.useMeds) || !canSee('care')
       ? ''
       : `<div class="card" style="margin-bottom:18px"><h2>Patient portals</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Links to ${esc(C.name)}'s MyChart or other health portals. Each health system usually has its own.</p>
-  <div class="soonb"><span class="soont">Coming soon</span><span><b>MyChart sync.</b> Connect ${esc(C.name)}'s MyChart once and Breadbox will bring in their medicine list and allergies automatically, with their permission.</span></div>
+  <div class="soonb"><span class="soont">Coming soon</span><span><b>MyChart sync.</b> Connect ${esc(C.name)}'s MyChart once and Footbridge will bring in their medicine list and allergies automatically, with their permission.</span></div>
   ${(C.portals ??= []).map(p => `<div class="ctc"><span><b>${esc(p.name)}</b>${p.note ? `<br><span class="muted" style="font-size:var(--fs-sm)">${esc(p.note)}</span>` : ''}<br><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener noreferrer" style="color:var(--indt);font-weight:700;overflow-wrap:anywhere">Open ${esc(hostOf(p.url))} ↗</a></span><button class="ghost" data-a="delPortal" data-id="${esc(p.id)}" style="align-self:start">Remove</button></div>`).join('') || '<p class="muted" style="margin:0 0 6px">None added yet.</p>'}
   <div class="two"><div><label for="ptN">Name</label><input id="ptN" placeholder="Hartford HealthCare MyChart"></div><div><label for="ptU">Web address</label><input id="ptU" inputmode="url" placeholder="https://mychart..."></div></div>
   <label for="ptO">Note (optional)</label><input id="ptO" placeholder="Who has proxy access, which doctors use it">
@@ -571,7 +572,7 @@ function rAlerts() {
       a.msg.text ||
       a.retryBy !== 'push' ||
       a.secondBy !== 'push';
-  return `<div class="hd"><div><h1>Alerts</h1><p class="sub">Who gets told what, and how. Texts and calls are sent by the Breadbox server and never include medicine names.</p></div><button data-a="testAlert">Send a test</button></div>
+  return `<div class="hd"><div><h1>Alerts</h1><p class="sub">Who gets told what, and how. Texts and calls are sent by the Footbridge server and never include medicine names.</p></div><button data-a="testAlert">Send a test</button></div>
   <div class="cols"><div class="card"><h2>For ${esc(C.name)}</h2>
    <div class="arow"><b>Medicine reminders</b><div class="chs">${chk('p.med.push', a.med.push, 'App notification')}${chk('p.med.text', a.med.text, 'Text message')}${chk('p.med.call', a.med.call, 'Phone call')}</div></div>
    <div class="arow"><b>If a dose isn't marked taken</b><div class="inl">After ${sel('p.retry', a.retry, [[0, 'never'], ...mins])} remind again by ${sel(

@@ -1,8 +1,8 @@
-# Breadbox written information security program
+# Footbridge written information security program
 
 Version 1.0 · Adopted December 8, 2026 · Review every 12 months, and after any breach or major change
 
-This program covers all personal information Breadbox handles. It includes the children's
+This program covers all personal information Footbridge handles. It includes the children's
 information security program required by the amended COPPA Rule (16 CFR 312.8), and it is the
 basis for meeting the FTC Health Breach Notification Rule (16 CFR 318) and Connecticut's data
 privacy and safeguards laws.
@@ -11,9 +11,9 @@ privacy and safeguards laws.
 
 ## 1. Who is responsible
 
-- **Program coordinator:** Timothy Cronin, owner and operator of Breadbox
-  (hello@breadboxcare.com). Responsible for carrying out, reviewing and updating this program.
-- Breadbox has no employees or contractors today. Before anyone else gets access to production
+- **Program coordinator:** Timothy Cronin, owner and operator of Footbridge
+  (hello@footbridgecare.com). Responsible for carrying out, reviewing and updating this program.
+- Footbridge has no employees or contractors today. Before anyone else gets access to production
   systems, source code with secrets, or support requests that include personal information, they
   must:
   - agree in writing to keep it confidential (required by Connecticut for consumer health data)
@@ -21,7 +21,7 @@ privacy and safeguards laws.
 
 ## 2. What information is held, and where
 
-| Information | Where | Readable by Breadbox? |
+| Information | Where | Readable by Footbridge? |
 |---|---|---|
 | Care information: medicines, appointments, contacts, notes, messages, children's chores, goals and messages | Cloudflare D1 (`circle_data`) | No. Encrypted on family devices with AES-256-GCM before upload |
 | Documents (insurance cards and other files) | Cloudflare D1 (`docs`) | No. Each file has its own key |
@@ -35,7 +35,7 @@ privacy and safeguards laws.
 | Request logs | Cloudflare | Standard web logs only |
 
 **Children's information** is held only inside the encrypted care information. It is never
-readable by Breadbox and never shared with third parties.
+readable by Footbridge and never shared with third parties.
 
 ## 3. Risk assessment
 
@@ -91,12 +91,12 @@ Reviewed at each annual review and before major features.
 |---|---|---|
 | Cloudflare | Hosting, database, logs | Account and membership data; care data only encrypted |
 | GitHub | Source code and deploys | No personal information |
-| Google / Apple | Optional sign-in | Only that the person signed in to Breadbox |
+| Google / Apple | Optional sign-in | Only that the person signed in to Footbridge |
 | Browser push services (Apple, Google, Mozilla) | Deliver notifications | No. Payloads are encrypted |
 | Epic (when connected) | Patient-directed record import | The patient's own request |
 
 Before adding a vendor that would see readable personal information, review its security and
-privacy terms. Make sure it can only use the data to provide its service to Breadbox. Update the
+privacy terms. Make sure it can only use the data to provide its service to Footbridge. Update the
 privacy policy before go-live.
 
 ## 5. Access list

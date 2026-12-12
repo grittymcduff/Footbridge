@@ -13,7 +13,7 @@ function rParent() {
     simple = lv === 'simple',
     adv = lv === 'advanced';
   const nd = d.find(x => x.st === 'due' || x.st === 'bad') || d.find(x => x.st === 'up');
-  return `${homeLevelBar()}<div class="phead"><div><h1>${greet}, ${esc(C.name)}</h1><div style="font-size:1.1em">${now.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</div></div>
+  return `${homeLevelBar()}<div class="phead"><div class="pscene" data-fbscene data-calm data-town="${esc(C.town || '')}"></div><div class="pgreet"><h1>${greet}, ${esc(C.name)}</h1><div style="font-size:1.1em">${now.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</div></div>
   <div style="text-align:end"><div class="clock">${fmtT(pad(h) + ':' + pad(now.getMinutes()))}</div><div class="size" role="group" aria-label="Text size">${[
     [1, 'A'],
     [1.2, 'A+'],
@@ -21,6 +21,7 @@ function rParent() {
   ]
     .map(([z, l]) => `<button data-a="zoom" data-z="${z}" aria-pressed="${zoom === z}">${l}</button>`)
     .join('')}</div></div></div>
+  <p class="wxnote" id="wxNote"${wxNoteText() ? '' : ' hidden'}>${esc(wxNoteText())}</p>
   ${pend
     .map(m => {
       const ph = IS_PHONE ? telNum(phoneFor(m.from)) : '';
@@ -106,3 +107,50 @@ function lowMedsCard() {
   return `<div class="pcard"><h2>${esc(t('Running low'))}</h2>${low.map(m => `<p style="margin:0 0 6px">${esc(t('{med}: about {n} days left. Your family can see this too.', { med: m.name, n: daysLeft(m) }))}</p>`).join('')}</div>`;
 }
 // (The homeLevel button is handled in more.js, which loads after the TX table exists.)
+
+/* ---------- the Footbridge scene and the weather note (js/scene.js) ---------- */
+// The top bar shows the weather where the person looking lives: the caregiver's own town on the
+// caregiver side, the cared-for person's town on their screen. No town: plain day or night.
+function sceneAfterRender() {
+  if (typeof FBScene === 'undefined') return;
+  const top = document.getElementById('topScene');
+  if (top) top.dataset.town = (view === 'p' ? C?.town : S.mine?.[S.me]?.town) || '';
+  FBScene.paint().then(() => {
+    const el = document.getElementById('wxNote'),
+      txt = wxNoteText();
+    if (el && el.textContent !== txt) {
+      el.textContent = txt;
+      el.hidden = !txt;
+    }
+  });
+}
+// One calm line about rain or snow later today, tied to today's next appointment when they overlap.
+// Nothing is said when the day looks dry.
+function wxNoteText() {
+  if (typeof FBScene === 'undefined' || !C?.town || isKid()) return '';
+  const w = FBScene.data(C.town);
+  if (!w?.hours?.length) return '';
+  const now = new Date(),
+    day = today,
+    wet = h => (h.wx === 'rain' || h.wx === 'snow') && (h.pop == null || h.pop >= 40);
+  const hours = w.hours.filter(
+    h => h.t.slice(0, 10) === day && +h.t.slice(11, 13) >= now.getHours() && +h.t.slice(11, 13) <= 21,
+  );
+  const first = hours.find(wet);
+  if (!first) return '';
+  const hr = +first.t.slice(11, 13),
+    kind = first.wx === 'snow' ? 'Snow' : 'Rain';
+  const when =
+    hr === now.getHours() ? 'right now' : hr < 12 ? 'this morning' : hr < 17 ? 'this afternoon' : 'this evening';
+  const lead = t(`${kind} ${when}.`);
+  const appt = C.appts
+    .filter(a => a.date === day && a.time >= pad(now.getHours()) + ':' + pad(now.getMinutes()))
+    .sort((a, b) => a.time.localeCompare(b.time))
+    .find(a => hours.some(h => wet(h) && Math.abs(+h.t.slice(11, 13) - +a.time.slice(0, 2)) <= 1));
+  if (!appt) return lead;
+  const tip =
+    kind === 'Snow'
+      ? t('Dress warmly and leave extra time for your {time} appointment.', { time: fmtT(appt.time) })
+      : t('Take an umbrella to your {time} appointment.', { time: fmtT(appt.time) });
+  return (lead + ' ' + tip).replace(/\.\.$/, '.'); // "p. m." already ends with a period
+}

@@ -1,0 +1,506 @@
+/* The Footbridge scene (js/scene.js): the bridge at dawn, day, dusk or night, in clear weather,
+   overcast, rain, snow or fog. Colors follow the Footbridge icon designs.
+   data-tod and data-wx on the <svg> pick the look. .calm moves slower and softer.
+   Every animation stops with Reduce Motion. */
+.fbs {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --k: 1;
+  /* night, clear (the default) */
+  --sk1: #1b3447;
+  --sk2: #1b3447;
+  --br: #f3ebdd;
+  --pier: #5d7890;
+  --wt: #6e9db8;
+  --c0: #ffffff;
+  --c1: #34495b;
+  --c2: #2c4053;
+  --c3: #3a4f61;
+  --go1: 0.16;
+  --go2: 0.22;
+  --gs: 1;
+  --drop: #9fb6c6;
+  --ring: #8ca6b8;
+  --fogc: #ffffff;
+  --fogo: 0.2;
+  --snowc: #ffffff;
+}
+.fbs.calm {
+  --k: 1.8;
+}
+/* ---- time of day, clear sky ---- */
+.fbs[data-tod='day'] {
+  --sk1: #d6e7f0;
+  --sk2: #d6e7f0;
+  --br: #1b3447;
+  --pier: #8aa0b2;
+  --wt: #3f7596;
+  --go1: 0.18;
+  --go2: 0.24;
+  --gs: 0.9;
+}
+.fbs[data-tod='dawn'] {
+  --sk1: #f2d6c6;
+  --sk2: #d6e7f0;
+  --br: #1b3447;
+  --pier: #8aa0b2;
+  --wt: #3f7596;
+  --c0: #fbeee6;
+  --go1: 0.2;
+  --go2: 0.26;
+  --gs: 0.95;
+}
+.fbs[data-tod='dusk'] {
+  --sk1: #8696b6;
+  --sk2: #f0c4a6;
+  --br: #1b3447;
+  --pier: #6f86a0;
+  --wt: #34607e;
+  --c0: #f6dccb;
+  --go1: 0.22;
+  --go2: 0.3;
+}
+/* ---- weather by daylight (dawn, day and dusk) ---- */
+.fbs:not([data-tod='night'])[data-wx='overcast'] {
+  --sk1: #b9c6cf;
+  --sk2: #b9c6cf;
+  --br: #24394a;
+  --pier: #7d8e9b;
+  --wt: #55758a;
+  --c1: #e6ebef;
+  --c2: #d3dbe1;
+  --c3: #eef2f4;
+  --go1: 0.13;
+  --go2: 0.2;
+  --gs: 1;
+}
+.fbs:not([data-tod='night'])[data-wx='rain'] {
+  --sk1: #8fa3b0;
+  --sk2: #8fa3b0;
+  --br: #1f3446;
+  --pier: #6f8291;
+  --wt: #3e6680;
+  --c1: #6f8391;
+  --c2: #7e909d;
+  --c3: #667a88;
+  --go1: 0.16;
+  --go2: 0.24;
+  --gs: 1;
+  --drop: #eaf2f7;
+  --ring: #dce8f0;
+}
+.fbs:not([data-tod='night'])[data-wx='snow'] {
+  --sk1: #c9d6df;
+  --sk2: #c9d6df;
+  --br: #22384a;
+  --pier: #7d93a5;
+  --wt: #4e7590;
+  --go1: 0.16;
+  --go2: 0.22;
+  --gs: 1;
+}
+.fbs:not([data-tod='night'])[data-wx='fog'] {
+  --sk1: #a9b8c1;
+  --sk2: #a9b8c1;
+  --br: #3b5264;
+  --pier: #8c9ca8;
+  --wt: #6d8798;
+  --go1: 0.22;
+  --go2: 0.3;
+  --gs: 1.35;
+  --fogo: 0.42;
+}
+/* ---- weather at night ---- */
+.fbs[data-tod='night'][data-wx='overcast'] {
+  --sk1: #1e3243;
+  --sk2: #1e3243;
+  --br: #e4dccd;
+  --pier: #4e6578;
+}
+.fbs[data-tod='night'][data-wx='rain'] {
+  --sk1: #172a39;
+  --sk2: #172a39;
+  --br: #ddd5c6;
+  --pier: #4b6175;
+  --wt: #557d96;
+  --c1: #2a3e4f;
+  --c2: #324657;
+  --c3: #263949;
+}
+.fbs[data-tod='night'][data-wx='snow'] {
+  --sk1: #22384b;
+  --sk2: #2c4459;
+  --snowc: #ffffff;
+}
+.fbs[data-tod='night'][data-wx='fog'] {
+  --sk1: #2e4253;
+  --sk2: #2e4253;
+  --br: #c3cbd1;
+  --pier: #55697a;
+  --go1: 0.26;
+  --go2: 0.34;
+  --gs: 1.35;
+  --fogo: 0.22;
+}
+
+/* ---- drawing ---- */
+.fbs .sk1 {
+  stop-color: var(--sk1);
+}
+.fbs .sk2 {
+  stop-color: var(--sk2);
+}
+.fbs .sb {
+  fill: none;
+  stroke: var(--br);
+  stroke-linecap: round;
+}
+.fbs .w5 {
+  stroke-width: 5;
+}
+.fbs .w3 {
+  stroke-width: 3;
+}
+.fbs .w25 {
+  stroke-width: 2.5;
+}
+.fbs .pier {
+  fill: var(--pier);
+}
+.fbs .wave {
+  fill: none;
+  stroke: var(--wt);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.fbs .wave2 {
+  opacity: 0.5;
+}
+.fbs .lamp {
+  fill: #f5b94a;
+}
+.fbs .flame {
+  fill: #ffe6a6;
+}
+.fbs .glow {
+  fill: #f5b94a;
+}
+.fbs .g1 {
+  opacity: var(--go1);
+}
+.fbs .g2 {
+  opacity: var(--go2);
+}
+.fbs .glowg {
+  transform: scale(var(--gs));
+  transform-origin: 50px 40px;
+}
+.fbs .cf0 {
+  fill: var(--c0);
+}
+.fbs .cf1 {
+  fill: var(--c1);
+}
+.fbs .cf2 {
+  fill: var(--c2);
+}
+.fbs .cf3 {
+  fill: var(--c3);
+}
+.fbs .ff {
+  fill: #ffe08a;
+}
+.fbs .snowcap {
+  fill: none;
+  stroke: var(--snowc);
+  stroke-linecap: round;
+}
+.fbs .flake {
+  fill: var(--snowc);
+}
+.fbs .drop {
+  stroke: var(--drop);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.fbs .ring {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 0.9;
+}
+.fbs .fog {
+  fill: var(--fogc);
+  opacity: var(--fogo);
+}
+.fbs .fog2 {
+  opacity: calc(var(--fogo) * 0.9);
+}
+.fbs .fog3 {
+  opacity: calc(var(--fogo) * 0.6);
+}
+
+/* ---- what shows when ---- */
+.fbs .fair,
+.fbs .wxc,
+.fbs .flies,
+.fbs .ffs,
+.fbs .rain,
+.fbs .snow,
+.fbs .snowcap,
+.fbs .fogs {
+  display: none;
+}
+.fbs:not([data-tod='night'])[data-wx='clear'] .fair,
+.fbs[data-wx='overcast'] .wxc,
+.fbs[data-wx='rain'] .wxc,
+.fbs[data-tod='day']:is([data-wx='clear'], [data-wx='overcast']) .flies,
+.fbs:not([data-tod]) .ffs,
+.fbs:is([data-tod='night'], [data-tod='dusk']):is([data-wx='clear'], [data-wx='overcast'], [data-wx='fog']) .ffs,
+.fbs[data-wx='rain'] .rain,
+.fbs[data-wx='snow'] .snow,
+.fbs[data-wx='snow'] .snowcap,
+.fbs[data-wx='fog'] .fogs {
+  display: inline;
+}
+/* softer on the cared-for person's screen: fewer drops and flakes */
+.fbs.calm .odd {
+  display: none;
+}
+
+/* ---- motion: every scene shares one clock (--ph), each part has its own delay (--d) ---- */
+.fbs .glow,
+.fbs .ring,
+.fbs .wing {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fbs .glow {
+  animation: fbPulse calc(var(--k) * 3.6s) ease-in-out calc(var(--ph, 0s) + var(--d, 0s)) infinite;
+}
+.fbs .flame {
+  animation: fbFlick calc(var(--k) * 1.7s) ease-in-out var(--ph, 0s) infinite;
+}
+.fbs .wave {
+  animation: fbWave calc(var(--k) * 4.5s) ease-in-out var(--ph, 0s) infinite;
+}
+.fbs .wave2 {
+  --d: -2.2s;
+  animation-delay: calc(var(--ph, 0s) - 2.2s);
+}
+.fbs .cloud {
+  animation: fbCloud calc(var(--k) * 16s) ease-in-out var(--ph, 0s) infinite;
+}
+.fbs .cloud2 {
+  animation-duration: calc(var(--k) * 20s);
+  animation-delay: calc(var(--ph, 0s) - 7s);
+}
+.fbs .cloud3 {
+  animation-duration: calc(var(--k) * 24s);
+  animation-delay: calc(var(--ph, 0s) - 12s);
+}
+.fbs .ff {
+  animation: fbFly calc(var(--k) * 6s) ease-in-out var(--ph, 0s) infinite;
+}
+.fbs .ff2 {
+  animation-duration: calc(var(--k) * 7.5s);
+  animation-delay: calc(var(--ph, 0s) - 2.5s);
+}
+.fbs .ff3 {
+  animation-duration: calc(var(--k) * 5.5s);
+  animation-delay: calc(var(--ph, 0s) - 4s);
+}
+.fbs .wing {
+  animation: fbFlap calc(var(--k) * 0.45s) ease-in-out var(--ph, 0s) infinite;
+}
+.fbs.calm .wing {
+  animation-duration: 0.9s;
+}
+.fbs .bf1 {
+  animation: fbB1 calc(var(--k) * 12s) ease-in-out var(--ph, 0s) infinite;
+}
+.fbs .bf2 {
+  animation: fbB2 calc(var(--k) * 9s) ease-in-out calc(var(--ph, 0s) - 3s) infinite;
+}
+.fbs .drop {
+  animation: fbRain calc(var(--k) * 1.1s) linear calc(var(--ph, 0s) + var(--d, 0s)) infinite;
+}
+.fbs .ring {
+  animation: fbRing calc(var(--k) * 1.5s) ease-out calc(var(--ph, 0s) + var(--d, 0s)) infinite;
+}
+.fbs .flake {
+  animation: fbSnow calc(var(--k) * 7s) linear calc(var(--ph, 0s) + var(--d, 0s)) infinite;
+}
+.fbs .fog {
+  animation: fbFog calc(var(--k) * 11s) ease-in-out var(--ph, 0s) infinite;
+}
+.fbs .fog2 {
+  animation-duration: calc(var(--k) * 14s);
+  animation-delay: calc(var(--ph, 0s) - 5s);
+}
+.fbs .fog3 {
+  animation-duration: calc(var(--k) * 17s);
+  animation-delay: calc(var(--ph, 0s) - 9s);
+}
+@keyframes fbPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes fbFlick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.7;
+  }
+  44% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.8;
+  }
+}
+@keyframes fbFly {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(4px, -3px);
+    opacity: 0.35;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(8px, 1px);
+    opacity: 0;
+  }
+}
+@keyframes fbWave {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+@keyframes fbCloud {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+}
+@keyframes fbFlap {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.3);
+  }
+}
+@keyframes fbB1 {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(6px, -5px);
+  }
+  50% {
+    transform: translate(10px, 1px);
+  }
+  75% {
+    transform: translate(3px, 4px);
+  }
+}
+@keyframes fbB2 {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(-6px, -4px);
+  }
+  60% {
+    transform: translate(-2px, 5px);
+  }
+}
+@keyframes fbRain {
+  0% {
+    transform: translate(0, -12px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-6px, 36px);
+    opacity: 0;
+  }
+}
+@keyframes fbRing {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes fbSnow {
+  0% {
+    transform: translate(0, -8px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(3px, 26px);
+  }
+  100% {
+    transform: translate(-2px, 62px);
+    opacity: 0;
+  }
+}
+@keyframes fbFog {
+  0%,
+  100% {
+    transform: translateX(-7px);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fbs * {
+    animation: none !important;
+  }
+  .fbs .ff {
+    opacity: 0.8;
+  }
+  .fbs .ring {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .fbs {
+    forced-color-adjust: none;
+  }
+}

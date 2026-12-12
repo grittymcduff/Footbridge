@@ -85,6 +85,7 @@ function render() {
     if (skin) par.style.colorScheme = '';
     document.getElementById('pMain').innerHTML = kid ? rKid() : rParent();
   }
+  sceneAfterRender();
   save();
 }
 document.getElementById('vC').onclick = () => {
@@ -126,7 +127,7 @@ document.addEventListener('input', e => {
     C.info[k] = e.target.value;
     save();
   }
-  if (f && (f === 'rel' || e.target.value.trim())) {
+  if (f && (f === 'rel' || f === 'town' || e.target.value.trim())) {
     C[f] = e.target.value.trim();
     save();
     document.getElementById('vP').textContent = C.name + "'s view";
@@ -134,6 +135,10 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('change', e => {
+  if (e.target.dataset?.pf === 'town') {
+    sceneAfterRender();
+    return;
+  }
   if (e.target.dataset?.change === 'heroName') {
     (C.look ??= {}).heroName = e.target.value.trim().slice(0, 20);
     render();
@@ -391,8 +396,8 @@ document.addEventListener('click', e => {
             toast(
               CHL[k] + ' to ' + C.name,
               k === 'call'
-                ? '"Hi ' + C.name + ', this is Breadbox. It is time for your medicine. Press 1 if you have taken it."'
-                : 'Breadbox: Time for your medicine. Open the app to check it off.',
+                ? '"Hi ' + C.name + ', this is Footbridge. It is time for your medicine. Press 1 if you have taken it."'
+                : 'Footbridge: Time for your medicine. Open the app to check it off.',
             );
         }, i * 700),
       );
@@ -523,7 +528,7 @@ document.addEventListener('click', e => {
       if (LIVE) return LIVE.confirmRemove(C);
       if (S.people.length < 2) {
         openM(
-          `<h2>Can't remove</h2><p>Breadbox needs at least one person. Add someone else first.</p><div class="acts"><button class="pri" data-a="close">OK</button></div>`,
+          `<h2>Can't remove</h2><p>Footbridge needs at least one person. Add someone else first.</p><div class="acts"><button class="pri" data-a="close">OK</button></div>`,
         );
         return;
       }
@@ -552,7 +557,7 @@ document.addEventListener('click', e => {
     zoom: () => {
       zoom = +b.dataset.z;
       try {
-        localStorage.setItem('bb-z', zoom);
+        localStorage.setItem('fb-z', zoom);
       } catch (e) {}
       render();
     },
@@ -605,7 +610,7 @@ function startTry() {
   bar.innerHTML =
     '<span><b>Demo</b> with sample people and data. Look around and try anything; nothing here is saved.</span><a href="/signin">Sign in to start</a>';
   document.body.prepend(bar);
-  document.title = 'Breadbox demo';
+  document.title = 'Footbridge demo';
   const so = document.querySelector('.signout');
   if (so) so.textContent = 'Leave demo';
   render();
@@ -629,7 +634,7 @@ function startTry() {
   render();
 })();
 
-// Easter egg: on a child's screen, tapping the breadbox logo 5 times quickly unlocks the
+// Easter egg: on a child's screen, tapping the bridge logo 5 times quickly unlocks the
 // secret Hero HQ theme (it then also appears in their Customize sheet).
 {
   let taps = [];

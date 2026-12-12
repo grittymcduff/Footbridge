@@ -1,4 +1,4 @@
-name = "breadbox"
+name = "footbridge"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
@@ -12,17 +12,21 @@ not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "breadbox"
-database_id = "63a3894d-9c7e-4e49-be9d-b9e3e1ad17a1"
+database_name = "footbridge"
+database_id = "e1d5ea91-91bd-4ef9-b13e-9d45b46e104b"
 
 [vars]
-APP_NAME = "Breadbox"
+APP_NAME = "Footbridge"
 # Comma-separated OAuth client IDs that may sign in (web + iOS + Android).
 GOOGLE_CLIENT_IDS = "694648645922-1g455piqo4r1plqgceul61u3vds2qot2.apps.googleusercontent.com"
 # Apple Services ID (web) and bundle ID (iOS app), comma-separated.
 APPLE_CLIENT_IDS = ""
 # Only for local testing: allows POST /api/auth/dev. Never set in production.
 ALLOW_DEV_LOGIN = "false"
+
+# Weather for the Footbridge scene comes from Open-Meteo (free for non-commercial use). Once Footbridge is
+# commercial, add the secret OPEN_METEO_KEY (a paid Open-Meteo plan) and the same lookups use it.
+# Only for local testing: WEATHER_FAKE = "true" makes up the weather from the town's name.
 
 # Optional secret: SESSION_SECRET (32+ characters) signs sign-in sessions.
 # If it isn't set, the server makes its own key on first run and keeps it in the database.

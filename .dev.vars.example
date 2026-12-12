@@ -1,1 +1,3 @@
 ALLOW_DEV_LOGIN="true"
+# Made-up weather for local testing: a town named "Rainville" rains, "Snowfield" snows, and so on.
+WEATHER_FAKE="true"

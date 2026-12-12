@@ -343,7 +343,7 @@ ok(
   const tj = targets.find(x => x.subId === sub.id);
   ok(!!tj, "Sarah's app can see James's notification key to encrypt for him");
   const { encryptPush } = await import('../public/js/vault.js');
-  const body = await encryptPush(tj.p256dh, tj.auth, { title: 'Breadbox', body: 'Sarah is covering Tuesday' });
+  const body = await encryptPush(tj.p256dh, tj.auth, { title: 'Footbridge', body: 'Sarah is covering Tuesday' });
   await sarah.raw('POST', `/circles/${circle.id}/push`, { items: [{ subId: sub.id, body }] });
   await new Promise(r => setTimeout(r, 300));
   const msg = got[0];
@@ -500,6 +500,18 @@ ok(await expectError(sarah.me(), 401), 'Deleted account is signed out');
   );
   ok(!!(await start('other-' + addr)).devLink, 'Another address still gets its link');
   ok(a[0].devLink.startsWith(BASE + '/signin#email-token='), 'The link points back at this site');
+}
+
+// Weather for the scene: looked up by town name, no sign-in needed, odd input refused.
+{
+  const wx = town => fetch(BASE + '/api/weather?town=' + encodeURIComponent(town));
+  const r = await wx('Rainville, CT'),
+    w = await r.json();
+  ok(
+    r.ok && w.now?.wx === 'rain' && /^\d\d:\d\d$/.test(w.sun?.rise) && w.hours?.length > 0,
+    'Weather comes back for a town',
+  );
+  ok((await wx('<script>')).status === 400 && (await wx('')).status === 400, 'Weather refuses an odd town name');
 }
 
 console.log(failures ? `\n${failures} failed` : '\nAll checks passed');

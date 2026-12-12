@@ -95,7 +95,7 @@ export function createTeam(ctx) {
       }
       if (b.dataset.l === 'newCode') {
         PL.openM(
-          `<h2>Make a new recovery code?</h2><p>Breadbox doesn't keep recovery codes, so it can't show the old one again. A new code replaces it, and the old one stops working.</p><div class="acts"><button data-a="close">Cancel</button><button class="pri" data-l="newCodeOk">Make a new code</button></div>`,
+          `<h2>Make a new recovery code?</h2><p>Footbridge doesn't keep recovery codes, so it can't show the old one again. A new code replaces it, and the old one stops working.</p><div class="acts"><button data-a="close">Cancel</button><button class="pri" data-l="newCodeOk">Make a new code</button></div>`,
         );
       }
       if (b.dataset.l === 'newCodeOk') {
@@ -137,7 +137,7 @@ export function createTeam(ctx) {
       }
       if (b.dataset.l === 'rmMember') {
         PL.openM(
-          `<h2>Remove ${esc(b.dataset.n)}?</h2><p>They'll lose access to ${esc(C.name)}'s care info in Breadbox.</p><div class="acts"><button data-a="close">Keep</button><button class="pri" data-l="rmMemberOk" data-u="${esc(b.dataset.u)}">Remove</button></div>`,
+          `<h2>Remove ${esc(b.dataset.n)}?</h2><p>They'll lose access to ${esc(C.name)}'s care info in Footbridge.</p><div class="acts"><button data-a="close">Keep</button><button class="pri" data-l="rmMemberOk" data-u="${esc(b.dataset.u)}">Remove</button></div>`,
         );
       }
       if (b.dataset.l === 'rmMemberOk') {
@@ -189,7 +189,7 @@ export function createTeam(ctx) {
 
   function showRecovery(C, code, isNew, upgrade) {
     PL.openM(`<h2>${isNew ? `Save ${esc(C.name)}'s recovery code` : 'Recovery code'}</h2>
-      ${upgrade ? `<p><b>${esc(t('Breadbox upgraded how care info is locked: each section now has its own key, so you can choose who sees what. This is a new recovery code; the old one no longer works.'))}</b></p>` : ''}
+      ${upgrade ? `<p><b>${esc(t('Footbridge upgraded how care info is locked: each section now has its own key, so you can choose who sees what. This is a new recovery code; the old one no longer works.'))}</b></p>` : ''}
       <p>This is the only way to unlock ${esc(C.name)}'s care info if everyone on the team loses their devices. Write it down or keep it in a password manager. It only works for owners and caregivers on the team.</p>
       <input id="recCode" readonly value="${esc(code)}" style="font:600 var(--fs-lg)/1.4 ui-monospace,monospace;letter-spacing:.04em">
       <div class="acts"><button data-l="copy" data-t="recCode">Copy</button><button class="pri" data-a="close">${isNew ? "I've saved it" : 'Done'}</button></div>`);

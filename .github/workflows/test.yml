@@ -21,7 +21,7 @@ jobs:
         run: npm run check
       - name: Start a local server
         run: |
-          echo 'ALLOW_DEV_LOGIN="true"' > .dev.vars
+          printf 'ALLOW_DEV_LOGIN="true"\nWEATHER_FAKE="true"\n' > .dev.vars
           npx wrangler dev --port 8787 > wrangler.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8787/api/config > /dev/null && exit 0; sleep 1; done
           cat wrangler.log; exit 1
@@ -52,6 +52,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: One-time move of the demo accounts from the old breadbox database
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then exit 0; fi
+          if npx wrangler d1 execute footbridge --remote --json --command "SELECT name FROM sqlite_master WHERE type='table' AND name='users'" | grep -q '"users"'; then
+            echo "The footbridge database already has data: nothing to move."
+          else
+            npx wrangler d1 export breadbox --remote --output old.sql
+            npx wrangler d1 execute footbridge --remote --yes --file old.sql
+            echo "Moved the old data into the footbridge database."
+          fi
       - name: Deploy to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

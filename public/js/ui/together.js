@@ -141,7 +141,7 @@ const noAccess = what =>
 /* ---------- since you last looked ---------- */
 // Kept per device and per person signed in: the first time you open someone in a session,
 // what happened since your previous visit is shown, until you tap "Got it".
-const SEEN_KEY = 'bb-seen',
+const SEEN_KEY = 'fb-seen',
   seenBase = {};
 function sinceBase() {
   const k = S.me + '|' + C.id;
@@ -294,7 +294,7 @@ function rTeam() {
   ${
     !canSee('money')
       ? `<section class="card"><h2>Shared expenses</h2>${noAccess('Expenses')}</section>`
-      : `<section class="card" aria-labelledby="exH"><h2 id="exH">Shared expenses</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Optional. Log what you spend on their care and Breadbox works out who owes whom.</p>
+      : `<section class="card" aria-labelledby="exH"><h2 id="exH">Shared expenses</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Optional. Log what you spend on their care and Footbridge works out who owes whom.</p>
    <div class="grid" style="margin-bottom:12px"><div class="card kpi"><b>${money(spent)}</b><span>spent this month</span></div></div>
    <h3 class="sinceh3" style="margin-top:0">Settling up</h3>
    ${owe.length ? owe.map(x => `<div class="task"><div>${oweTxt(x)}</div><div class="acts"><button data-a="tmSettle" data-f="${esc(x.from)}" data-t="${esc(x.to)}" data-c="${x.cents}">Mark paid</button></div></div>`).join('') : '<p class="muted">Everyone is even.</p>'}
@@ -398,7 +398,7 @@ const MEDICAL =
 /* ---------- printable sheets ---------- */
 const infoOf = (k, p = C) => (p.info?.[k] || '').trim();
 function sheetHead(title, p = C) {
-  return `<div class="shtop"><div><div class="shkind">${title}</div><div class="shname">${esc(p.full)}</div>${infoOf('Date of birth', p) ? `<div>${t('Date of birth')}: <b>${esc(infoOf('Date of birth', p))}</b></div>` : ''}</div><div class="shmeta">${t('Updated')} ${esc(T.toLocaleDateString(LOC(), { month: 'long', day: 'numeric', year: 'numeric' }))}<br>Breadbox</div></div>`;
+  return `<div class="shtop"><div><div class="shkind">${title}</div><div class="shname">${esc(p.full)}</div>${infoOf('Date of birth', p) ? `<div>${t('Date of birth')}: <b>${esc(infoOf('Date of birth', p))}</b></div>` : ''}</div><div class="shmeta">${t('Updated')} ${esc(T.toLocaleDateString(LOC(), { month: 'long', day: 'numeric', year: 'numeric' }))}<br>Footbridge</div></div>`;
 }
 const medRows = (p = C, extra) =>
   p.meds.length
@@ -424,7 +424,7 @@ function emergencyHTML(p = C) {
   )}
   ${shSec(t('Doctors'), infoOf('Doctors', p) ? `<p>${lines(infoOf('Doctors', p))}</p>` : '')}</div>
   <div class="shrow">${shSec(t('Insurance'), infoOf('Insurance', p) ? `<p>${lines(infoOf('Insurance', p))}</p>` : '')}${shSec(t('Preferred hospital'), infoOf('Preferred hospital', p) ? `<p>${lines(infoOf('Preferred hospital', p))}</p>` : '')}</div>
-  ${shSec(t('Documents on file'), docs.length ? `<p>${docs.map(x => esc(t(x))).join(' · ')}</p><p class="shsmall">${t('Copies are kept in the Breadbox app. Ask anyone on the call list above.')}</p>` : '')}
+  ${shSec(t('Documents on file'), docs.length ? `<p>${docs.map(x => esc(t(x))).join(' · ')}</p><p class="shsmall">${t('Copies are kept in the Footbridge app. Ask anyone on the call list above.')}</p>` : '')}
   ${shSec(t('Important notes'), infoOf('Notes', p) ? `<p>${lines(infoOf('Notes', p))}</p>` : '')}
   <p class="shfoot">${t('Keep one on the fridge and one in the glove box or wallet. Print a fresh copy whenever medicines change.')}</p></div>`;
 }

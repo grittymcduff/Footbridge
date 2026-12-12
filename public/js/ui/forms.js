@@ -185,8 +185,8 @@ function lockSetup() {
 <p>${esc(C.name)} will only see their own screen on this device. Choose a PIN that only you know; you'll need it to unlock. The lock screen will say you set it, so ${esc(C.name)} knows who to ask.</p>
 <form id="fL"><div class="two"><div><label for="lP1">PIN (4 to 8 digits)</label><input id="lP1" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="off" type="password"></div><div><label for="lP2">PIN again</label><input id="lP2" inputmode="numeric" required autocomplete="off" type="password"></div></div>
 <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Stop them leaving the app too (recommended)</summary>
-<p style="font-size:var(--fs-md)"><b>iPhone or iPad:</b> Settings → Accessibility → Guided Access. Turn it on and set a passcode. Open Breadbox, then triple-click the side button (or Home button) and tap Start. Triple-click again and enter the passcode to end it.</p>
-<p style="font-size:var(--fs-md)"><b>Android:</b> Settings → Security (or Security &amp; privacy → More) → App pinning, and turn it on. Open Breadbox, open your recent apps, tap the app's icon and choose Pin. Menu names vary a little by phone.</p></details>
+<p style="font-size:var(--fs-md)"><b>iPhone or iPad:</b> Settings → Accessibility → Guided Access. Turn it on and set a passcode. Open Footbridge, then triple-click the side button (or Home button) and tap Start. Triple-click again and enter the passcode to end it.</p>
+<p style="font-size:var(--fs-md)"><b>Android:</b> Settings → Security (or Security &amp; privacy → More) → App pinning, and turn it on. Open Footbridge, open your recent apps, tap the app's icon and choose Pin. Menu names vary a little by phone.</p></details>
 <div class="acts"><button type="button" data-a="close">Cancel</button><button class="pri">Lock</button></div></form>`);
   document.getElementById('fL').onsubmit = async e => {
     e.preventDefault();
@@ -196,7 +196,7 @@ function lockSetup() {
     if (!b.reportValidity()) return;
     LOCK = { cur: C.id, h: await pinHash(a.value), by: S.me, at: Date.now() };
     try {
-      localStorage.setItem('bb-lock', JSON.stringify(LOCK));
+      localStorage.setItem('fb-lock', JSON.stringify(LOCK));
     } catch (err) {}
     closeM();
     view = 'p';
@@ -215,7 +215,7 @@ function unlockForm() {
     }
     LOCK = null;
     try {
-      localStorage.removeItem('bb-lock');
+      localStorage.removeItem('fb-lock');
     } catch (err) {}
     closeM();
     view = 'c';
@@ -223,6 +223,7 @@ function unlockForm() {
   };
 }
 async function pinHash(pin) {
+  // Salt kept from the app's earlier name so existing PINs keep working.
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('breadbox-lock:' + pin));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
@@ -235,7 +236,7 @@ function personForm() {
 <div class="two"><div><label for="nN">Name shown on their screen</label><input id="nN" required placeholder="Dad, Aunt Rose, Mr. Lee"></div><div><label for="nF">Full name</label><input id="nF"></div></div>
 <label for="nR">How you're connected (optional)</label><input id="nR" placeholder="Parent, spouse, client, neighbor…">
 <div id="nKp" hidden><label for="nPh">Your phone number</label><input id="nPh" inputmode="tel" autocomplete="tel" placeholder="So they can call or text you from their screen"></div>
-<div id="nKc" hidden class="agree"><label class="chk"><input type="checkbox" id="nGc"><span>${esc(t("I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Breadbox keeping what my child and I add, as it describes."))} <a href="/privacy#children" target="_blank" rel="noopener">${esc(t("Children's privacy notice"))}</a></span></label></div>
+<div id="nKc" hidden class="agree"><label class="chk"><input type="checkbox" id="nGc"><span>${esc(t("I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Footbridge keeping what my child and I add, as it describes."))} <a href="/privacy#children" target="_blank" rel="noopener">${esc(t("Children's privacy notice"))}</a></span></label></div>
 <div class="acts"><button type="button" data-a="close">Cancel</button><button class="pri">Add</button></div></form>`);
   const kd = () => document.querySelector('#fP [name=nK]:checked').value === 'child';
   document.querySelectorAll('#fP [name=nK]').forEach(
@@ -271,7 +272,7 @@ function personForm() {
     S.people.push(p);
     S.cur = p.id;
     C = p;
-    act(`${S.me} added ${p.name} to Breadbox`);
+    act(`${S.me} added ${p.name} to Footbridge`);
     tab = 'info';
     closeM();
     render();
@@ -299,8 +300,8 @@ function rGate() {
   const g = document.getElementById('gate');
   g.classList.toggle('on', !S.signedIn);
   if (S.signedIn) return;
-  const logo = `<div class="brand">Breadbox</div>`;
-  const lock = `<div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="var(--indt)"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="var(--ind)" stroke-width="2.5"/></svg><span>Care details are encrypted on your device before they're saved. Breadbox's server can't read them.</span></div>`;
+  const logo = `<div class="brand">Footbridge</div>`;
+  const lock = `<div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="var(--indt)"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="var(--ind)" stroke-width="2.5"/></svg><span>Care details are encrypted on your device before they're saved. Footbridge's server can't read them.</span></div>`;
   let h;
   if (gStep === 'start')
     h = `${logo}<h1 id="gH"><span class="nb">Caring for Someone,</span> <span class="nb">Kept in One Place</span></h1><p class="lead">Medicines, appointments and notes for the person you look after, whether it's just you or a whole family.</p>
@@ -331,10 +332,16 @@ function displayForm() {
   <fieldset><legend>Theme</legend><div class="seg">${r('theme', 'auto', 'Match device', d.theme || 'auto')}${r('theme', 'light', 'Light', d.theme)}${r('theme', 'dark', 'Dark', d.theme)}</div></fieldset>
   <fieldset data-noi18n><legend>${LANG === 'es' ? 'Idioma' : 'Language'}</legend><div class="seg">${r('lang', 'en', 'English', LANG, 'lang="en"')}${r('lang', 'es', 'Español', LANG, 'lang="es"')}</div></fieldset>
   <p class="muted" style="margin:0">These settings are saved on this device only.</p>
+  ${S.me ? `<fieldset><legend>Your town</legend><input id="dTown" name="town" value="${esc(S.mine?.[S.me]?.town || '')}" placeholder="Canton, CT" autocomplete="off" aria-describedby="dTownH"><p class="muted" id="dTownH" style="font-size:var(--fs-sm);margin:6px 0 0">Shows your weather in the Footbridge picture at the top. Only the town name is used, never this device's location.</p></fieldset>` : ''}
   <div class="acts"><button type="button" class="pri" data-a="close">Done</button></div></form>`);
   document.getElementById('fDisp').onchange = e => {
     const i = e.target;
     if (i.name === 'lang') return setLang(i.value);
+    if (i.name === 'town') {
+      (S.mine[S.me] ??= defMine()).town = i.value.trim();
+      save();
+      return sceneAfterRender();
+    }
     dispSet(i.name, i.value);
   };
   addLayoutChoice();
@@ -343,8 +350,8 @@ function displayForm() {
 // A parent or guardian confirms consent for a child profile made before consent was asked.
 function guardianForm() {
   openM(`<h2>${esc(t('A quick check about {name}', { name: C.name }))}</h2><form id="fGc">
-  <p>${esc(t('Breadbox keeps information about children only with a parent or guardian’s consent.'))}</p>
-  <div class="agree"><label class="chk"><input type="checkbox" id="gGc" required><span>${esc(t("I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Breadbox keeping what my child and I add, as it describes."))} <a href="/privacy#children" target="_blank" rel="noopener">${esc(t("Children's privacy notice"))}</a></span></label></div>
+  <p>${esc(t('Footbridge keeps information about children only with a parent or guardian’s consent.'))}</p>
+  <div class="agree"><label class="chk"><input type="checkbox" id="gGc" required><span>${esc(t("I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Footbridge keeping what my child and I add, as it describes."))} <a href="/privacy#children" target="_blank" rel="noopener">${esc(t("Children's privacy notice"))}</a></span></label></div>
   <div class="acts"><button type="button" data-a="close">Not now</button><button class="pri">Confirm</button></div></form>`);
   document.getElementById('fGc').onsubmit = e => {
     e.preventDefault();

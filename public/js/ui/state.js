@@ -1,10 +1,10 @@
 // App state, saving, and medication and calendar scheduling math.
 // Plain script: shares top-level names with the other files in js/ui, loaded in order by index.html.
-// LIVE is set when this page is served by the Breadbox server (see js/live.js);
+// LIVE is set when this page is served by the Footbridge server (see js/live.js);
 // otherwise the page runs as a self-contained demo on sample data.
 let LOCK = null;
 try {
-  LOCK = JSON.parse(localStorage.getItem('bb-lock'));
+  LOCK = JSON.parse(localStorage.getItem('fb-lock'));
 } catch (e) {}
 let S,
   LIVE = null,
@@ -12,7 +12,7 @@ let S,
 function demoState() {
   let s;
   try {
-    s = JSON.parse(localStorage.getItem('bb-v2'));
+    s = JSON.parse(localStorage.getItem('fb-v2'));
   } catch (e) {}
   return s && s.people && s.people.length ? s : sample();
 }
@@ -50,6 +50,11 @@ function normalizeDemo() {
     S.people[0].alerts.consent = true;
     S.people[0].alerts.med.text = true;
   }
+  // Sample weather towns (demos saved before towns existed get them too).
+  if (S.people[0]?.id === 'p1') {
+    S.people[0].town ??= 'Long Island, NY';
+    if (S.mine.Sarah) S.mine.Sarah.town ??= 'Canton, CT';
+  }
   S.signedIn ??= false;
 }
 let C;
@@ -61,7 +66,7 @@ const save = () => {
   }
   if (TRY) return;
   try {
-    localStorage.setItem('bb-v2', JSON.stringify(S));
+    localStorage.setItem('fb-v2', JSON.stringify(S));
   } catch (e) {}
 };
 // Children's messages are kept for 90 days, then removed automatically (see the
@@ -87,7 +92,7 @@ let view = 'c',
   selD = today,
   zoom = 1;
 try {
-  zoom = +localStorage.getItem('bb-z') || 1;
+  zoom = +localStorage.getItem('fb-z') || 1;
 } catch (e) {}
 
 function doses(date, p = C) {

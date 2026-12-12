@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#fbf5ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1b1511" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1e2a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Breadbox">
+<meta name="apple-mobile-web-app-title" content="Footbridge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Breadbox: caring for someone, kept in one place</title>
+<title>Footbridge: caring for someone, kept in one place</title>
 <meta name="description" content="One shared place for a loved one's calendar, medicines, reminders and messages, with a simple screen made for them. Encrypted on your device, with no ads or tracking.">
 <link rel="preload" href="/fonts/lexend-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/css/scene.css">
+<script src="/js/scene.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf5ec,#1b1511);--ink:light-dark(#2b211b,#f6ece0);--mute:light-dark(#5c4d41,#c9b8a6);--panel:light-dark(#ffffff,#261d17);--line:light-dark(#eadcc8,#3d2f25);--ind:light-dark(#8a3e14,#f3b783);--btn:light-dark(#b4541e,#f0a66b);--on-btn:light-dark(#fff,#2a1606);--ev:light-dark(#7d3c8f,#d9a3ea);--gold:#e8833a;--rye:#4a2e1f}
-:root[data-contrast=more]{--ink:light-dark(#000,#fff);--mute:light-dark(#2b211b,#f3ebe1);--line:light-dark(#6e5c4d,#b8a593)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0f1e2a);--ink:light-dark(#17293a,#f3ebdd);--mute:light-dark(#465868,#b4c2cd);--panel:light-dark(#ffffff,#16293a);--line:light-dark(#d9e1e7,#2b4459);--ind:light-dark(#2c5a78,#f5c870);--btn:light-dark(#1b3447,#f5b94a);--on-btn:light-dark(#fff,#1d1403);--ev:light-dark(#7d3c8f,#d9a3ea);--gold:#f5b94a;--rye:#1b3447}
+:root[data-contrast=more]{--ink:light-dark(#000,#fff);--mute:light-dark(#17293a,#eef1f3);--line:light-dark(#4b5d6c,#93a7b5)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
@@ -29,18 +32,18 @@ a{color:var(--ind)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 
 /* top + hero: warm cream, with a soft terracotta glow behind the screenshots */
-.sky{position:relative;overflow:hidden;color:var(--ink);background:radial-gradient(60% 80% at 80% 30%,light-dark(rgba(232,131,58,.16),rgba(240,166,107,.12)) 0%,transparent 70%),var(--bg)}
+.sky{position:relative;overflow:hidden;color:var(--ink);background:radial-gradient(60% 80% at 80% 30%,light-dark(rgba(110, 157, 184,.16),rgba(245, 185, 74,.12)) 0%,transparent 70%),var(--bg)}
 .sky a{color:var(--ink)}
 .bar{display:flex;align-items:center;gap:14px;padding-block:18px;position:relative;z-index:2}
-.sky a.logo,.logo{display:flex;align-items:center;gap:10px;font:700 26px 'Source Serif 4',Georgia,serif;color:light-dark(var(--rye),#f6ece0);text-decoration:none;margin-right:auto}
+.sky a.logo,.logo{display:flex;align-items:center;gap:10px;font:700 26px 'Source Serif 4',Georgia,serif;color:light-dark(var(--rye),#f3ebdd);text-decoration:none;margin-right:auto}
 .bar nav{display:flex;gap:20px}
 .bar nav a{text-decoration:none;font-weight:700;font-size:16px;opacity:.88}
 .bar nav a:hover{opacity:1;text-decoration:underline}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:12px;font:600 17px Lexend,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap}
-.btn.gold{background:var(--btn);color:var(--on-btn);box-shadow:0 10px 24px rgba(180,84,30,.22)}
-.btn.gold:hover{background:light-dark(#9c4718,#f5b582)}
+.btn.gold{background:var(--btn);color:var(--on-btn);box-shadow:0 10px 24px rgba(27, 52, 71,.22)}
+.btn.gold:hover{background:light-dark(#24425a,#f8cb6e)}
 .sky .btn.line,.btn.line{border-color:var(--btn);color:var(--ind);background:transparent}
-.btn.line:hover{background:light-dark(#fceedf,#3a2a1f)}
+.btn.line:hover{background:light-dark(#e4eef4,#1f3a50)}
 .btn.sm{min-height:42px;padding:0 16px;font-size:15px}
 .lang{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:42px;padding:0 12px;font:600 15px Lexend,sans-serif;cursor:pointer}
 .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,6vw,72px) clamp(56px,8vw,96px);position:relative;z-index:1}
@@ -50,10 +53,9 @@ a{color:var(--ind)}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin:26px 0 0;padding:0;list-style:none;color:var(--mute);font-size:16px}
 .trust li::before{content:"✓ ";color:var(--ind);font-weight:700}
-.openclip{width:104px;height:104px;border-radius:23px;overflow:hidden;margin:0 0 22px;box-shadow:0 12px 28px rgba(74,46,31,.22)}
-.openclip video{display:block;width:100%;height:100%;object-fit:cover}
+.openclip{width:104px;height:104px;border-radius:23px;overflow:hidden;margin:0 0 22px;box-shadow:0 12px 28px rgba(27, 52, 71,.22)}
 .shots{position:relative;min-height:340px}
-.frame{position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 70px rgba(74,46,31,.25),0 0 0 1px light-dark(rgba(74,46,31,.08),rgba(255,255,255,.1))}
+.frame{position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 70px rgba(27, 52, 71,.25),0 0 0 1px light-dark(rgba(27, 52, 71,.08),rgba(255,255,255,.1))}
 .frame img{display:block;width:100%;height:auto}
 .shots .desk{width:100%}
 .shots .phone{position:absolute;width:34%;right:-4%;bottom:-14%;border-radius:22px;border:6px solid var(--rye)}
@@ -68,7 +70,7 @@ h2{font-size:clamp(30px,4vw,44px)}
 section.alt .card{background:var(--bg)}
 .card h3{font-size:20px;margin:12px 0 6px}
 .card p{margin:0;color:var(--mute)}
-.ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:light-dark(#fceedf,#3a2a1f);color:var(--ind)}
+.ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:light-dark(#e4eef4,#1f3a50);color:var(--ind)}
 .ic svg{width:26px;height:26px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);align-items:center}
 .split.rev>:first-child{order:2}
@@ -77,14 +79,14 @@ section.alt .card{background:var(--bg)}
 .ticks li::before{content:"";flex:none;width:24px;height:24px;margin-top:3px;border-radius:50%;background:light-dark(#e3f4ec,#173528) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23227a52' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 .phoneshot{max-width:340px;margin-inline:auto;border-radius:28px;border:8px solid var(--rye);position:relative}
 .phoneshot::after,.shots .phone::after{content:"";position:absolute;inset:auto 0 0 0;height:22%;background:linear-gradient(rgba(255,255,255,0),#fff 85%)}
-.private{background:#4a2e1f;color:#fbf5ec}
-.private h2{color:#fbf5ec}
-.private .kicker{color:#f3b783}
-.private .sub{color:#f1e4d3}
+.private{background:#1b3447;color:#f6f3ec}
+.private h2{color:#f6f3ec}
+.private .kicker{color:#f5c870}
+.private .sub{color:#ece4d6}
 .private .card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
-.private .card p{color:#f1e4d3}
-.private .ic{background:rgba(243,183,131,.16);color:#f3b783}
-.private a{color:#f3b783}
+.private .card p{color:#ece4d6}
+.private .ic{background:rgba(245, 200, 112,.16);color:#f5c870}
+.private a{color:#f5c870}
 .steps{counter-reset:s;list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .steps li{counter-increment:s;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--btn);color:var(--on-btn);font:700 18px Lexend,sans-serif;margin-bottom:12px}
@@ -111,14 +113,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
 <a class="skip" href="#main" data-t="skip">Skip to main content</a>
 <div class="sky">
   <header class="wrap bar">
-    <a class="logo" href="/" aria-label="Breadbox home"><img src="/img/breadbox.svg" width="42" height="31" alt="">Breadbox</a>
+    <a class="logo" href="/" aria-label="Footbridge home"><img src="/img/footbridge.svg" width="40" height="40" alt="">Footbridge</a>
     <nav aria-label="Page sections"><a href="#features" data-t="navFeatures">What it does</a><a href="#private" data-t="navPrivate">Privacy</a><a href="#family" data-t="navFamily">For families with kids</a></nav>
     <button class="lang" id="lang" type="button" lang="es">Español</button>
     <a class="btn line sm signin" href="/signin" data-t="signIn">Sign in</a>
   </header>
   <section class="wrap hero" id="main" aria-labelledby="hH" tabindex="-1">
     <div>
-      <div class="openclip"><video id="openClip" src="/img/opening.mp4" poster="/img/opening.jpg" muted playsinline preload="auto" aria-hidden="true"></video></div>
+      <div class="openclip" data-fbscene></div>
       <h1 id="hH" data-t="h1"><span class="nb">Caring for someone,</span> <span class="nb">kept in one place.</span></h1>
       <p class="lead" data-t="lead">Medicines, appointments, contacts and notes for the person you look after, plus a big, simple screen just for them. Whether you're doing this alone or with a whole family.</p>
       <div class="ctas">
@@ -141,7 +143,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
   <div class="wrap">
     <p class="kicker" data-t="k1">For you, and anyone helping</p>
     <h2 id="fH" data-t="fH">Everything about their care, in one box</h2>
-    <p class="sub" data-t="fSub">Breadbox is complete when it's just you. And when a sibling, spouse, neighbor or home aide can pitch in, everyone sees the same up-to-date plan, and the person you care for isn't left out.</p>
+    <p class="sub" data-t="fSub">Footbridge is complete when it's just you. And when a sibling, spouse, neighbor or home aide can pitch in, everyone sees the same up-to-date plan, and the person you care for isn't left out.</p>
     <div class="grid4">
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3 data-t="c1h">A shared calendar</h3><p data-t="c1p">Appointments, birthdays, holidays and visits, with heads-ups a few days ahead, like when to mail a birthday card so it arrives on time.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5l4 6" stroke="currentColor" stroke-width="2"/></svg></div><h3 data-t="c2h">Medicines and refills</h3><p data-t="c2p">Every dose with its time, what's been taken and what's been missed, and a nudge when a prescription is running low.</p></div>
@@ -176,7 +178,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
   <div class="wrap">
     <p class="kicker" data-t="k3">Private by design</p>
     <h2 id="pH" data-t="pH">Health details stay in the family</h2>
-    <p class="sub" data-t="pSub">Care information is personal. Breadbox is built so that only the people you invite can ever read it, not even us.</p>
+    <p class="sub" data-t="pSub">Care information is personal. Footbridge is built so that only the people you invite can ever read it, not even us.</p>
     <div class="grid4">
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><h3 data-t="p1h">Encrypted on your device</h3><p data-t="p1p">Everything is scrambled before it leaves your phone or computer. Our server stores it but can't read it.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18L18 6" stroke="currentColor" stroke-width="2"/></svg></div><h3 data-t="p2h">No ads, no tracking</h3><p data-t="p2p">We never sell or share your information, show ads, or use tracking or analytics tools.</p></div>
@@ -191,7 +193,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
     <div>
       <p class="kicker" style="color:var(--ev)" data-t="k4">Family mode</p>
       <h2 id="kH" data-t="kH">Raising kids? It works for them too.</h2>
-      <p class="sub" data-t="kSub">Add a child and Breadbox switches to family tools: practices and games on the calendar, chores, and a fun, locked-down screen just for them.</p>
+      <p class="sub" data-t="kSub">Add a child and Footbridge switches to family tools: practices and games on the calendar, chores, and a fun, locked-down screen just for them.</p>
       <ul class="ticks">
         <li data-t="kt1">Chores with a satisfying check-off, and a daily check-in streak</li>
         <li data-t="kt2">Goals and rewards you set together, like earning game time or allowance</li>
@@ -210,7 +212,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
     <ol class="steps">
       <li><b data-t="s1b">Add the person you care for</b><span data-t="s1p">Sign in with Google, then add their medicines, appointments and important info.</span></li>
       <li><b data-t="s2b">Invite the team</b><span data-t="s2p">Send one link to family, friends or an aide, and choose what each person can do.</span></li>
-      <li><b data-t="s3b">Set up their screen</b><span data-t="s3p">Open Breadbox on their tablet or phone so they see their day at a glance.</span></li>
+      <li><b data-t="s3b">Set up their screen</b><span data-t="s3p">Open Footbridge on their tablet or phone so they see their day at a glance.</span></li>
     </ol>
     <p class="soon" data-t="soon"><b>On the way:</b> phone notifications, text and call reminders, and Google Calendar sync, so plans show up on wall calendars like Skylight.</p>
   </div>
@@ -227,14 +229,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Breadbox</span>
-    <nav aria-label="Footer"><a href="/privacy" data-t="fPriv">Privacy policy</a><a href="/privacy#children" data-t="fKids">Children's privacy</a><a href="mailto:hello@breadboxcare.com" data-t="fContact">Contact</a></nav>
+    <span>© 2026 Footbridge</span>
+    <nav aria-label="Footer"><a href="/privacy" data-t="fPriv">Privacy policy</a><a href="/privacy#children" data-t="fKids">Children's privacy</a><a href="mailto:hello@footbridgecare.com" data-t="fContact">Contact</a></nav>
   </div>
 </footer>
 
 <script>
-// The breadbox opens once when the page loads (not with Reduce Motion: then the closed box stays).
-{const v=document.getElementById('openClip');if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(()=>{});}
+// The Footbridge scene follows this device's clock (js/scene.js). It never asks for a location.
+FBScene.paint();
 // Spanish text for this page. English is written in the HTML above.
 const ES={skip:'Saltar al contenido principal',navFeatures:'Qué hace',navPrivate:'Privacidad',navFamily:'Para familias con niños',signIn:'Iniciar sesión',
 h1:'<span class="nb">Cuidar a alguien,</span> <span class="nb">todo en un solo lugar.</span>',
@@ -242,7 +244,7 @@ lead:'Medicinas, citas, contactos y notas de la persona que cuidas, y además un
 see:'Ver cómo funciona',start:'Iniciar sesión o empezar',t1:'Cifrado en tu dispositivo',t2:'Sin anuncios ni rastreo',t3:'Funciona en cualquier teléfono, tableta o computadora',
 altCg:'Resumen del cuidador para Margaret: dosis tomadas hoy, un cumpleaños próximo con fecha para enviar la tarjeta, un aviso de resurtido y un resumen de las personas que se cuidan.',
 altRec:'La pantalla de Margaret en un teléfono: un saludo grande, la hora y un mensaje de Sarah con un botón grande de Entendido.',
-k1:'Para ti y para quien te ayude',fH:'Todo sobre su cuidado, en un solo lugar',fSub:'Breadbox está completo aunque lo uses tú solo. Y cuando un hermano, la pareja, un vecino o un asistente puede ayudar, todos ven el mismo plan al día, y la persona que cuidas no se queda fuera.',
+k1:'Para ti y para quien te ayude',fH:'Todo sobre su cuidado, en un solo lugar',fSub:'Footbridge está completo aunque lo uses tú solo. Y cuando un hermano, la pareja, un vecino o un asistente puede ayudar, todos ven el mismo plan al día, y la persona que cuidas no se queda fuera.',
 c1h:'Un calendario compartido',c1p:'Citas, cumpleaños, días festivos y visitas, con avisos unos días antes, como cuándo enviar una tarjeta de cumpleaños para que llegue a tiempo.',
 c2h:'Medicinas y resurtidos',c2p:'Cada dosis con su hora, lo que se ha tomado y lo que no, y un aviso cuando una receta se está acabando.',
 c3h:'Mensajes que sí se ven',c3p:'Envía una nota a su pantalla y ve cuando toca "Entendido". En un teléfono, puede llamarte o escribirte con un solo toque.',
@@ -250,19 +252,19 @@ c4h:'Un papel para cada quien',c5h:'Repartan la carga',c5p:'Aparta un día ("Yo 
 k2:'Para la persona que cuidas',tH:'Una pantalla hecha para esa persona',tSub:'Sin menús que aprender. Su pantalla muestra solo lo importante de hoy, con letra grande y de alto contraste que puede agrandar aún más.',
 tt1:'Las medicinas de hoy, con un botón grande para marcar cada una como tomada',tt2:'Mensajes de la familia, con un claro "Entendido"',tt3:'Lo que viene, desde una cita médica hasta el cumpleaños de un nieto',tt4:'Funciona en la tableta o el teléfono que ya tiene',
 altRec2:'La pantalla de Margaret: Buenos días, Margaret, la fecha y la hora, botones de tamaño de letra y una tarjeta de mensaje.',
-k3:'Privado desde el diseño',pH:'Los datos de salud se quedan en la familia',pSub:'La información de cuidado es personal. Breadbox está hecho para que solo las personas que invitas puedan leerla, ni siquiera nosotros.',
+k3:'Privado desde el diseño',pH:'Los datos de salud se quedan en la familia',pSub:'La información de cuidado es personal. Footbridge está hecho para que solo las personas que invitas puedan leerla, ni siquiera nosotros.',
 p1h:'Cifrado en tu dispositivo',p1p:'Todo se codifica antes de salir de tu teléfono o computadora. Nuestro servidor lo guarda, pero no puede leerlo.',
 p2h:'Sin anuncios ni rastreo',p2p:'Nunca vendemos ni compartimos tu información, no mostramos anuncios y no usamos herramientas de rastreo ni de análisis.',
 p3h:'Primero, tu permiso',p3p:'Te pedimos permiso antes de guardar cualquier información de salud, y puedes borrar tu cuenta y tus datos en cualquier momento.',
 pLink:'Lee la política de privacidad',
-k4:'Modo familia',kH:'¿Tienes hijos? También funciona para ellos.',kSub:'Agrega a un niño y Breadbox cambia a herramientas para la familia: prácticas y partidos en el calendario, tareas, y una pantalla divertida y bloqueada solo para ellos.',
+k4:'Modo familia',kH:'¿Tienes hijos? También funciona para ellos.',kSub:'Agrega a un niño y Footbridge cambia a herramientas para la familia: prácticas y partidos en el calendario, tareas, y una pantalla divertida y bloqueada solo para ellos.',
 kt1:'Tareas que se marcan con gusto, y una racha diaria de registro',kt2:'Metas y premios que acuerdan juntos, como ganar tiempo de videojuegos o la mesada',kt3:'Mensajes rápidos como "Ya llegué a casa" y solo los contactos que tú apruebes',kt4:'Su propio avatar, colores y logros, y un botón de "Hagamos un trato" para negociar',
 altKid:'La pantalla de Ava: un avatar de zorro, Hola Ava, una racha de 5 días, un botón para registrarse hoy y respuestas rápidas a un mensaje de su mamá.',
 k5:'Para empezar',sH:'Listo en unos minutos',s1b:'Agrega a la persona que cuidas',s1p:'Inicia sesión con Google y agrega sus medicinas, citas e información importante.',
-s2b:'Invita al equipo',s2p:'Envía un enlace a familiares, amigos o un asistente, y elige lo que puede hacer cada uno.',s3b:'Prepara su pantalla',s3p:'Abre Breadbox en su tableta o teléfono para que vea su día de un vistazo.',
+s2b:'Invita al equipo',s2p:'Envía un enlace a familiares, amigos o un asistente, y elige lo que puede hacer cada uno.',s3b:'Prepara su pantalla',s3p:'Abre Footbridge en su tableta o teléfono para que vea su día de un vistazo.',
 soon:'<b>Próximamente:</b> notificaciones en el teléfono, recordatorios por mensaje de texto y llamada, y sincronización con Google Calendar, para que los planes aparezcan en calendarios de pared como Skylight.',
 eH:'Compruébalo tú mismo',eSub:'Prueba la demostración con personas y datos de ejemplo. Nada de lo que hagas ahí se guarda, y no necesitas iniciar sesión.',see2:'Ver cómo funciona',signIn2:'Iniciar sesión',
-fPriv:'Política de privacidad',fKids:'Privacidad infantil',fContact:'Contacto',title:'Breadbox: cuidar a alguien, todo en un solo lugar'};
+fPriv:'Política de privacidad',fKids:'Privacidad infantil',fContact:'Contacto',title:'Footbridge: cuidar a alguien, todo en un solo lugar'};
 const EN={},btn=document.getElementById('lang');
 document.querySelectorAll('[data-t]').forEach(e=>EN[e.dataset.t]=e.innerHTML);
 document.querySelectorAll('[data-alt]').forEach(e=>EN[e.dataset.alt]=e.alt);
@@ -274,9 +276,9 @@ function setLang(l){
   document.querySelectorAll('[data-alt]').forEach(e=>{e.alt=D[e.dataset.alt]??EN[e.dataset.alt]});
   btn.textContent=l==='es'?'English':'Español';btn.lang=l==='es'?'en':'es';
   btn.setAttribute('aria-label',l==='es'?'Switch to English':'Cambiar a español');
-  try{localStorage.setItem('bb-lang',l)}catch(e){}
+  try{localStorage.setItem('fb-lang',l)}catch(e){}
 }
-let lang='en';try{lang=localStorage.getItem('bb-lang')||(navigator.language||'').slice(0,2)}catch(e){}
+let lang='en';try{lang=(localStorage.getItem('fb-lang')||localStorage.getItem('bb-lang'))||(navigator.language||'').slice(0,2)}catch(e){}
 if(lang==='es')setLang('es');else btn.setAttribute('aria-label','Cambiar a español');
 btn.onclick=()=>setLang(document.documentElement.lang==='es'?'en':'es');
 </script>

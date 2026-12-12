@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#fbf5ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1b1511" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1e2a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Breadbox">
+<meta name="apple-mobile-web-app-title" content="Footbridge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Breadbox</title>
+<title>Footbridge</title>
 <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/scene.css">
 </head>
 <body>
 
 <header class="top">
   <a class="skip" id="skipL" href="#cgMain">Skip to main content</a>
-  <div class="brand"><svg class="bbx" width="40" height="46" viewBox="0 -22 64 74" overflow="visible" aria-hidden="true"><path class="wisp w1 day-only" d="M22 3c-3.5-4 3.5-6 0-10c-3.5-4 3.5-6 0-10" fill="none" stroke="#d9a273" stroke-width="2.4" stroke-linecap="round"/><path class="wisp w2 day-only" d="M32 3c-3.5-4 3.5-6 0-10c-3.5-4 3.5-6 0-10" fill="none" stroke="#d9a273" stroke-width="2.4" stroke-linecap="round"/><path class="wisp w3 day-only" d="M42 3c-3.5-4 3.5-6 0-10c-3.5-4 3.5-6 0-10" fill="none" stroke="#d9a273" stroke-width="2.4" stroke-linecap="round"/><path class="star s1 night-only" d="M12 -13L13.4 -9.4L17 -8L13.4 -6.6L12 -3L10.6 -6.6L7 -8L10.6 -9.4Z" fill="#f6d9a8"/><path class="star s2 night-only" d="M52 -18L53.4 -14.4L57 -13L53.4 -11.6L52 -8L50.6 -11.6L47 -13L50.6 -14.4Z" fill="#f6d9a8"/><g class=""><path d="M9 28 V18 C9 10.5 15 7 22 7 H42 C49 7 55 10.5 55 18 V28 Z" fill="#f7e8cc" stroke="#4a2e1f" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 12.5C20 10.6 44 10.6 49 12.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><rect x="25.5" y="17" width="13" height="4.2" rx="2.1" fill="#b9733f" stroke="#4a2e1f" stroke-width="1.6"/></g><rect x="9" y="28" width="46" height="19" fill="#efd7af" stroke="#4a2e1f" stroke-width="2.6" stroke-linejoin="round"/><path d="M32.0 43.6 C27.2 40.5 25.8 38.5 25.8 36.5 C25.8 34.4 27.3 32.9 29.0 32.9 C30.4 32.9 31.4 33.7 32.0 34.8 C32.6 33.7 33.6 32.9 35.0 32.9 C36.7 32.9 38.2 34.4 38.2 36.5 C38.2 38.5 36.8 40.5 32.0 43.6 Z" fill="#d9672e" stroke="#4a2e1f" stroke-width="1.4" stroke-linejoin="round"/><rect x="3" y="8" width="8" height="41" rx="4" fill="#b9733f" stroke="#4a2e1f" stroke-width="2.6"/><rect x="53" y="8" width="8" height="41" rx="4" fill="#b9733f" stroke="#4a2e1f" stroke-width="2.6"/></svg>Breadbox</div>
+  <div class="brand"><span class="fbmark" id="topScene" data-fbscene></span>Footbridge</div>
   <div class="sw" role="group" aria-label="Choose view">
     <button id="vC" aria-pressed="true">Caregiver view</button>
     <button id="vP" aria-pressed="false">Their view</button>
@@ -53,10 +55,11 @@
 
 <main id="parent" tabindex="-1"><div class="pw" id="pMain"></div></main>
 
-<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gH"><div class="hero" aria-hidden="true"><svg class="bbx big" width="176" height="204" viewBox="0 -22 64 74" overflow="visible" aria-hidden="true"><path class="wisp w1 day-only" d="M22 3c-3.5-4 3.5-6 0-10c-3.5-4 3.5-6 0-10" fill="none" stroke="#d9a273" stroke-width="2.4" stroke-linecap="round"/><path class="wisp w2 day-only" d="M32 3c-3.5-4 3.5-6 0-10c-3.5-4 3.5-6 0-10" fill="none" stroke="#d9a273" stroke-width="2.4" stroke-linecap="round"/><path class="wisp w3 day-only" d="M42 3c-3.5-4 3.5-6 0-10c-3.5-4 3.5-6 0-10" fill="none" stroke="#d9a273" stroke-width="2.4" stroke-linecap="round"/><path class="star s1 night-only" d="M12 -13L13.4 -9.4L17 -8L13.4 -6.6L12 -3L10.6 -6.6L7 -8L10.6 -9.4Z" fill="#f6d9a8"/><path class="star s2 night-only" d="M52 -18L53.4 -14.4L57 -13L53.4 -11.6L52 -8L50.6 -11.6L47 -13L50.6 -14.4Z" fill="#f6d9a8"/><path d="M9 28 V18 C9 10.5 15 7 22 7 H42 C49 7 55 10.5 55 18 V28 Z" fill="#6b3f24"/><path class="peek" d="M32.0 29.5 C26.1 25.8 24.5 23.4 24.5 20.9 C24.5 18.4 26.3 16.6 28.4 16.6 C30.1 16.6 31.2 17.5 32.0 18.9 C32.8 17.5 34.0 16.6 35.6 16.6 C37.7 16.6 39.5 18.4 39.5 20.9 C39.5 23.4 37.9 25.8 32.0 29.5 Z" fill="#d9672e" stroke="#4a2e1f" stroke-width="1.6" stroke-linejoin="round"/><g class="roll"><path d="M9 28 V18 C9 10.5 15 7 22 7 H42 C49 7 55 10.5 55 18 V28 Z" fill="#f7e8cc" stroke="#4a2e1f" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 12.5C20 10.6 44 10.6 49 12.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><rect x="25.5" y="17" width="13" height="4.2" rx="2.1" fill="#b9733f" stroke="#4a2e1f" stroke-width="1.6"/></g><rect x="9" y="28" width="46" height="19" fill="#efd7af" stroke="#4a2e1f" stroke-width="2.6" stroke-linejoin="round"/><path d="M32.0 43.6 C27.2 40.5 25.8 38.5 25.8 36.5 C25.8 34.4 27.3 32.9 29.0 32.9 C30.4 32.9 31.4 33.7 32.0 34.8 C32.6 33.7 33.6 32.9 35.0 32.9 C36.7 32.9 38.2 34.4 38.2 36.5 C38.2 38.5 36.8 40.5 32.0 43.6 Z" fill="#d9672e" stroke="#4a2e1f" stroke-width="1.4" stroke-linejoin="round"/><rect x="3" y="8" width="8" height="41" rx="4" fill="#b9733f" stroke="#4a2e1f" stroke-width="2.6"/><rect x="53" y="8" width="8" height="41" rx="4" fill="#b9733f" stroke="#4a2e1f" stroke-width="2.6"/></svg></div><div class="gbox" id="gBox"></div></div>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gH"><div class="hero" aria-hidden="true"><span class="fbhero" data-fbscene data-last></span></div><div class="gbox" id="gBox"></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mH"><div class="box" id="mBox"></div></div>
 
+<script src="js/scene.js"></script>
 <script src="js/es.js"></script>
 <script src="js/ui/i18n.js"></script>
 <script src="js/ui/core.js"></script>

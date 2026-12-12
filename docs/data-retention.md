@@ -1,4 +1,4 @@
-# Breadbox data retention policy
+# Footbridge data retention policy
 
 Version 1.0 · December 8, 2026 · Part of the written security program (`security-program.md`)
 
@@ -6,7 +6,7 @@ Version 1.0 · December 8, 2026 · Part of the written security program (`securi
 
 | Information | Kept for | How it's removed |
 |---|---|---|
-| Care information (encrypted) | Until the team owner deletes it or removes the person from Breadbox | Deleted right away from the live database |
+| Care information (encrypted) | Until the team owner deletes it or removes the person from Footbridge | Deleted right away from the live database |
 | A child's messages and replies | 90 days | Removed automatically by the app (`pruneKidMsgs` in `state.js`) |
 | Activity history | Last 40 entries per person | Older entries are dropped automatically |
 | Documents | Until removed | Deleted from the server once the undo window has passed (a few seconds) |

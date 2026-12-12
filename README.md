@@ -1,9 +1,11 @@
-# Breadbox
+# Footbridge
 
 A shared care app for anyone helping someone else with appointments, medicines and daily life.
 Caregivers get a full dashboard; the person cared for gets a large, simple view.
 
-Live at **breadboxcare.com** (formerly Porchlight).
+Live at **footbridgecare.com** (formerly Breadbox, and before that Porchlight). The old breadboxcare.com address redirects here permanently.
+
+The name comes from the Perkins Cove drawbridge in Ogunquit, Maine: a white wooden footbridge whose two halves meet in the middle, like a caregiver and the person they care for meeting halfway.
 
 **Privacy model:** care details are encrypted on each person's device before they're saved.
 The server (a Cloudflare Worker) stores who belongs to which care circle and encrypted blobs it can't read.
@@ -64,12 +66,12 @@ Local dev allows `POST /api/auth/dev {"name": "Sarah"}` so you can test without 
 
 Every push runs the tests on GitHub (the **Actions** tab shows the results).
 
-**Deploy only when the tests pass (recommended):** add two repository secrets in GitHub → Settings → Secrets and variables → Actions: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (a token made from the "Edit Cloudflare Workers" template). The workflow then deploys `main` after the checks pass. After that, turn off Cloudflare's own automatic deploy (Workers & Pages → breadbox → Settings → Build → disconnect the repository, or turn off builds for `main`) so a failing push can't go live.
+**Deploy only when the tests pass (recommended):** add two repository secrets in GitHub → Settings → Secrets and variables → Actions: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (a token made from the "Edit Cloudflare Workers" template). The workflow then deploys `main` after the checks pass. After that, turn off Cloudflare's own automatic deploy (Workers & Pages → footbridge → Settings → Build → disconnect the repository, or turn off builds for `main`) so a failing push can't go live.
 
 Until those secrets are added, Cloudflare's own build still deploys every push to `main`, as before:
 
-1. Cloudflare dashboard → **Storage & databases → D1** → Create a database named `breadbox`. Put its ID in `wrangler.toml` (`database_id`) and push.
-2. **Workers & Pages → Create → Import a repository** → connect GitHub → pick `breadbox`. Leave the deploy command as `npx wrangler deploy`.
+1. Cloudflare dashboard → **Storage & databases → D1** → Create a database named `footbridge`. Put its ID in `wrangler.toml` (`database_id`) and push.
+2. **Workers & Pages → Create → Import a repository** → connect GitHub → pick `Footbridge`. Leave the deploy command as `npx wrangler deploy`.
 3. Done. On its first request the server creates its tables and its own session-signing key. (You can set a `SESSION_SECRET` secret instead if you prefer.)
 
 From your own computer you can also run `npx wrangler login` then `npm run deploy`.
@@ -80,10 +82,10 @@ Google Cloud console → APIs & Services → Credentials → OAuth client ID (We
 ### Apple sign-in
 Apple Developer account → Identifiers → a Services ID for the web, with Sign in with Apple enabled, your domain, and return URL `https://YOUR_DOMAIN/signin`. Put the Services ID in `APPLE_CLIENT_IDS` (add the iOS bundle ID later). The front end posts Apple's `id_token` (and the name, which Apple only shares the first time) to `/api/auth/apple`.
 
-### Email sign-in (links sent from no-reply@breadboxcare.com)
+### Email sign-in (links sent from no-reply@footbridgecare.com)
 The code is in place and stays hidden until all three of these are done:
 1. Cloudflare Email Sending needs the **Workers Paid** plan ($5/month) while it's in beta.
-2. Cloudflare dashboard → **Compute → Email Service → Email Sending → Onboard Domain** → `breadboxcare.com` (it adds the DNS records that let mail arrive instead of landing in spam).
+2. Cloudflare dashboard → **Compute → Email Service → Email Sending → Onboard Domain** → `footbridgecare.com` (it adds the DNS records that let mail arrive instead of landing in spam).
 3. In `wrangler.toml`, add the binding and turn it on, then push:
    ```toml
    [[send_email]]
@@ -91,7 +93,7 @@ The code is in place and stays hidden until all three of these are done:
    # and under [vars]:
    EMAIL_SENDING = "true"
    ```
-Each address gets at most 3 live links at a time (each lasts 15 minutes), and links always point at breadboxcare.com.
+Each address gets at most 3 live links at a time (each lasts 15 minutes), and links always point at footbridgecare.com.
 
 ## API
 
@@ -111,7 +113,7 @@ Roles: `owner`, `caregiver`, `aide`, `viewer`, `recipient`.
 
 ## Google Calendar sync (planned, phase 2)
 
-Families with a shared wall display (Skylight and similar) or who live in Google Calendar can connect one Google Calendar per care circle. A caregiver's device writes appointments and events straight to that calendar with the Google Calendar API, so the data goes from the device to Google and never through this server. Skylight's two-way Google sync then puts them on the wall, and events added there can flow back into Breadbox.
+Families with a shared wall display (Skylight and similar) or who live in Google Calendar can connect one Google Calendar per care circle. A caregiver's device writes appointments and events straight to that calendar with the Google Calendar API, so the data goes from the device to Google and never through this server. Skylight's two-way Google sync then puts them on the wall, and events added there can flow back into Footbridge.
 
 - Connecting a calendar is separate from how someone signs in: an Apple or email user can still connect a Google Calendar.
 - Turned on per circle, with a choice of detail (full, titles only, or just "Appointment"); medicines stay off the calendar unless switched on.
@@ -136,7 +138,7 @@ Families with a shared wall display (Skylight and similar) or who live in Google
 ## Privacy rules for contributors
 
 - **Health-data consent.** Nobody can create or join a care circle, or save care data, until they've agreed to the health-data consent screen. The server records the wording version (`CONSENT_VERSION` in `src/worker.js`) and the time. If you change the wording, bump the version: everyone is asked again on next sign-in.
-- **No trackers, ever.** No analytics, ad pixels, session recorders or third-party embeds. `public/_headers` sets a Content-Security-Policy that only allows Breadbox itself plus Google and Apple sign-in, so the browser blocks anything else. Fonts are self-hosted in `public/fonts` (SIL Open Font License).
+- **No trackers, ever.** No analytics, ad pixels, session recorders or third-party embeds. `public/_headers` sets a Content-Security-Policy that only allows Footbridge itself plus Google and Apple sign-in, so the browser blocks anything else. Fonts are self-hosted in `public/fonts` (SIL Open Font License).
 
 ## Language and accessibility
 
@@ -144,6 +146,20 @@ Families with a shared wall display (Skylight and similar) or who live in Google
 - **Display settings** (per device): text size (normal, large, larger), contrast (standard, high), and theme. High contrast also follows the system "increase contrast" setting, and Windows high-contrast mode is respected.
 - **Screen readers and keyboards:** skip link, landmarks, named dialogs that keep focus inside and return it on close, labelled controls, `aria-current` on the selected tab and today's date.
 - **Checks:** `scripts/browser_test.py` runs axe-core (WCAG 2.1 A/AA) on the home, app and privacy pages and fails on any violation. Install it with `npm i axe-core --prefix /tmp/fs` (the test looks for it there and skips the scan if it's missing).
+
+## The Footbridge scene and weather
+
+- **Where it shows:** the sign-in screen, the top bar, and the cared-for person's screen (slower, softer motion there). Drawn in SVG and moved with CSS (`js/scene.js`, `css/scene.css`); no images or video. Everything holds still with Reduce Motion.
+- **Time of day** comes from the device clock: dawn, day (butterflies), dusk and night (fireflies). The lantern is always lit. Once a town's sunrise and sunset are known they set the times; until then a seasonal guess does.
+- **Weather** (clear, overcast, rain, snow, fog) comes from the town saved in a profile: the cared-for person's town (Care info) for their screen, and each caregiver's own town (Display & language) for the top bar. Never a device's location (the site's `Permissions-Policy` blocks location outright).
+- **How it's fetched:** the app calls `GET /api/weather?town=…`; the Worker looks the town up with Open-Meteo (geocoding, then forecast) and caches each town for 30 minutes. If anything fails, the scene is plain day or night and nothing is shown to the person.
+- **Open-Meteo's free API is for non-commercial use.** Before Footbridge charges anyone or shows ads, buy an Open-Meteo plan and add its key as the Worker secret `OPEN_METEO_KEY`; the same code then uses Open-Meteo's customer servers. Nothing else changes.
+- **Local testing:** `WEATHER_FAKE="true"` in `.dev.vars` makes up weather from the town's name ("Rainville" rains, "Snowfield" snows).
+- **Weather note:** on the cared-for person's screen, one line when rain or snow is expected later today, tied to their next appointment when they overlap ("Rain this afternoon. Take an umbrella to your 2:00 pm appointment.").
+
+## Icons
+
+`python3 scripts/make_icons.py` rebuilds every icon from one drawing: web app icons (night: cream bridge on navy, the default), a maskable icon with safe padding, apple-touch, favicon (SVG that switches to the day icon in light mode, plus PNG and ICO), the notification badge, and `assets/ios/` light, dark and tinted 1024px icons for a future App Store build.
 
 ## Document vault
 
@@ -163,7 +179,7 @@ Each person's data is split into sections, each with its own AES-256 key: **core
 
 ## Notifications, layouts, requests, everyone's calendar
 
-- **Push notifications** (`public/sw.js`, `push` in `public/js/live.js`, push routes in `src/worker.js`): the app encrypts every notification itself for each browser subscription (RFC 8291 `aes128gcm`, `encryptPush` in `vault.js`), and the server only forwards ciphertext signed with its VAPID key (made once and kept in `settings`). Sent right away: Team plan claims and changes, messages, requests from the person cared for, kids' quick messages. Scheduled ahead (next 36 hours, kept in `push_queue`, sent by the every-minute cron trigger): medicine reminders to the person's own device, missed-dose alerts to caregivers (cancelled when the dose is marked), appointment reminders. They follow the Alerts tab's "app notification" switches. iPhone and iPad need Breadbox added to the Home Screen first (`manifest.webmanifest`).
+- **Push notifications** (`public/sw.js`, `push` in `public/js/live.js`, push routes in `src/worker.js`): the app encrypts every notification itself for each browser subscription (RFC 8291 `aes128gcm`, `encryptPush` in `vault.js`), and the server only forwards ciphertext signed with its VAPID key (made once and kept in `settings`). Sent right away: Team plan claims and changes, messages, requests from the person cared for, kids' quick messages. Scheduled ahead (next 36 hours, kept in `push_queue`, sent by the every-minute cron trigger): medicine reminders to the person's own device, missed-dose alerts to caregivers (cancelled when the dose is marked), appointment reminders. They follow the Alerts tab's "app notification" switches. iPhone and iPad need Footbridge added to the Home Screen first (`manifest.webmanifest`).
 - **Layouts** (Display & language): Simple, Standard, Advanced (30 days of medicine history, longer activity), or your own choice and order of tabs, per device.
 - **Requests:** the person cared for can add a doctor visit, a visit or something else with simple prompts, and ask to move an appointment; caregivers see the request on Overview and move it or reply.
 - **Everyone's calendar:** the Calendar tab's Everyone switch shows all the people you care for together and flags plans within 90 minutes of each other.

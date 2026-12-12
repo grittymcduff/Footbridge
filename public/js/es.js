@@ -1,4 +1,4 @@
-// Spanish (US) for Breadbox. "exact" maps whole phrases; "patterns" handle sentences
+// Spanish (US) for Footbridge. "exact" maps whole phrases; "patterns" handle sentences
 // that contain names, numbers or dates. Caregiver and kid screens use "tú"; the simple
 // screen for the person being cared for uses "usted".
 // Plain script loaded before js/ui/i18n.js.
@@ -31,7 +31,7 @@ window.ES_DICT = {
       'con personas y datos de ejemplo. Explora y prueba lo que quieras; aquí no se guarda nada.',
     'Prototype with made-up sample data. Switch between caregiver and care-recipient views; changes on one show up on the other. In the real app everyone uses their own device.':
       'Prototipo con datos de ejemplo inventados. Cambia entre la vista del cuidador y la de la persona cuidada; los cambios en una aparecen en la otra. En la app real cada persona usa su propio dispositivo.',
-    'Breadbox demo': 'Demostración de Breadbox',
+    'Footbridge demo': 'Demostración de Footbridge',
     Save: 'Guardar',
     Cancel: 'Cancelar',
     Edit: 'Editar',
@@ -124,10 +124,10 @@ window.ES_DICT = {
     'By when': 'Para cuándo',
     Home: 'Casa',
     Fecha: 'Fecha',
-    'Settings → Accessibility → Guided Access. Turn it on and set a passcode. Open Breadbox, then triple-click the side button (or Home button) and tap Start. Triple-click again and enter the passcode to end it.':
-      'Configuración → Accesibilidad → Acceso guiado. Actívalo y pon un código. Abre Breadbox, presiona tres veces el botón lateral (o el botón de inicio) y toca Iniciar. Presiona tres veces otra vez y escribe el código para terminar.',
-    "Settings → Security (or Security & privacy → More) → App pinning, and turn it on. Open Breadbox, open your recent apps, tap the app's icon and choose Pin. Menu names vary a little by phone.":
-      'Ajustes → Seguridad (o Seguridad y privacidad → Más) → Fijar aplicaciones, y actívalo. Abre Breadbox, abre tus apps recientes, toca el ícono de la app y elige Fijar. Los nombres de los menús cambian un poco según el teléfono.',
+    'Settings → Accessibility → Guided Access. Turn it on and set a passcode. Open Footbridge, then triple-click the side button (or Home button) and tap Start. Triple-click again and enter the passcode to end it.':
+      'Configuración → Accesibilidad → Acceso guiado. Actívalo y pon un código. Abre Footbridge, presiona tres veces el botón lateral (o el botón de inicio) y toca Iniciar. Presiona tres veces otra vez y escribe el código para terminar.',
+    "Settings → Security (or Security & privacy → More) → App pinning, and turn it on. Open Footbridge, open your recent apps, tap the app's icon and choose Pin. Menu names vary a little by phone.":
+      'Ajustes → Seguridad (o Seguridad y privacidad → Más) → Fijar aplicaciones, y actívalo. Abre Footbridge, abre tus apps recientes, toca el ícono de la app y elige Fijar. Los nombres de los menús cambian un poco según el teléfono.',
     'Medicare + supplemental plan; cards in kitchen drawer':
       'Medicare + plan suplementario; tarjetas en el cajón de la cocina',
     'Prefers morning appointments. Hard of hearing on left side.':
@@ -169,8 +169,8 @@ window.ES_DICT = {
     'Add to the list': 'Agregar a la lista',
     'Recently done': 'Hecho recientemente',
     'Shared expenses': 'Gastos compartidos',
-    'Optional. Log what you spend on their care and Breadbox works out who owes whom.':
-      'Opcional. Anota lo que gastas en su cuidado y Breadbox calcula quién le debe a quién.',
+    'Optional. Log what you spend on their care and Footbridge works out who owes whom.':
+      'Opcional. Anota lo que gastas en su cuidado y Footbridge calcula quién le debe a quién.',
     'spent this month': 'gastado este mes',
     'Settling up': 'Saldar cuentas',
     'Mark paid': 'Marcar como pagado',
@@ -229,8 +229,8 @@ window.ES_DICT = {
     'Who to call': 'A quién llamar',
     'Preferred hospital': 'Hospital de preferencia',
     'Documents on file': 'Documentos guardados',
-    'Copies are kept in the Breadbox app. Ask anyone on the call list above.':
-      'Hay copias en la app Breadbox. Pregunte a cualquiera de la lista de arriba.',
+    'Copies are kept in the Footbridge app. Ask anyone on the call list above.':
+      'Hay copias en la app Footbridge. Pregunte a cualquiera de la lista de arriba.',
     'Important notes': 'Notas importantes',
     'Keep one on the fridge and one in the glove box or wallet. Print a fresh copy whenever medicines change.':
       'Guarde una en el refrigerador y otra en la guantera o la cartera. Imprima una copia nueva cuando cambien las medicinas.',
@@ -339,8 +339,8 @@ window.ES_DICT = {
     'Make a new recovery code': 'Crear un código de recuperación nuevo',
     'Make a new recovery code?': '¿Crear un código de recuperación nuevo?',
     'Make a new code': 'Crear código nuevo',
-    "Breadbox doesn't keep recovery codes, so it can't show the old one again. A new code replaces it, and the old one stops working.":
-      'Breadbox no guarda los códigos de recuperación, así que no puede mostrar el anterior. Un código nuevo lo reemplaza y el anterior deja de funcionar.',
+    "Footbridge doesn't keep recovery codes, so it can't show the old one again. A new code replaces it, and the old one stops working.":
+      'Footbridge no guarda los códigos de recuperación, así que no puede mostrar el anterior. Un código nuevo lo reemplaza y el anterior deja de funcionar.',
     'What can {name} see?': '¿Qué puede ver {name}?',
     "Turning something on hands them its key right away. Turning something off gives it a new key that they don't get, so they can't open it anymore. They keep anything they already saw.":
       'Al activar algo, recibe su llave enseguida. Al desactivarlo, esa sección recibe una llave nueva que no se le da, así que ya no puede abrirla. Lo que ya vio no se puede borrar.',
@@ -352,8 +352,8 @@ window.ES_DICT = {
     'An owner or caregiver can turn it on for you under Care team.':
       'Un dueño o cuidador puede activarlo en Equipo de cuidado.',
     'This device needs to be approved': 'Hay que aprobar este dispositivo',
-    'Open Breadbox on a device you already use. It will ask to approve this one. Check that it shows this code:':
-      'Abre Breadbox en un dispositivo que ya usas. Te pedirá aprobar este. Revisa que muestre este código:',
+    'Open Footbridge on a device you already use. It will ask to approve this one. Check that it shows this code:':
+      'Abre Footbridge en un dispositivo que ya usas. Te pedirá aprobar este. Revisa que muestre este código:',
     'Approval code': 'Código de aprobación',
     'This screen updates by itself once you approve it.': 'Esta pantalla se actualiza sola cuando lo apruebes.',
     'Owners and caregivers can enter its recovery code instead, or ask someone on the team for a new invite link.':
@@ -367,8 +367,8 @@ window.ES_DICT = {
     'That device can now see your care info.': 'Ese dispositivo ya puede ver tu info de cuidado.',
     Blocked: 'Bloqueado',
     'That device was removed.': 'Se quitó ese dispositivo.',
-    'Breadbox upgraded how care info is locked: each section now has its own key, so you can choose who sees what. This is a new recovery code; the old one no longer works.':
-      'Breadbox mejoró cómo se protege la info de cuidado: cada sección tiene su propia llave, así puedes elegir quién ve qué. Este es un código de recuperación nuevo; el anterior ya no funciona.',
+    'Footbridge upgraded how care info is locked: each section now has its own key, so you can choose who sees what. This is a new recovery code; the old one no longer works.':
+      'Footbridge mejoró cómo se protege la info de cuidado: cada sección tiene su propia llave, así puedes elegir quién ve qué. Este es un código de recuperación nuevo; el anterior ya no funciona.',
     'Someone else just changed access; try again': 'Alguien más acaba de cambiar el acceso; inténtalo otra vez',
     'Only the owner or a caregiver can use the recovery code':
       'Solo el dueño o un cuidador puede usar el código de recuperación',
@@ -386,19 +386,19 @@ window.ES_DICT = {
     Off: 'Desactivadas',
     'In the real app, each person turns on notifications on their own phone, tablet or computer, here.':
       'En la app real, cada persona activa las notificaciones aquí, en su propio teléfono, tableta o computadora.',
-    "Caregivers get missed-dose alerts, messages, requests and Team plan changes. Each notification is encrypted for this device, so Breadbox's server can't read it.":
-      'Los cuidadores reciben alertas de dosis omitidas, mensajes, solicitudes y cambios del Plan del equipo. Cada notificación se cifra para este dispositivo, así que el servidor de Breadbox no puede leerla.',
-    "This browser can't get notifications. On an iPhone or iPad, add Breadbox to your Home Screen first (Share → Add to Home Screen), then open it from there.":
-      'Este navegador no puede recibir notificaciones. En un iPhone o iPad, primero agrega Breadbox a tu pantalla de inicio (Compartir → Agregar a inicio) y ábrelo desde ahí.',
-    "This browser can't get notifications. On an iPhone or iPad, add Breadbox to your Home Screen first, then open it from there.":
-      'Este navegador no puede recibir notificaciones. En un iPhone o iPad, primero agrega Breadbox a tu pantalla de inicio y ábrelo desde ahí.',
-    'Notifications are turned off for Breadbox in this browser’s settings.':
-      'Las notificaciones de Breadbox están desactivadas en la configuración de este navegador.',
+    "Caregivers get missed-dose alerts, messages, requests and Team plan changes. Each notification is encrypted for this device, so Footbridge's server can't read it.":
+      'Los cuidadores reciben alertas de dosis omitidas, mensajes, solicitudes y cambios del Plan del equipo. Cada notificación se cifra para este dispositivo, así que el servidor de Footbridge no puede leerla.',
+    "This browser can't get notifications. On an iPhone or iPad, add Footbridge to your Home Screen first (Share → Add to Home Screen), then open it from there.":
+      'Este navegador no puede recibir notificaciones. En un iPhone o iPad, primero agrega Footbridge a tu pantalla de inicio (Compartir → Agregar a inicio) y ábrelo desde ahí.',
+    "This browser can't get notifications. On an iPhone or iPad, add Footbridge to your Home Screen first, then open it from there.":
+      'Este navegador no puede recibir notificaciones. En un iPhone o iPad, primero agrega Footbridge a tu pantalla de inicio y ábrelo desde ahí.',
+    'Notifications are turned off for Footbridge in this browser’s settings.':
+      'Las notificaciones de Footbridge están desactivadas en la configuración de este navegador.',
     'Turn off on this device': 'Desactivar en este dispositivo',
     'Send a test': 'Enviar una prueba',
     'Turn on notifications': 'Activar notificaciones',
     'Notifications on': 'Notificaciones activadas',
-    'This device will get Breadbox notifications.': 'Este dispositivo recibirá notificaciones de Breadbox.',
+    'This device will get Footbridge notifications.': 'Este dispositivo recibirá notificaciones de Footbridge.',
     'Notifications are working on this device.': 'Las notificaciones funcionan en este dispositivo.',
     Layout: 'Diseño',
     Simple: 'Sencillo',
@@ -514,6 +514,21 @@ window.ES_DICT = {
     'Recent activity': 'Actividad reciente',
     'Nothing yet.': 'Nada todavía.',
     'Next appointment': 'Próxima cita',
+    'Rain right now.': 'Está lloviendo ahora.',
+    'Rain this morning.': 'Lluvia esta mañana.',
+    'Rain this afternoon.': 'Lluvia esta tarde.',
+    'Rain this evening.': 'Lluvia esta noche.',
+    'Snow right now.': 'Está nevando ahora.',
+    'Snow this morning.': 'Nieve esta mañana.',
+    'Snow this afternoon.': 'Nieve esta tarde.',
+    'Snow this evening.': 'Nieve esta noche.',
+    'Take an umbrella to your {time} appointment.': 'Lleve un paraguas a su cita de las {time}.',
+    'Dress warmly and leave extra time for your {time} appointment.':
+      'Abríguese y salga con tiempo para su cita de las {time}.',
+    'Town (optional)': 'Pueblo o ciudad (opcional)',
+    'Your town': 'Tu pueblo o ciudad',
+    "Shows your weather in the Footbridge picture at the top. Only the town name is used, never this device's location.":
+      'Muestra tu clima en el dibujo de Footbridge de arriba. Solo se usa el nombre del lugar, nunca la ubicación de este dispositivo.',
     'Nothing scheduled today.': 'Nada programado para hoy.',
     'Nothing scheduled.': 'Nada programado.',
     'Due now': 'Toca ahora',
@@ -573,12 +588,12 @@ window.ES_DICT = {
     'You replied': 'Respondiste',
     'Seen by {name}': 'Visto por {name}',
     Seen: 'Visto',
-    "I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Breadbox keeping what my child and I add, as it describes.":
-      'Soy el padre, la madre o el tutor legal de este niño. Leí el aviso de privacidad infantil y acepto que Breadbox guarde lo que mi hijo y yo agreguemos, como allí se describe.',
+    "I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Footbridge keeping what my child and I add, as it describes.":
+      'Soy el padre, la madre o el tutor legal de este niño. Leí el aviso de privacidad infantil y acepto que Footbridge guarde lo que mi hijo y yo agreguemos, como allí se describe.',
     "Children's privacy notice": 'Aviso de privacidad infantil',
     'A quick check about {name}': 'Una pregunta rápida sobre {name}',
-    'Breadbox keeps information about children only with a parent or guardian’s consent.':
-      'Breadbox guarda información de niños solo con el consentimiento de su padre, madre o tutor.',
+    'Footbridge keeps information about children only with a parent or guardian’s consent.':
+      'Footbridge guarda información de niños solo con el consentimiento de su padre, madre o tutor.',
     'Please confirm you’re {name}’s parent or guardian.': 'Confirme que es el padre, la madre o el tutor de {name}.',
     Confirm: 'Confirmar',
     'Not now': 'Ahora no',
@@ -711,8 +726,8 @@ window.ES_DICT = {
     '1.5 hours': '1,5 horas',
     '2 hours': '2 horas',
     'Each gets it by the channels they chose below': 'Cada quien la recibe por los medios que eligió abajo',
-    'Who gets told what, and how. Texts and calls are sent by the Breadbox server and never include medicine names.':
-      'Quién recibe qué aviso y cómo. Los mensajes de texto y las llamadas los envía el servidor de Breadbox y nunca incluyen nombres de medicinas.',
+    'Who gets told what, and how. Texts and calls are sent by the Footbridge server and never include medicine names.':
+      'Quién recibe qué aviso y cómo. Los mensajes de texto y las llamadas los envía el servidor de Footbridge y nunca incluyen nombres de medicinas.',
     'For text alerts': 'Para alertas por texto',
     'Your mobile number': 'Tu número de celular',
     'Mobile or landline': 'Celular o fijo',
@@ -721,8 +736,8 @@ window.ES_DICT = {
     'Add a phone number and record consent first.':
       'Primero agrega un número de teléfono y registra el consentimiento.',
     'All medicine reminder channels are off.': 'Todos los medios de recordatorio de medicinas están apagados.',
-    'Breadbox: Time for your medicine. Open the app to check it off.':
-      'Breadbox: Es hora de su medicina. Abra la app para marcarla.',
+    'Footbridge: Time for your medicine. Open the app to check it off.':
+      'Footbridge: Es hora de su medicina. Abra la app para marcarla.',
     '"Press 1 if you have taken it" also marks it taken': '"Presione 1 si ya la tomó" también la marca como tomada',
     'Nothing sent': 'No se envió nada',
     'Shown in the app': 'Se muestra en la app',
@@ -786,8 +801,8 @@ window.ES_DICT = {
     'Their medications, appointments, messages and notes will be deleted for the whole care team.':
       'Sus medicinas, citas, mensajes y notas se borrarán para todo el equipo de cuidado.',
     "Can't remove": 'No se puede quitar',
-    'Breadbox needs at least one person. Add someone else first.':
-      'Breadbox necesita al menos una persona. Primero agrega a alguien más.',
+    'Footbridge needs at least one person. Add someone else first.':
+      'Footbridge necesita al menos una persona. Primero agrega a alguien más.',
     'Delete your account?': '¿Borrar tu cuenta?',
     'Keep my account': 'Conservar mi cuenta',
     "This signs you out and removes you from every care team. It can't be undone.":
@@ -1042,8 +1057,8 @@ window.ES_DICT = {
     'Sign in to join the care team. It only takes a moment.':
       'Inicia sesión para unirte al equipo de cuidado. Solo toma un momento.',
     'See how it works': 'Ver cómo funciona',
-    "Care details are encrypted on your device before they're saved. Breadbox's server can't read them.":
-      'Los datos de cuidado se cifran en tu dispositivo antes de guardarse. El servidor de Breadbox no puede leerlos.',
+    "Care details are encrypted on your device before they're saved. Footbridge's server can't read them.":
+      'Los datos de cuidado se cifran en tu dispositivo antes de guardarse. El servidor de Footbridge no puede leerlos.',
     'Continue with Apple': 'Continuar con Apple',
     'Continue with Google': 'Continuar con Google',
     'Continue with email': 'Continuar con correo',
@@ -1061,8 +1076,8 @@ window.ES_DICT = {
     'Your name': 'Tu nombre',
     'Before You Add': 'Antes de Agregar',
     'Health Information': 'Información de Salud',
-    'Breadbox stores the care details you and your team enter, which can include health information.':
-      'Breadbox guarda los datos de cuidado que tú y tu equipo escriben, que pueden incluir información de salud.',
+    'Footbridge stores the care details you and your team enter, which can include health information.':
+      'Footbridge guarda los datos de cuidado que tú y tu equipo escriben, que pueden incluir información de salud.',
     'What:': 'Qué:',
     'Why:': 'Para qué:',
     'How:': 'Cómo:',
@@ -1071,12 +1086,12 @@ window.ES_DICT = {
       'medicinas, citas, condiciones, notas, contactos y cualquier otra cosa que escribas, sobre ti o sobre la persona que ayudas.',
     'only to show it to you and the people you invite, and to send the reminders you set up. Never sold, never used for ads.':
       'solo para mostrártelo a ti y a quienes invites, y para enviar los recordatorios que configures. Nunca se vende ni se usa para anuncios.',
-    "it's encrypted on your device before it's saved, so Breadbox's server can't read it.":
-      'se cifra en tu dispositivo antes de guardarse, así que el servidor de Breadbox no puede leerlo.',
+    "it's encrypted on your device before it's saved, so Footbridge's server can't read it.":
+      'se cifra en tu dispositivo antes de guardarse, así que el servidor de Footbridge no puede leerlo.',
     'you can delete your account and its data at any time.':
       'puedes borrar tu cuenta y sus datos en cualquier momento.',
-    'I agree that Breadbox may store the health information I enter, as described in the':
-      'Acepto que Breadbox guarde la información de salud que escriba, como se describe en la',
+    'I agree that Footbridge may store the health information I enter, as described in the':
+      'Acepto que Footbridge guarde la información de salud que escriba, como se describe en la',
     '. If I enter information about someone else, I have their permission or am authorized to manage their care.':
       '. Si escribo información sobre otra persona, tengo su permiso o estoy autorizado para manejar su cuidado.',
     'Agree and continue': 'Aceptar y continuar',
@@ -1110,8 +1125,8 @@ window.ES_DICT = {
     'Could not add': 'No se pudo agregar',
     'Not deleted': 'No se borró',
     Locked: 'Bloqueado',
-    'Please agree to how Breadbox stores health information first':
-      'Primero acepta cómo Breadbox guarda la información de salud',
+    'Please agree to how Footbridge stores health information first':
+      'Primero acepta cómo Footbridge guarda la información de salud',
     'This invite has expired. Ask for a new one.': 'Esta invitación venció. Pide una nueva.',
     'This invite was already used. Ask for a new one.': 'Esta invitación ya se usó. Pide una nueva.',
     'View-only members cannot make changes': 'Los miembros de solo ver no pueden hacer cambios',
@@ -1251,14 +1266,18 @@ window.ES_DICT = {
     [/^Send (.+) one reminder$/, 'Enviarle un solo recordatorio a $1'],
     [/^(.+) added a health reading$/, '$1 agregó una lectura de salud'],
     [
-      /^Blood pressure, blood sugar and weight, for the care team and the doctor\. Breadbox doesn't judge readings: ask (.+)'s doctor which numbers to watch for\.$/,
-      'Presión arterial, azúcar en la sangre y peso, para el equipo de cuidado y el médico. Breadbox no evalúa las lecturas: pregunte al médico de $1 qué números vigilar.',
+      /^Blood pressure, blood sugar and weight, for the care team and the doctor\. Footbridge doesn't judge readings: ask (.+)'s doctor which numbers to watch for\.$/,
+      'Presión arterial, azúcar en la sangre y peso, para el equipo de cuidado y el médico. Footbridge no evalúa las lecturas: pregunte al médico de $1 qué números vigilar.',
     ],
     [/^Notes for (.+)$/, 'Notas para $1'],
     [/^Alert to ([A-Z][\w'.\-]*(?: [A-Z][\w'.\-]*){0,3})$/, 'Alerta para $1'],
     [/^Reward for (.+)$/, (m, a) => 'Premio por ' + t(a)],
     [/^You did it! Reward: (.+)$/, (m, a) => '¡Lo lograste! Premio: ' + t(a)],
-    [/^Remove (.+) from Breadbox$/, 'Quitar a $1 de Breadbox'],
+    [/^Remove (.+) from Footbridge$/, 'Quitar a $1 de Footbridge'],
+    [
+      /^Shows the weather where (.+) lives in the picture on their screen\. Only the town name is used, never a phone's location\.$/,
+      'Muestra el clima donde vive $1 en el dibujo de su pantalla. Solo se usa el nombre del lugar, nunca la ubicación de un teléfono.',
+    ],
     [/^Remove (.+)\?$/, '¿Quitar a $1?'],
     [/^Delete (.+)'s care info\?$/, '¿Borrar la info de cuidado de $1?'],
     [/^Delete "(.+)"\?$/, '¿Borrar "$1"?'],
@@ -1297,8 +1316,8 @@ window.ES_DICT = {
       'Los primeros cuatro aparecen como botones para llamar en la pantalla de $1.',
     ],
     [
-      /^Connect (.+)'s MyChart once and Breadbox will bring in their medicine list and allergies automatically, with their permission\.$/,
-      'Conecta una vez el MyChart de $1 y Breadbox traerá su lista de medicinas y alergias automáticamente, con su permiso.',
+      /^Connect (.+)'s MyChart once and Footbridge will bring in their medicine list and allergies automatically, with their permission\.$/,
+      'Conecta una vez el MyChart de $1 y Footbridge traerá su lista de medicinas y alergias automáticamente, con su permiso.',
     ],
     [
       /^Links to (.+)'s MyChart or other health portals\. Each health system usually has its own\.$/,

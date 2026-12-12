@@ -46,7 +46,7 @@ def crawl(p, hour):
     ctx = b.new_context(viewport={"width": 1200, "height": 900})
     import datetime
     ctx.clock.install(time=datetime.datetime.now().replace(hour=hour, minute=40))
-    ctx.add_init_script("try{localStorage.setItem('bb-lang','es')}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('fb-lang','es')}catch(e){}")
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(BASE + "/demo"); pg.wait_for_timeout(1500)

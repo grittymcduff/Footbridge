@@ -1,4 +1,4 @@
-// Breadbox service worker: shows notifications. Each notification arrives encrypted
+// Footbridge service worker: shows notifications. Each notification arrives encrypted
 // for this browser and is decrypted by the browser before it reaches this code.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -7,10 +7,10 @@ self.addEventListener('push', e => {
   try {
     d = e.data.json();
   } catch {
-    d = { title: 'Breadbox', body: e.data ? e.data.text() : '' };
+    d = { title: 'Footbridge', body: e.data ? e.data.text() : '' };
   }
   e.waitUntil(
-    self.registration.showNotification(d.title || 'Breadbox', {
+    self.registration.showNotification(d.title || 'Footbridge', {
       body: d.body || '',
       tag: d.tag,
       renotify: !!d.tag,

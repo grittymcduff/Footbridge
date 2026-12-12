@@ -19,13 +19,13 @@ function notifCard() {
     on = p.on(),
     ok = p.supported();
   return `<section class="card notif" aria-labelledby="ntH" style="margin-bottom:18px"><div class="sinceh"><h2 id="ntH">Notifications on this device</h2><span class="st ${on ? 's-ok' : 's-up'}">${on ? 'On' : 'Off'}</span></div>
-  <p class="muted" style="margin-top:4px">${isKid(C) ? '' : `${esc(C.name)}'s own device gets medicine and appointment reminders. `}Caregivers get missed-dose alerts, messages, requests and Team plan changes. Each notification is encrypted for this device, so Breadbox's server can't read it.</p>
+  <p class="muted" style="margin-top:4px">${isKid(C) ? '' : `${esc(C.name)}'s own device gets medicine and appointment reminders. `}Caregivers get missed-dose alerts, messages, requests and Team plan changes. Each notification is encrypted for this device, so Footbridge's server can't read it.</p>
   ${pushNote ? `<p role="alert" style="color:var(--coral);font-weight:700">${esc(pushNote)}</p>` : ''}
   ${
     !ok
-      ? `<p class="muted">${esc(t("This browser can't get notifications. On an iPhone or iPad, add Breadbox to your Home Screen first (Share → Add to Home Screen), then open it from there."))}</p>`
+      ? `<p class="muted">${esc(t("This browser can't get notifications. On an iPhone or iPad, add Footbridge to your Home Screen first (Share → Add to Home Screen), then open it from there."))}</p>`
       : p.blocked()
-        ? `<p class="muted">${esc(t('Notifications are turned off for Breadbox in this browser’s settings.'))}</p>`
+        ? `<p class="muted">${esc(t('Notifications are turned off for Footbridge in this browser’s settings.'))}</p>`
         : `<div class="acts" style="margin-top:6px">${on ? `<button data-a="pushOff">Turn off on this device</button><button data-a="pushTest">Send a test</button>` : `<button class="pri" data-a="pushOn">Turn on notifications</button>`}</div>`
   }
   </section>`;
@@ -36,7 +36,7 @@ Object.assign(TX, {
     pushNote = '';
     try {
       await LIVE.push.enable();
-      toast(t('Notifications on'), t('This device will get Breadbox notifications.'));
+      toast(t('Notifications on'), t('This device will get Footbridge notifications.'));
     } catch (e) {
       pushNote = t(e.message);
     }
@@ -49,7 +49,7 @@ Object.assign(TX, {
   pushTest: async () => {
     try {
       const reg = await navigator.serviceWorker.ready;
-      await reg.showNotification('Breadbox', {
+      await reg.showNotification('Footbridge', {
         body: t('Notifications are working on this device.'),
         icon: '/img/icon-192.png',
       });

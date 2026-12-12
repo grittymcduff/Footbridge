@@ -70,6 +70,7 @@ export async function decryptBytes(key, { iv, ciphertext }, circleId, docId) {
 // ---- invites ----
 async function inviteWrapKey(secret) {
   const base = await subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
+  // The label keeps the app's earlier name on purpose: changing it would stop pending invites from opening.
   return subtle.deriveKey(
     { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('breadbox invite v1') },
     base,
@@ -311,7 +312,7 @@ export async function decryptFile(keyB64, { iv, ciphertext }, circleId, docId) {
 
 // ---- push notifications (RFC 8291, "aes128gcm") ----
 // The app encrypts each notification for one browser's subscription keys, so the
-// Breadbox server and the push service only ever handle ciphertext.
+// Footbridge server and the push service only ever handle ciphertext.
 const hkdf = async (salt, ikm, info, len) =>
   new Uint8Array(
     await subtle.deriveBits(
@@ -362,6 +363,7 @@ export async function encryptPush(p256dhB64, authB64, payload) {
 // a fresh invite link or the recovery code.
 function idb() {
   return new Promise((ok, fail) => {
+    // Store name kept from the app's earlier name: renaming it would lose every device's keys.
     const r = indexedDB.open('breadbox-keys', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('keys');
     r.onsuccess = () => ok(r.result);

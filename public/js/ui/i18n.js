@@ -3,9 +3,17 @@
 // dictionary in js/es.js (loaded just before this file) (exact phrases plus patterns for sentences with names and numbers).
 // What people type (names, notes, messages) is left alone unless it exactly matches a phrase.
 // Plain script: shares top-level names with the other files in js/ui, loaded in order by index.html.
+// Settings saved under the app's earlier name ("bb-" keys) carry over once to the "fb-" keys.
+try {
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k?.startsWith('bb-') && localStorage.getItem('fb-' + k.slice(3)) === null)
+      localStorage.setItem('fb-' + k.slice(3), localStorage.getItem(k));
+  }
+} catch (e) {}
 let LANG = 'en';
 try {
-  LANG = localStorage.getItem('bb-lang') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en');
+  LANG = localStorage.getItem('fb-lang') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en');
 } catch (e) {}
 if (LANG !== 'es') LANG = 'en';
 document.documentElement.lang = LANG;
@@ -111,13 +119,13 @@ if (document.body) i18nStart();
 else addEventListener('DOMContentLoaded', i18nStart);
 function setLang(l) {
   try {
-    localStorage.setItem('bb-lang', l);
+    localStorage.setItem('fb-lang', l);
   } catch (e) {}
   location.reload();
 }
 
 // Display preferences for this device: text size, contrast, light/dark.
-const DISP_KEY = 'bb-display';
+const DISP_KEY = 'fb-display';
 function dispGet() {
   try {
     return JSON.parse(localStorage.getItem(DISP_KEY)) || {};
@@ -131,15 +139,7 @@ function dispApply(d = dispGet()) {
   d.contrast ? (r.dataset.contrast = d.contrast) : delete r.dataset.contrast;
   d.theme && d.theme !== 'auto' ? (r.dataset.theme = d.theme) : delete r.dataset.theme;
   d.cvd === 'on' ? (r.dataset.cvd = 'on') : delete r.dataset.cvd;
-  skyApply(d);
 }
-// Day or night follows light or dark mode: steam over the breadbox by day, stars at night (see "Day and night" in app.css).
-const darkMQ = matchMedia('(prefers-color-scheme: dark)');
-function skyApply(d = dispGet()) {
-  const dark = d.theme === 'dark' || (d.theme !== 'light' && darkMQ.matches);
-  document.documentElement.dataset.sky = dark ? 'night' : 'day';
-}
-darkMQ.addEventListener?.('change', () => skyApply());
 function dispSet(k, v) {
   const d = dispGet();
   d[k] = v;

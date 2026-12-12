@@ -1,4 +1,4 @@
-// Breadbox API, a Cloudflare Worker.
+// Footbridge API, a Cloudflare Worker.
 // The server knows who is in which care circle and stores each circle's data
 // as an encrypted blob. It never sees the key, so it can't read care details.
 
@@ -221,42 +221,42 @@ async function signInApple(req, env) {
 // Email sign-in shows once Cloudflare Email Sending is set up (the EMAIL binding plus EMAIL_SENDING = "true"),
 // or in local dev, where the link is shown on screen instead of being sent.
 const emailReady = env => (env.EMAIL_SENDING === 'true' && !!env.EMAIL) || env.ALLOW_DEV_LOGIN === 'true';
-const MAIL_FROM = 'no-reply@breadboxcare.com';
+const MAIL_FROM = 'no-reply@footbridgecare.com';
 const LINK_ORIGINS = [
-  'https://breadboxcare.com',
-  'https://www.breadboxcare.com',
-  'https://breadbox.timothy-cronin.workers.dev',
+  'https://footbridgecare.com',
+  'https://www.footbridgecare.com',
+  'https://footbridge.timothy-cronin.workers.dev',
 ];
-// Links in emails only ever point at Breadbox's own addresses (local dev keeps its own).
+// Links in emails only ever point at Footbridge's own addresses (local dev keeps its own).
 function linkOrigin(req, env) {
   const o = new URL(req.url).origin;
   return LINK_ORIGINS.includes(o) || env.ALLOW_DEV_LOGIN === 'true' ? o : LINK_ORIGINS[0];
 }
 function signInEmail(link, lang) {
   const es = lang === 'es';
-  const subject = es ? 'Tu enlace para entrar a Breadbox' : 'Your Breadbox sign-in link';
+  const subject = es ? 'Tu enlace para entrar a Footbridge' : 'Your Footbridge sign-in link';
   const lines = es
     ? [
         'Hola:',
-        'Toca el botón para entrar a Breadbox. El enlace sirve una sola vez y vence en 15 minutos.',
-        'Entrar a Breadbox',
+        'Toca el botón para entrar a Footbridge. El enlace sirve una sola vez y vence en 15 minutos.',
+        'Entrar a Footbridge',
         'Si no pediste este correo, puedes ignorarlo. Nadie puede entrar sin este enlace.',
       ]
     : [
         'Hi there,',
-        'Tap the button to sign in to Breadbox. The link works once and expires in 15 minutes.',
-        'Sign in to Breadbox',
+        'Tap the button to sign in to Footbridge. The link works once and expires in 15 minutes.',
+        'Sign in to Footbridge',
         "If you didn't ask for this, you can ignore it. No one can sign in without this link.",
       ];
-  const text = `${lines[0]}\n\n${lines[1]}\n\n${link}\n\n${lines[3]}\n\nBreadbox · breadboxcare.com`;
-  const html = `<!doctype html><html lang="${es ? 'es' : 'en'}"><body style="margin:0;background:#fbf5ec;font-family:Arial,Helvetica,sans-serif;color:#2b211b">
+  const text = `${lines[0]}\n\n${lines[1]}\n\n${link}\n\n${lines[3]}\n\nFootbridge · footbridgecare.com`;
+  const html = `<!doctype html><html lang="${es ? 'es' : 'en'}"><body style="margin:0;background:#f6f3ec;font-family:Arial,Helvetica,sans-serif;color:#17293a">
 <div style="max-width:480px;margin:0 auto;padding:32px 24px">
-<p style="font:700 24px Georgia,serif;color:#4a2e1f;margin:0 0 24px">Breadbox</p>
+<p style="font:700 24px Georgia,serif;color:#1b3447;margin:0 0 24px">Footbridge</p>
 <p style="font-size:17px;line-height:1.5;margin:0 0 12px">${lines[0]}</p>
 <p style="font-size:17px;line-height:1.5;margin:0 0 24px">${lines[1]}</p>
-<p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#b4541e;color:#ffffff;font-size:18px;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:12px">${lines[2]}</a></p>
-<p style="font-size:14px;line-height:1.5;color:#66574b;margin:0 0 8px">${lines[3]}</p>
-<p style="font-size:13px;color:#66574b;margin:24px 0 0">breadboxcare.com</p>
+<p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#1b3447;color:#ffffff;font-size:18px;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:12px">${lines[2]}</a></p>
+<p style="font-size:14px;line-height:1.5;color:#4b5d6c;margin:0 0 8px">${lines[3]}</p>
+<p style="font-size:13px;color:#4b5d6c;margin:24px 0 0">footbridgecare.com</p>
 </div></body></html>`;
   return { subject, text, html };
 }
@@ -325,7 +325,7 @@ async function getMe(user, env) {
 // Health data may only be stored after the person has agreed to it.
 async function requireConsent(env, user) {
   const c = await env.DB.prepare("SELECT 1 FROM consents WHERE user_id = ? AND kind = 'health'").bind(user.id).first();
-  if (!c) throw new HttpError(403, 'Please agree to how Breadbox stores health information first');
+  if (!c) throw new HttpError(403, 'Please agree to how Footbridge stores health information first');
 }
 async function patchMe(req, user, env) {
   const { displayName, consent } = await body(req);
@@ -653,7 +653,7 @@ async function vapidHeader(env, endpoint) {
   const unsigned =
     enc({ typ: 'JWT', alg: 'ES256' }) +
     '.' +
-    enc({ aud: new URL(endpoint).origin, exp: now() + 12 * 3600, sub: 'mailto:hello@breadboxcare.com' });
+    enc({ aud: new URL(endpoint).origin, exp: now() + 12 * 3600, sub: 'mailto:hello@footbridgecare.com' });
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(unsigned));
   return `vapid t=${unsigned}.${b64u(sig)}, k=${pub}`;
 }
@@ -993,6 +993,185 @@ async function revokeInvite(id, inviteId, user, env) {
   return json({ revoked: true });
 }
 
+// ---------- weather for the Footbridge scene ----------
+// The app shows the weather in the town saved in a profile (never a device's location). This server looks
+// the town up with Open-Meteo and keeps each answer for 30 minutes, so phones never contact Open-Meteo and
+// many people in one town share one lookup. With OPEN_METEO_KEY set (a paid plan, needed once Footbridge is
+// commercial), the same requests go to Open-Meteo's customer servers.
+const US_STATES = {
+  AL: 'Alabama',
+  AK: 'Alaska',
+  AZ: 'Arizona',
+  AR: 'Arkansas',
+  CA: 'California',
+  CO: 'Colorado',
+  CT: 'Connecticut',
+  DE: 'Delaware',
+  DC: 'District of Columbia',
+  FL: 'Florida',
+  GA: 'Georgia',
+  HI: 'Hawaii',
+  ID: 'Idaho',
+  IL: 'Illinois',
+  IN: 'Indiana',
+  IA: 'Iowa',
+  KS: 'Kansas',
+  KY: 'Kentucky',
+  LA: 'Louisiana',
+  ME: 'Maine',
+  MD: 'Maryland',
+  MA: 'Massachusetts',
+  MI: 'Michigan',
+  MN: 'Minnesota',
+  MS: 'Mississippi',
+  MO: 'Missouri',
+  MT: 'Montana',
+  NE: 'Nebraska',
+  NV: 'Nevada',
+  NH: 'New Hampshire',
+  NJ: 'New Jersey',
+  NM: 'New Mexico',
+  NY: 'New York',
+  NC: 'North Carolina',
+  ND: 'North Dakota',
+  OH: 'Ohio',
+  OK: 'Oklahoma',
+  OR: 'Oregon',
+  PA: 'Pennsylvania',
+  PR: 'Puerto Rico',
+  RI: 'Rhode Island',
+  SC: 'South Carolina',
+  SD: 'South Dakota',
+  TN: 'Tennessee',
+  TX: 'Texas',
+  UT: 'Utah',
+  VT: 'Vermont',
+  VA: 'Virginia',
+  WA: 'Washington',
+  WV: 'West Virginia',
+  WI: 'Wisconsin',
+  WY: 'Wyoming',
+};
+const WX_SECONDS = 1800;
+const wxMemo = new Map();
+// Open-Meteo weather codes (WMO) to the scene's five looks.
+function wxKind(c) {
+  if (c === 45 || c === 48) return 'fog';
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return 'rain';
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+  if (c === 3) return 'overcast';
+  return 'clear';
+}
+const wxTown = t =>
+  String(t || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, 80);
+// A made-up forecast for local testing (WEATHER_FAKE="true"): the town's name picks the weather.
+function fakeWeather(town) {
+  const l = town.toLowerCase(),
+    wx = ['rain', 'snow', 'fog', 'overcast'].find(w => l.includes(w)) || 'clear',
+    d = new Date().toISOString().slice(0, 10);
+  const hours = Array.from({ length: 18 }, (_, i) => {
+    const h = String(i + 6).padStart(2, '0');
+    return {
+      t: `${d}T${h}:00`,
+      wx: wx === 'rain' && i >= 7 && i <= 10 ? 'rain' : wx === 'rain' ? 'overcast' : wx,
+      pop: wx === 'rain' && i >= 7 && i <= 10 ? 80 : 5,
+    };
+  });
+  return {
+    town,
+    now: { wx, code: 0, tempF: 41, isDay: true },
+    sun: { rise: '07:05', set: '16:25' },
+    hours,
+    fake: true,
+  };
+}
+async function openMeteo(path, params, env) {
+  const key = env.OPEN_METEO_KEY,
+    host = path === 'search' ? (key ? 'customer-geocoding-api' : 'geocoding-api') : key ? 'customer-api' : 'api';
+  const u = new URL(`https://${host}.open-meteo.com/v1/${path}`);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  if (key) u.searchParams.set('apikey', key);
+  const r = await fetch(u, { headers: { 'user-agent': 'Footbridge (footbridgecare.com)' } });
+  if (!r.ok) throw new HttpError(502, 'Weather is not available right now');
+  return r.json();
+}
+async function geocode(town, env) {
+  const [name, ...rest] = town.split(','),
+    region = rest.join(',').trim(),
+    abbr = region.toUpperCase(),
+    state = US_STATES[abbr] || Object.values(US_STATES).find(s => s.toLowerCase() === region.toLowerCase());
+  const params = { name: name.trim(), count: '10', language: 'en', format: 'json' };
+  if (state) params.countryCode = 'US';
+  else if (/^[A-Z]{2}$/.test(abbr)) params.countryCode = abbr;
+  const res = (await openMeteo('search', params, env)).results || [];
+  const want = (state || region).toLowerCase();
+  return (
+    (want && res.find(x => (x.admin1 || '').toLowerCase() === want || (x.country || '').toLowerCase() === want)) ||
+    res[0] ||
+    null
+  );
+}
+async function getWeather(url, env) {
+  const town = wxTown(url.searchParams.get('town'));
+  if (!/^[\p{L}\p{M}0-9 .,'’-]{2,80}$/u.test(town)) throw new HttpError(400, 'Enter a town name');
+  if (env.WEATHER_FAKE === 'true') return json(fakeWeather(town), 200, { 'cache-control': 'no-store' });
+  const k = town.toLowerCase(),
+    memo = wxMemo.get(k);
+  const out = { 'cache-control': `private, max-age=${WX_SECONDS}` };
+  if (memo && Date.now() - memo.at < WX_SECONDS * 1000) return json(memo.data, 200, out);
+  const cache = typeof caches !== 'undefined' ? caches.default : null,
+    ck = new Request('https://weather.footbridge.internal/v1?town=' + encodeURIComponent(k));
+  const hit = cache && (await cache.match(ck));
+  if (hit) {
+    const data = await hit.json();
+    wxMemo.set(k, { at: Date.now(), data });
+    return json(data, 200, out);
+  }
+  const place = await geocode(town, env);
+  if (!place) throw new HttpError(404, "Couldn't find that town");
+  const f = await openMeteo(
+    'forecast',
+    {
+      latitude: String(place.latitude),
+      longitude: String(place.longitude),
+      current: 'weather_code,is_day,temperature_2m',
+      hourly: 'weather_code,precipitation_probability',
+      daily: 'sunrise,sunset',
+      timezone: 'auto',
+      forecast_days: '2',
+      temperature_unit: 'fahrenheit',
+    },
+    env,
+  );
+  const nowT = f.current?.time || '',
+    start = Math.max(
+      0,
+      (f.hourly?.time || []).findIndex(t => t >= nowT.slice(0, 13)),
+    );
+  const data = {
+    town: [place.name, place.admin1].filter(Boolean).join(', '),
+    now: {
+      wx: wxKind(f.current?.weather_code),
+      code: f.current?.weather_code,
+      tempF: Math.round(f.current?.temperature_2m),
+      isDay: !!f.current?.is_day,
+    },
+    sun: { rise: (f.daily?.sunrise?.[0] || '').slice(11, 16), set: (f.daily?.sunset?.[0] || '').slice(11, 16) },
+    hours: (f.hourly?.time || []).slice(start, start + 18).map((t, i) => ({
+      t,
+      wx: wxKind(f.hourly.weather_code[start + i]),
+      pop: f.hourly.precipitation_probability?.[start + i] ?? null,
+    })),
+  };
+  wxMemo.set(k, { at: Date.now(), data });
+  if (cache)
+    await cache.put(ck, new Response(JSON.stringify(data), { headers: { 'cache-control': `max-age=${WX_SECONDS}` } }));
+  return json(data, 200, out);
+}
+
 // ---------- router ----------
 async function route(req, env) {
   const url = new URL(req.url);
@@ -1001,6 +1180,7 @@ async function route(req, env) {
   const at = (...parts) => parts.length === p.length && parts.every((x, i) => x === '*' || x === p[i]);
 
   if (m === 'GET' && at('health')) return json({ ok: true, app: env.APP_NAME });
+  if (m === 'GET' && at('weather')) return getWeather(url, env);
   if (m === 'GET' && at('config'))
     return json({
       appName: env.APP_NAME,
@@ -1075,6 +1255,9 @@ export default {
   },
   async fetch(req, env) {
     const url = new URL(req.url);
+    // The app's earlier address moves permanently to footbridgecare.com, keeping the page and query.
+    if (/(^|\.)breadboxcare\.com$/.test(url.hostname))
+      return Response.redirect('https://footbridgecare.com' + url.pathname + url.search, 301);
     // The front door: visitors see the home page, signed-in people go straight to the app.
     if (url.pathname === '/' && !(req.headers.get('cookie') || '').includes(COOKIE + '='))
       return env.ASSETS.fetch(new Request(new URL('/home', url), req));

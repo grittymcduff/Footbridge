@@ -60,7 +60,7 @@ export function createPush(ctx) {
           });
         add(team, +due + (al.retry || 60) * 60e3, `miss:${date}:${x.k}`, {
           title: `${P.name}: ${x.m.name} not taken yet`,
-          body: `The ${PL.fmtT(x.t)} dose isn't marked taken. Open Breadbox to check in or mark it.`,
+          body: `The ${PL.fmtT(x.t)} dose isn't marked taken. Open Footbridge to check in or mark it.`,
         });
       }
     }
@@ -88,7 +88,7 @@ export function createPush(ctx) {
   setInterval(() => {
     for (const e of entries.values()) syncReminders(e.local).catch(() => {});
   }, 15 * 60e3);
-  const PUSH_KEY = 'bb-push';
+  const PUSH_KEY = 'fb-push';
   const push = {
     supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
     on: () => {
@@ -103,11 +103,11 @@ export function createPush(ctx) {
       if (!push.supported())
         throw new Error(
           t(
-            "This browser can't get notifications. On an iPhone or iPad, add Breadbox to your Home Screen first, then open it from there.",
+            "This browser can't get notifications. On an iPhone or iPad, add Footbridge to your Home Screen first, then open it from there.",
           ),
         );
       if ((await Notification.requestPermission()) !== 'granted')
-        throw new Error(t('Notifications are turned off for Breadbox in this browser’s settings.'));
+        throw new Error(t('Notifications are turned off for Footbridge in this browser’s settings.'));
       const reg = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
       const sub =

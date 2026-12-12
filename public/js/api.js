@@ -1,4 +1,4 @@
-// Talks to the Breadbox server and keeps one circle's decrypted data in sync.
+// Talks to the Footbridge server and keeps one circle's decrypted data in sync.
 //
 // Each person cared for ("circle") has sections, each with its own key:
 //   core  - calendar, medicines, messages, team plan (everyone on the team)

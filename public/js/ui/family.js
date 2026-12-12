@@ -92,7 +92,7 @@ const KSKINS = {
   pink: ['Dream Pink', 'Hot pink and sparkles', '#ffe3f1', '#c8177a', '#a8105f'],
   space: ['Outer Space', 'Stars and neon', '#0b0920', '#7ef0ff', '#c9b8ff'],
   jungle: ['Jungle', 'Leaves and sunshine', '#e3f0cf', '#2f6d1f', '#2f5d1f'],
-  // Secret: shown only after it's unlocked (tap the breadbox logo 5 times on a child's screen)
+  // Secret: shown only after it's unlocked (tap the bridge logo 5 times on a child's screen)
   hero: ['Hero HQ', 'Your secret hero gadget', '#0a1424', '#ff9a3c', '#3fe0cf'],
 };
 const KSKIN_SECRET = ['hero'];
@@ -386,6 +386,7 @@ function sample() {
     name: 'Margaret',
     full: 'Margaret Doyle',
     rel: 'Mother',
+    town: 'Long Island, NY',
     meds: [
       {
         id: 'm1',
@@ -574,6 +575,7 @@ function sample() {
     name: 'Walt',
     full: 'Walter Brooks',
     rel: 'Neighbor',
+    town: 'Canton, CT',
     meds: [
       {
         id: 'w1',
