@@ -3,14 +3,6 @@
 // dictionary in js/es.js (loaded just before this file) (exact phrases plus patterns for sentences with names and numbers).
 // What people type (names, notes, messages) is left alone unless it exactly matches a phrase.
 // Plain script: shares top-level names with the other files in js/ui, loaded in order by index.html.
-// Settings saved under the app's earlier name ("bb-" keys) carry over once to the "fb-" keys.
-try {
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k?.startsWith('bb-') && localStorage.getItem('fb-' + k.slice(3)) === null)
-      localStorage.setItem('fb-' + k.slice(3), localStorage.getItem(k));
-  }
-} catch (e) {}
 let LANG = 'en';
 try {
   LANG = localStorage.getItem('fb-lang') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en');

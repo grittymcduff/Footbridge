@@ -296,7 +296,7 @@ function show(l){
   document.documentElement.lang=l;document.title=l==='es'?'Política de Privacidad · Footbridge':'Privacy Policy · Footbridge';
   btn.textContent=l==='es'?'English':'Español';btn.lang=l==='es'?'en':'es';btn.dataset.lang=l==='es'?'en':'es';
 }
-let l='en';try{l=(localStorage.getItem('fb-lang')||localStorage.getItem('bb-lang'))||((navigator.language||'').startsWith('es')?'es':'en')}catch(e){}
+let l='en';try{l=localStorage.getItem('fb-lang')||((navigator.language||'').startsWith('es')?'es':'en')}catch(e){}
 if(location.hash==='#health'&&l==='es')location.hash='#health-es';
 show(l==='es'?'es':'en');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;e.preventDefault();const n=b.dataset.lang;try{localStorage.setItem('fb-lang',n)}catch(x){}show(n);scrollTo(0,0)});

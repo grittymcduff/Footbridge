@@ -223,8 +223,7 @@ function unlockForm() {
   };
 }
 async function pinHash(pin) {
-  // Salt kept from the app's earlier name so existing PINs keep working.
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('breadbox-lock:' + pin));
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('footbridge-lock:' + pin));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 function personForm() {

@@ -70,9 +70,8 @@ export async function decryptBytes(key, { iv, ciphertext }, circleId, docId) {
 // ---- invites ----
 async function inviteWrapKey(secret) {
   const base = await subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
-  // The label keeps the app's earlier name on purpose: changing it would stop pending invites from opening.
   return subtle.deriveKey(
-    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('breadbox invite v1') },
+    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('footbridge invite v1') },
     base,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -363,8 +362,7 @@ export async function encryptPush(p256dhB64, authB64, payload) {
 // a fresh invite link or the recovery code.
 function idb() {
   return new Promise((ok, fail) => {
-    // Store name kept from the app's earlier name: renaming it would lose every device's keys.
-    const r = indexedDB.open('breadbox-keys', 1);
+    const r = indexedDB.open('footbridge-keys', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('keys');
     r.onsuccess = () => ok(r.result);
     r.onerror = () => fail(r.error);
