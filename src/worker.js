@@ -1171,6 +1171,59 @@ async function getWeather(url, env) {
   return json(data, 200, out);
 }
 
+// ---------- MyChart (SMART on FHIR, Epic) ----------
+// The browser talks to the health system directly: it signs in to MyChart, gets a short-lived token
+// and reads the medicine list and allergies itself, so medical records never pass through this server.
+// This server only helps find a health system and its public sign-in addresses.
+const EPIC_SANDBOX = 'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4/';
+const DIR_SECONDS = 24 * 3600;
+async function epicDirectory() {
+  const cache = typeof caches !== 'undefined' ? caches.default : null,
+    ck = new Request('https://directory.footbridge.internal/epic-r4-v1');
+  const hit = cache && (await cache.match(ck));
+  if (hit) return hit.json();
+  const r = await fetch('https://open.epic.com/Endpoints/R4', { headers: { accept: 'application/json' } });
+  if (!r.ok) throw new HttpError(502, "Couldn't load the list of health systems");
+  const b = await r.json();
+  const list = (b.entry || [])
+    .map(e => e.resource || {})
+    .filter(x => x.status === 'active' && /^https:\/\//.test(x.address || ''))
+    .map(x => ({ name: x.name || x.contained?.[0]?.name || '', base: x.address.replace(/\/?$/, '/') }))
+    .filter(x => x.name);
+  if (cache)
+    await cache.put(ck, new Response(JSON.stringify(list), { headers: { 'cache-control': `max-age=${DIR_SECONDS}` } }));
+  return list;
+}
+const epicLive = env => env.EPIC_LIVE === 'true';
+async function mychartOrgs(url, env) {
+  const q = (url.searchParams.get('q') || '').trim().toLowerCase();
+  if (!epicLive(env) || q.length < 2) return json({ orgs: [] });
+  const words = q.split(/\s+/);
+  const orgs = (await epicDirectory(env)).filter(o => words.every(w => o.name.toLowerCase().includes(w))).slice(0, 20);
+  return json({ orgs }, 200, { 'cache-control': 'public, max-age=3600' });
+}
+async function mychartAuth(url, env) {
+  const base = (url.searchParams.get('base') || '').replace(/\/?$/, '/');
+  const known = base === EPIC_SANDBOX || (epicLive(env) && (await epicDirectory(env)).some(o => o.base === base));
+  if (!known) throw new HttpError(400, 'Unknown health system');
+  const r = await fetch(base + '.well-known/smart-configuration', { headers: { accept: 'application/json' } });
+  if (!r.ok) throw new HttpError(502, "Couldn't reach that health system");
+  const c = await r.json();
+  if (!/^https:\/\//.test(c.authorization_endpoint || '') || !/^https:\/\//.test(c.token_endpoint || ''))
+    throw new HttpError(502, "That health system didn't give its sign-in addresses");
+  return json(
+    {
+      base,
+      sandbox: base === EPIC_SANDBOX,
+      clientId: base === EPIC_SANDBOX ? env.EPIC_SANDBOX_CLIENT_ID : env.EPIC_CLIENT_ID,
+      authorize: c.authorization_endpoint,
+      token: c.token_endpoint,
+    },
+    200,
+    { 'cache-control': 'public, max-age=3600' },
+  );
+}
+
 // ---------- router ----------
 async function route(req, env) {
   const url = new URL(req.url);
@@ -1180,6 +1233,8 @@ async function route(req, env) {
 
   if (m === 'GET' && at('health')) return json({ ok: true, app: env.APP_NAME });
   if (m === 'GET' && at('weather')) return getWeather(url, env);
+  if (m === 'GET' && at('mychart', 'orgs')) return mychartOrgs(url, env);
+  if (m === 'GET' && at('mychart', 'auth')) return mychartAuth(url, env);
   if (m === 'GET' && at('config'))
     return json({
       appName: env.APP_NAME,
@@ -1188,6 +1243,7 @@ async function route(req, env) {
       devLogin: env.ALLOW_DEV_LOGIN === 'true',
       emailLogin: emailReady(env),
       vapidPublic: (await vapid(env)).pub,
+      mychart: { sandbox: !!env.EPIC_SANDBOX_CLIENT_ID, live: epicLive(env) },
     });
   if (m === 'POST' && at('auth', 'google')) return signInGoogle(req, env);
   if (m === 'POST' && at('auth', 'apple')) return signInApple(req, env);
@@ -1254,12 +1310,28 @@ export default {
   },
   async fetch(req, env) {
     const url = new URL(req.url);
-    // The app's earlier address moves permanently to footbridgecare.com, keeping the page and query.
-    if (/(^|\.)breadboxcare\.com$/.test(url.hostname))
+    // The app's earlier address, and www, move permanently to footbridgecare.com, keeping the page and query.
+    // (One address keeps sign-ins and MyChart's return address simple.)
+    if (/(^|\.)breadboxcare\.com$/.test(url.hostname) || url.hostname === 'www.footbridgecare.com')
       return Response.redirect('https://footbridgecare.com' + url.pathname + url.search, 301);
     // The front door: visitors see the home page, signed-in people go straight to the app.
     if (url.pathname === '/' && !(req.headers.get('cookie') || '').includes(COOKIE + '='))
       return env.ASSETS.fetch(new Request(new URL('/home', url), req));
+    // Back from MyChart sign-in: this one page may also contact the health system's servers (any https
+    // address), so the browser can trade the sign-in code for a token and read the records itself.
+    if (url.pathname === '/mychart/callback') {
+      const page = await env.ASSETS.fetch(new Request(new URL('/', url), req));
+      const h = new Headers(page.headers);
+      h.set(
+        'content-security-policy',
+        (h.get('content-security-policy') || '').replace("connect-src 'self'", "connect-src 'self' https:"),
+      );
+      h.set('cache-control', 'no-store');
+      // The page's links are relative; this one lives a folder down, so point them back at the root.
+      const html = (await page.text()).replace('<head>', '<head>\n<base href="/">');
+      h.delete('content-length');
+      return new Response(html, { status: page.status, headers: h });
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
       await ensureReady(env);

@@ -514,6 +514,46 @@ window.ES_DICT = {
     'Recent activity': 'Actividad reciente',
     'Nothing yet.': 'Nada todavía.',
     'Next appointment': 'Próxima cita',
+    "Connect {name}'s MyChart": 'Conectar el MyChart de {name}',
+    'Connect MyChart': 'Conectar MyChart',
+    'You sign in to MyChart: theirs, or your own if you have proxy access to their account. This device then reads their medicine list and allergies directly from MyChart, and you choose what to add.':
+      'Entras a MyChart: el suyo, o el tuyo si tienes acceso de apoderado a su cuenta. Luego este dispositivo lee su lista de medicinas y alergias directamente de MyChart, y tú eliges qué agregar.',
+    "Footbridge doesn't keep the MyChart sign-in, and the records go only to this device, encrypted like everything else.":
+      'Footbridge no guarda el acceso a MyChart, y los datos llegan solo a este dispositivo, cifrados como todo lo demás.',
+    'Their health system': 'Su sistema de salud',
+    Testing: 'En prueba',
+    "MyChart connections are still being tested with Epic. For now this connects to Epic's test system with sample patients, not a real health system.":
+      'Las conexiones con MyChart todavía se están probando con Epic. Por ahora esto se conecta al sistema de prueba de Epic, con pacientes de ejemplo, no a un sistema de salud real.',
+    'Try with sample patients': 'Probar con pacientes de ejemplo',
+    'No match. Try the name on their MyChart sign-in page.':
+      'No hay coincidencias. Prueba el nombre que aparece en su página de MyChart.',
+    "Couldn't load the list of health systems. Try again in a minute.":
+      'No se pudo cargar la lista de sistemas de salud. Inténtalo de nuevo en un minuto.',
+    "Couldn't reach that health system. Try again in a minute.":
+      'No se pudo conectar con ese sistema de salud. Inténtalo de nuevo en un minuto.',
+    "MyChart didn't connect": 'MyChart no se conectó',
+    "MyChart didn't share the records. Please try again.": 'MyChart no compartió los datos. Inténtalo de nuevo.',
+    'Reading MyChart…': 'Leyendo MyChart…',
+    'This takes a few seconds.': 'Esto toma unos segundos.',
+    'From MyChart': 'De MyChart',
+    'This record is for {name}, born {date}.': 'Este expediente es de {name}, nacido(a) el {date}.',
+    'This record is for {name}.': 'Este expediente es de {name}.',
+    'Check that this is {name} before adding anything.': 'Confirma que sea {name} antes de agregar algo.',
+    Medicines: 'Medicinas',
+    'Already on the list': 'Ya está en la lista',
+    'No active medicines in MyChart.': 'No hay medicinas activas en MyChart.',
+    'No allergies listed in MyChart.': 'No hay alergias en MyChart.',
+    'Medicines come in without reminder times. Add times on the Medications tab to start reminders.':
+      'Las medicinas llegan sin horas de recordatorio. Agrega las horas en la pestaña de Medicamentos para empezar los recordatorios.',
+    'Add selected': 'Agregar lo elegido',
+    'Added from MyChart': 'Agregado desde MyChart',
+    'Add reminder times on the Medications tab.': 'Agrega las horas de recordatorio en la pestaña de Medicamentos.',
+    "Bring in {name}'s medicine list and allergies from MyChart. You review everything before it's added.":
+      'Trae la lista de medicinas y alergias de {name} desde MyChart. Revisas todo antes de que se agregue.',
+    'Last brought in from {org} on {date}.': 'Traído por última vez de {org} el {date}.',
+    'Works once you sign in. The demo has no MyChart to connect.':
+      'Funciona cuando inicias sesión. La demostración no tiene un MyChart para conectar.',
+    'No reminder times yet': 'Sin horas de recordatorio',
     'Rain right now.': 'Está lloviendo ahora.',
     'Rain this morning.': 'Lluvia esta mañana.',
     'Rain this afternoon.': 'Lluvia esta tarde.',
@@ -1274,6 +1314,10 @@ window.ES_DICT = {
     [/^Reward for (.+)$/, (m, a) => 'Premio por ' + t(a)],
     [/^You did it! Reward: (.+)$/, (m, a) => '¡Lo lograste! Premio: ' + t(a)],
     [/^Remove (.+) from Footbridge$/, 'Quitar a $1 de Footbridge'],
+    [
+      /^(.+) brought in (\d+) medicines and (\d+) allergies from MyChart$/,
+      '$1 trajo $2 medicinas y $3 alergias de MyChart',
+    ],
     [
       /^Shows the weather where (.+) lives in the picture on their screen\. Only the town name is used, never a phone's location\.$/,
       'Muestra el clima donde vive $1 en el dibujo de su pantalla. Solo se usa el nombre del lugar, nunca la ubicación de un teléfono.',

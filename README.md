@@ -157,6 +157,14 @@ Families with a shared wall display (Skylight and similar) or who live in Google
 - **Local testing:** `WEATHER_FAKE="true"` in `.dev.vars` makes up weather from the town's name ("Rainville" rains, "Snowfield" snows).
 - **Weather note:** on the cared-for person's screen, one line when rain or snow is expected later today, tied to their next appointment when they overlap ("Rain this afternoon. Take an umbrella to your 2:00 pm appointment.").
 
+## MyChart (Epic)
+
+- **What it does:** on Care info, "Connect MyChart" brings in the cared-for person's medicine list and allergies. A caregiver reviews everything before it's added; medicines arrive without reminder times.
+- **How it stays private:** the browser does the whole SMART on FHIR sign-in itself (public client, OAuth 2 with PKCE, no secret). It trades the code for a short-lived token, reads `Patient`, `MedicationRequest` and `AllergyIntolerance` directly from the health system, and drops the token. Footbridge's server only looks up a health system's public sign-in addresses (`/api/mychart/auth`) and the list of Epic health systems (`/api/mychart/orgs`); it never sees the records.
+- **Return page:** `/mychart/callback` is the only page allowed to contact other https servers (its Content-Security-Policy adds `https:` to `connect-src`); every other page stays locked to Footbridge.
+- **Epic app:** "Footbridge", app 67715 at fhir.epic.com (USCDI v3 automatic distribution; read-only Patient, MedicationRequest, AllergyIntolerance). Client IDs are in `wrangler.toml`.
+- **Going live:** while `EPIC_LIVE = "false"`, only Epic's test system with sample patients is offered. When the app is marked Ready in Epic and has propagated, set `EPIC_LIVE = "true"`: the health-system search turns on and the production client ID is used.
+
 ## Icons
 
 `python3 scripts/make_icons.py` rebuilds every icon from one drawing: web app icons (night: cream bridge on navy, the default), a maskable icon with safe padding, apple-touch, favicon (SVG that switches to the day icon in light mode, plus PNG and ICO), the notification badge, and `assets/ios/` light, dark and tinted 1024px icons for a future App Store build.

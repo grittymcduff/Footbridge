@@ -22,6 +22,11 @@ APP_NAME = "Footbridge"
 GOOGLE_CLIENT_IDS = "694648645922-1g455piqo4r1plqgceul61u3vds2qot2.apps.googleusercontent.com"
 # Apple Services ID (web) and bundle ID (iOS app), comma-separated.
 APPLE_CLIENT_IDS = ""
+# MyChart (Epic on FHIR, app "Footbridge", id 67715 at fhir.epic.com). Client IDs are public, not secrets.
+# EPIC_LIVE stays "false" until the app is marked Ready in Epic; until then only Epic's sandbox is offered.
+EPIC_SANDBOX_CLIENT_ID = "10d1e96a-eb31-4c89-89d3-d0aca13d1276"
+EPIC_CLIENT_ID = "8f945567-3d2e-4f07-9a35-aeb559c8dd6f"
+EPIC_LIVE = "false"
 # Only for local testing: allows POST /api/auth/dev. Never set in production.
 ALLOW_DEV_LOGIN = "false"
 

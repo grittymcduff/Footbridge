@@ -34,7 +34,7 @@ with sync_playwright() as p:
     def page(name):
         ctx = b.new_context(viewport={"width": 1200, "height": 900})
         pg = ctx.new_page(); pg.on("pageerror", lambda e: errors.append(f"{name}: {e}"))
-        pg.on("request", lambda r: outside.append(r.url) if not r.url.startswith(("http://127.0.0.1", "http://localhost", "data:", "blob:", "file:", "https://accounts.google.com/gsi/", "https://ssl.gstatic.com/_/gsi/")) else None)  # Google sign-in button and its own frame
+        pg.on("request", lambda r: outside.append(r.url) if not r.url.startswith(("http://127.0.0.1", "http://localhost", "data:", "blob:", "file:", "https://accounts.google.com/gsi/", "https://ssl.gstatic.com/_/gsi/", "https://fhir.epic.com/")) else None)  # Google sign-in button and its own frame; Epic's test MyChart (faked below)
         return pg
 
     # --- Sarah sets up her mother ---
@@ -54,6 +54,43 @@ with sync_playwright() as p:
     sarah.click("[data-tab=meds]"); sarah.click(".hd [data-a=newMed]")
     sarah.fill("#mN", "Lisinopril"); sarah.fill("#mD", "10 mg tablet"); sarah.fill("#mT", "08:00"); sarah.click("#fM .pri")
     time.sleep(2)
+
+    # --- MyChart: back from Epic's sign-in, records read on this device, reviewed, then added ---
+    EPIC = "https://fhir.epic.com/interconnect-fhir-oauth/"
+    seen = {}
+    def epic(route):
+        if route.request.method == "OPTIONS":
+            return route.fulfill(status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "authorization, accept, content-type", "access-control-allow-methods": "GET, POST"})
+        u = route.request.url
+        if u.endswith("/oauth2/token"):
+            seen["token"] = route.request.post_data or ""
+            return route.fulfill(json={"access_token": "tok-123", "token_type": "Bearer", "patient": "P1"}, headers={"access-control-allow-origin": "*"})
+        seen.setdefault("auth", []).append(route.request.headers.get("authorization"))
+        if "/Patient/P1" in u:
+            body = {"resourceType": "Patient", "name": [{"use": "official", "text": "Margaret Doyle"}], "birthDate": "1946-03-02"}
+        elif "MedicationRequest" in u:
+            body = {"resourceType": "Bundle", "entry": [
+                {"resource": {"resourceType": "MedicationRequest", "medicationReference": {"display": "Lisinopril 10 MG Oral Tablet"}, "dosageInstruction": [{"text": "Take 1 tablet by mouth daily"}]}},
+                {"resource": {"resourceType": "MedicationRequest", "medicationCodeableConcept": {"text": "Metformin 500 MG Oral Tablet"}, "dosageInstruction": [{"text": "Take 1 tablet twice daily with meals"}], "reasonCode": [{"text": "Type 2 diabetes"}]}},
+                {"resource": {"resourceType": "OperationOutcome"}}]}
+        else:
+            body = {"resourceType": "Bundle", "entry": [{"resource": {"resourceType": "AllergyIntolerance", "code": {"text": "Penicillin"}, "reaction": [{"manifestation": [{"text": "Hives"}]}]}}]}
+        route.fulfill(json=body, headers={"access-control-allow-origin": "*"})
+    sarah.route(EPIC + "**", epic)
+    pid = sarah.evaluate("S.cur")
+    sarah.evaluate("""p => sessionStorage.setItem('fb-mychart', JSON.stringify({state:'st1', verifier:'v'.repeat(64), token:'https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token', base:'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4/', clientId:'test-client', person:p, org:"Epic's test system", at:Date.now()}))""", pid)
+    sarah.goto(BASE + "/mychart/callback?code=abc&state=st1")
+    ok(wait_text(sarah, "This record is for Margaret Doyle"), "Back from MyChart: the record is read on this device and shown for review")
+    ok("code_verifier=" in seen.get("token", "") and "code=abc" in seen.get("token", ""), "The sign-in code is traded with its PKCE verifier")
+    ok(all(a == "Bearer tok-123" for a in seen.get("auth", [])) and len(seen.get("auth", [])) == 3, "Patient, medicines and allergies are read with the token")
+    ok(sarah.url.rstrip("/") == BASE, "The address bar is tidied after coming back from MyChart")
+    rows = sarah.eval_on_selector_all("#fMc input[type=checkbox]", "xs => xs.map(x => x.checked)")
+    ok(rows == [False, True, True], "Medicines already on the list start unticked; new ones and allergies start ticked")
+    sarah.click("#fMc .pri"); time.sleep(1.5)
+    ok(wait_text(sarah, "Metformin 500 MG Oral Tablet") and wait_text(sarah, "No reminder times yet"), "Picked medicines are added, waiting for reminder times")
+    ok("Penicillin (hives)" in sarah.input_value("#medAl"), "Allergies are added to the allergy list")
+    ok(sarah.evaluate("() => !JSON.stringify({...localStorage, ...sessionStorage}).includes('tok-123')"), "The MyChart token isn't saved anywhere")
+    sarah.unroute(EPIC + "**")
 
     # --- invite James ---
     sarah.click("[data-tab=info]"); sarah.select_option("#tRole", "caregiver"); sarah.click("[data-l=invite]")

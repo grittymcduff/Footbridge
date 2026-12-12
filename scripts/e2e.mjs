@@ -514,5 +514,13 @@ ok(await expectError(sarah.me(), 401), 'Deleted account is signed out');
   ok((await wx('<script>')).status === 400 && (await wx('')).status === 400, 'Weather refuses an odd town name');
 }
 
+// MyChart: the server only looks up sign-in addresses for known health systems.
+{
+  const r = await fetch(BASE + '/api/mychart/auth?base=' + encodeURIComponent('https://evil.example/fhir/'));
+  ok(r.status === 400, 'MyChart lookup refuses an unknown health system');
+  const cfg = await (await fetch(BASE + '/api/config')).json();
+  ok(cfg.mychart?.sandbox === true && cfg.mychart?.live === false, 'MyChart starts in sandbox-only mode');
+}
+
 console.log(failures ? `\n${failures} failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

@@ -517,6 +517,7 @@ document.addEventListener('click', e => {
     },
     lockSetup: () => lockSetup(),
     display: () => displayForm(),
+    mychart: () => mychartForm(),
     unlock: () => unlockForm(),
     pickP: () => {
       S.cur = id;

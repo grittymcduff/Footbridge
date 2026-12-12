@@ -115,6 +115,7 @@ function sceneAfterRender() {
   if (typeof FBScene === 'undefined') return;
   const top = document.getElementById('topScene');
   if (top) top.dataset.town = (view === 'p' ? C?.town : S.mine?.[S.me]?.town) || '';
+  mychartResume();
   FBScene.paint().then(() => {
     const el = document.getElementById('wxNote'),
       txt = wxNoteText();

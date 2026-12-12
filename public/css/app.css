@@ -3536,3 +3536,29 @@ body:has(.gate.on) .tabs {
     transform: translateY(-90px) scale(1);
   }
 }
+
+/* ---------- MyChart (js/ui/mychart.js) ---------- */
+.mcbox {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.mclist {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 260px;
+  overflow: auto;
+}
+.mclist button {
+  text-align: start;
+}
+.mcrow {
+  margin-top: 6px;
+  border-radius: var(--r-md);
+}
+.tag.warn {
+  background: var(--warnbg);
+  color: var(--ink);
+}

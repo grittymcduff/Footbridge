@@ -370,7 +370,7 @@ function rMeds() {
       const dl = daysLeft(m),
         pct = Math.min(100, (dl / 30) * 100);
       return `<div class="card med"><div><h2>${esc(m.name)}</h2><span class="muted">${esc(m.dose)} · ${esc(m.purpose)}</span>
-  <div class="tags">${m.times.map(t => `<span class="tag">${fmtT(t)}</span>`).join('')}${m.note ? `<span class="tag">${esc(m.note)}</span>` : ''}</div>
+  <div class="tags">${m.times.length ? m.times.map(t => `<span class="tag">${fmtT(t)}</span>`).join('') : `<span class="tag warn">${esc(t('No reminder times yet'))}</span>`}${m.src === 'mychart' ? `<span class="tag">${esc(t('From MyChart'))}</span>` : ''}${m.note ? `<span class="tag">${esc(m.note)}</span>` : ''}</div>
   <div class="meter ${dl <= 7 ? 'low' : ''}"><i style="width:${pct}%"></i></div><span class="muted" style="font-size:var(--fs-sm)">${m.left} left · about ${dl} days</span>
   <div class="acts" style="margin-top:10px"><button data-a="editMed" data-id="${m.id}">Edit</button><button data-a="refill" data-id="${m.id}">Refilled (+30 days)</button><button class="ghost" data-a="delMed" data-id="${m.id}">Remove</button></div></div></div>`;
     })
@@ -454,7 +454,11 @@ function rInfo() {
     (kid && !C.useMeds) || !canSee('care')
       ? ''
       : `<div class="card" style="margin-bottom:18px"><h2>Patient portals</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Links to ${esc(C.name)}'s MyChart or other health portals. Each health system usually has its own.</p>
-  <div class="soonb"><span class="soont">Coming soon</span><span><b>MyChart sync.</b> Connect ${esc(C.name)}'s MyChart once and Footbridge will bring in their medicine list and allergies automatically, with their permission.</span></div>
+  <div class="mcbox"><p style="margin:0 0 8px"><b>MyChart.</b> ${esc(t("Bring in {name}'s medicine list and allergies from MyChart. You review everything before it's added.", { name: C.name }))}</p>${
+    LIVE
+      ? `<button data-a="mychart">Connect MyChart</button>${C.mychart ? `<p class="muted" style="font-size:var(--fs-sm);margin:8px 0 0">${esc(t('Last brought in from {org} on {date}.', { org: C.mychart.org, date: new Date(C.mychart.at).toLocaleDateString(LOC(), { dateStyle: 'medium' }) }))}</p>` : ''}`
+      : `<p class="muted" style="font-size:var(--fs-sm);margin:0">${esc(t('Works once you sign in. The demo has no MyChart to connect.'))}</p>`
+  }</div>
   ${(C.portals ??= []).map(p => `<div class="ctc"><span><b>${esc(p.name)}</b>${p.note ? `<br><span class="muted" style="font-size:var(--fs-sm)">${esc(p.note)}</span>` : ''}<br><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener noreferrer" style="color:var(--indt);font-weight:700;overflow-wrap:anywhere">Open ${esc(hostOf(p.url))} ↗</a></span><button class="ghost" data-a="delPortal" data-id="${esc(p.id)}" style="align-self:start">Remove</button></div>`).join('') || '<p class="muted" style="margin:0 0 6px">None added yet.</p>'}
   <div class="two"><div><label for="ptN">Name</label><input id="ptN" placeholder="Hartford HealthCare MyChart"></div><div><label for="ptU">Web address</label><input id="ptU" inputmode="url" placeholder="https://mychart..."></div></div>
   <label for="ptO">Note (optional)</label><input id="ptO" placeholder="Who has proxy access, which doctors use it">
@@ -532,7 +536,7 @@ const mins = [
 ];
 function chainFor(x) {
   const a = C.alerts,
-    m = C.meds.slice().sort((p, q) => p.times[0].localeCompare(q.times[0]))[0],
+    m = C.meds.filter(x => x.times.length).sort((p, q) => p.times[0].localeCompare(q.times[0]))[0],
     t = m ? m.times[0] : '08:00',
     [h, mi] = t.split(':').map(Number);
   const at = n => {
