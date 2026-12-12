@@ -514,6 +514,15 @@ window.ES_DICT = {
     'Recent activity': 'Actividad reciente',
     'Nothing yet.': 'Nada todavía.',
     'Next appointment': 'Próxima cita',
+    'Send it by email or text. It works once and expires in 7 days.':
+      'Envíalo por correo o mensaje de texto. Funciona una sola vez y vence en 7 días.',
+    'Their email (optional)': 'Su correo electrónico (opcional)',
+    'Email invite': 'Enviar invitación por correo',
+    'Share…': 'Compartir…',
+    'Opens a ready-to-send message in your own email app, so it comes from you.':
+      'Abre un mensaje listo para enviar en tu propia app de correo, así llega de tu parte.',
+    'Or copy the link': 'O copia el enlace',
+    'Email opened': 'Correo abierto',
     'Open my screen': 'Abrir mi pantalla',
     'This phone or tablet needs to be approved': 'Hay que aprobar este teléfono o tableta',
     'If you use Footbridge on another phone or tablet, open it there and it will ask to approve this one. Check that it shows this code:':

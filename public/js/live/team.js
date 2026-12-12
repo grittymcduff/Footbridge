@@ -66,6 +66,7 @@ export function createTeam(ctx) {
     if (ev.target.id === 'tRole')
       document.getElementById('tSecs').innerHTML = secBoxes(DEFAULT_SECTIONS[ev.target.value] || ['core']);
   });
+  let inviteMsg = null; // the message for the invite link shown right now
   document.addEventListener('click', async ev => {
     const b = ev.target.closest('#cgMain [data-l], #mBox [data-l]');
     if (!b) return;
@@ -79,9 +80,47 @@ export function createTeam(ctx) {
         b.disabled = true;
         const { link } = await api.invite(e.circle, role, location.origin, sections);
         b.disabled = false;
-        PL.openM(`<h2>Invite link ready</h2><p>Send this to the person you're inviting, by text or email. It works once and expires in 7 days.</p>
-          <input id="invLink" readonly value="${esc(link)}" style="font-size:var(--fs-sm)"><div class="acts"><button data-a="close">Done</button><button class="pri" data-l="copy" data-t="invLink">Copy link</button></div>
+        // The secret is after "#", so it never reaches Footbridge's server. Sending goes through the
+        // person's own email app or share sheet for the same reason; Footbridge never emails the key.
+        const S = PL.S,
+          me = S.me || 'Someone',
+          forThem = role === 'recipient';
+        inviteMsg = {
+          subject: forThem ? `${me} set up Footbridge for you` : `Join ${C.name}'s care team on Footbridge`,
+          body: forThem
+            ? `Hi ${C.name},\n\n${me} set up Footbridge for you: your medicines, appointments and messages on one simple screen.\n\nOpen this link on your phone or tablet to get started:\n${link}\n\nThe link works once and expires in 7 days.`
+            : `Hi,\n\n${me} invited you to help care for ${C.name} on Footbridge, where the care team keeps medicines, appointments and notes in one place.\n\nOpen this link to join:\n${link}\n\nThe link works once and expires in 7 days. Please don't forward it: anyone with it can join.`,
+          link,
+        };
+        PL.openM(`<h2>Invite link ready</h2><p>Send it by email or text. It works once and expires in 7 days.</p>
+          <label for="invTo">Their email (optional)</label><input id="invTo" type="email" autocomplete="off" placeholder="name@example.com">
+          <div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="pri" data-l="invEmail">Email invite</button>${navigator.share ? '<button data-l="invShare">Share…</button>' : ''}</div>
+          <p class="muted" style="font-size:var(--fs-sm);margin:6px 0 12px">Opens a ready-to-send message in your own email app, so it comes from you.</p>
+          <label for="invLink">Or copy the link</label>
+          <input id="invLink" readonly value="${esc(link)}" style="font-size:var(--fs-sm)"><div class="acts"><button data-a="close">Done</button><button data-l="copy" data-t="invLink">Copy link</button></div>
           <p class="fine">Anyone who opens this link can join ${esc(C.name)}'s care team, so only send it to them.</p>`);
+      }
+      if (b.dataset.l === 'invEmail' && inviteMsg) {
+        const to = document.getElementById('invTo').value.trim();
+        const url =
+          'mailto:' +
+          encodeURIComponent(to) +
+          '?subject=' +
+          encodeURIComponent(inviteMsg.subject) +
+          '&body=' +
+          encodeURIComponent(inviteMsg.body);
+        b.dataset.mailto = url; // lets the tests check the message
+        location.href = url;
+        b.textContent = 'Email opened';
+      }
+      if (b.dataset.l === 'invShare' && inviteMsg) {
+        try {
+          await navigator.share({
+            title: inviteMsg.subject,
+            text: inviteMsg.body.replace(inviteMsg.link, '').trim(),
+            url: inviteMsg.link,
+          });
+        } catch {}
       }
       if (b.dataset.l === 'copy') {
         const el = document.getElementById(b.dataset.t);

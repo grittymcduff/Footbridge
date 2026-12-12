@@ -34,7 +34,7 @@ with sync_playwright() as p:
     def page(name):
         ctx = b.new_context(viewport={"width": 1200, "height": 900})
         pg = ctx.new_page(); pg.on("pageerror", lambda e: errors.append(f"{name}: {e}"))
-        pg.on("request", lambda r: outside.append(r.url) if not r.url.startswith(("http://127.0.0.1", "http://localhost", "data:", "blob:", "file:", "https://accounts.google.com/gsi/", "https://ssl.gstatic.com/_/gsi/", "https://fhir.epic.com/")) else None)  # Google sign-in button and its own frame; Epic's test MyChart (faked below)
+        pg.on("request", lambda r: outside.append(r.url) if not r.url.startswith(("http://127.0.0.1", "http://localhost", "data:", "blob:", "file:", "https://accounts.google.com/gsi/", "https://ssl.gstatic.com/_/gsi/", "https://fhir.epic.com/", "mailto:")) else None)  # Google sign-in button and its own frame; Epic's test MyChart (faked below)
         return pg
 
     # --- Sarah sets up her mother ---
@@ -117,7 +117,15 @@ with sync_playwright() as p:
 
     # --- Margaret joins on her own device ---
     sarah.click("[data-tab=info]"); sarah.select_option("#tRole", "recipient"); sarah.click("[data-l=invite]")
-    sarah.wait_for_selector("#invLink"); link2 = sarah.input_value("#invLink"); sarah.click("#mBox [data-a=close]")
+    sarah.wait_for_selector("#invLink"); link2 = sarah.input_value("#invLink")
+    sarah.fill("#invTo", "margaret@example.com")
+    sarah.route("mailto:**", lambda r: r.abort())
+    sarah.click("[data-l=invEmail]"); time.sleep(0.5)
+    mailto = sarah.get_attribute("[data-l=invEmail]", "data-mailto") or ""
+    from urllib.parse import unquote
+    ok(mailto.startswith("mailto:margaret%40example.com?subject=") and link2 in unquote(mailto) and "set up Footbridge for you" in unquote(mailto),
+       "Email invite opens a ready-to-send message, worded for the person cared for, with the link in it")
+    sarah.click("#mBox [data-a=close]")
     mom = page("Margaret"); mom.goto(link2); mom.wait_for_selector("#lDev"); dev_sign_in(mom, "Margaret " + RUN)
     ok(wait_text(mom, "Your medicines today"), "Margaret lands on her simple screen")
     ok(not mom.is_visible("#caregiver") and not mom.is_visible(".nav") and not mom.is_visible("#vC"), "Margaret never sees the caregiver side or its menus")
