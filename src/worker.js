@@ -1103,16 +1103,15 @@ async function geocode(town, env) {
     region = rest.join(',').trim(),
     abbr = region.toUpperCase(),
     state = US_STATES[abbr] || Object.values(US_STATES).find(s => s.toLowerCase() === region.toLowerCase());
-  const params = { name: name.trim(), count: '10', language: 'en', format: 'json' };
+  const params = { name: name.trim(), count: '100', language: 'en', format: 'json' };
   if (state) params.countryCode = 'US';
   else if (/^[A-Z]{2}$/.test(abbr)) params.countryCode = abbr;
   const res = (await openMeteo('search', params, env)).results || [];
   const want = (state || region).toLowerCase();
-  return (
-    (want && res.find(x => (x.admin1 || '').toLowerCase() === want || (x.country || '').toLowerCase() === want)) ||
-    res[0] ||
-    null
-  );
+  // A named state or country must match: better no weather than another town's.
+  if (want)
+    return res.find(x => (x.admin1 || '').toLowerCase() === want || (x.country || '').toLowerCase() === want) || null;
+  return res[0] || null;
 }
 async function getWeather(url, env) {
   const town = wxTown(url.searchParams.get('town'));
@@ -1123,7 +1122,7 @@ async function getWeather(url, env) {
   const out = { 'cache-control': `private, max-age=${WX_SECONDS}` };
   if (memo && Date.now() - memo.at < WX_SECONDS * 1000) return json(memo.data, 200, out);
   const cache = typeof caches !== 'undefined' ? caches.default : null,
-    ck = new Request('https://weather.footbridge.internal/v1?town=' + encodeURIComponent(k));
+    ck = new Request('https://weather.footbridge.internal/v2?town=' + encodeURIComponent(k));
   const hit = cache && (await cache.match(ck));
   if (hit) {
     const data = await hit.json();
