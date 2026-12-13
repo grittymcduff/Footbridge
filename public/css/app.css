@@ -3715,3 +3715,23 @@ body:has(.gate.on) .tabs {
   width: auto;
   margin-inline-start: 6px;
 }
+
+/* locked people on a new device, each with what can still unlock it */
+.locklist {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.locklist li {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: var(--fs-sm);
+}
+.locklist button {
+  justify-self: start;
+  margin-top: 4px;
+}

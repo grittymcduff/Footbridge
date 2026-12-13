@@ -331,6 +331,20 @@ with sync_playwright() as p:
     ok(vis, "On a phone, Unlock care info stays visible")
     sarah.set_viewport_size({"width": 1200, "height": 900})
 
+    # --- a locked person nobody can unlock any more can be removed from a new device ---
+    ow = page("orphan A"); ow.goto(BASE + "/signin"); ow.wait_for_selector("#lDev"); dev_sign_in(ow, "Orphan " + RUN)
+    ow.wait_for_selector("[data-l=new]"); ow.click("[data-l=new]"); ow.fill("#nN", "Gran"); ow.fill("#nF", "Gran Test"); ow.fill("#nR", "Grandmother"); ow.click("#fP .pri")
+    ow.wait_for_selector("#recCode"); ow.click("#mBox .pri"); time.sleep(1)
+    ob = page("orphan B"); ob.goto(BASE + "/signin"); ob.wait_for_selector("#lDev"); dev_sign_in(ob, "Orphan " + RUN)
+    ob.wait_for_selector(".locklist li", timeout=20000)
+    ok(wait_text(ob, "Someone you added on") and wait_text(ob, "Can unlock it:") and "(yours)" in ob.inner_text(".locklist"),
+       "A locked person shows when it was added and which device can still unlock it")
+    ob.click(".locklist [data-l=lockRm]"); ok(wait_text(ob, "Tap again to delete it for everyone"), "Deleting a locked person takes a second tap")
+    ob.click(".locklist [data-l=lockRm]")
+    ok(wait_text(ob, "won’t ask to be unlocked") and ob.locator(".locklist li").count() == 0 and not ob.is_visible("form[data-f=unlock]"),
+       "Once removed, the new device stops asking to unlock it")
+    ow.close(); ob.close()
+
     # --- user guide ---
     hp = page("help"); hp.goto(BASE + "/help")
     ok(wait_text(hp, "How to use Footbridge") and wait_text(hp, "Send the request again") and wait_text(hp, "Your devices"), "The user guide loads at /help and covers approving a new device")

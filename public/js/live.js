@@ -148,7 +148,7 @@ export async function start(PL) {
       if (entries.has(c.id)) continue;
       try {
         const circle = await openCircle(c.id);
-        if (circle.locked) locked.push(c);
+        if (circle.locked) locked.push({ ...c, members: circle.members });
         else await addEntry(circle);
       } catch (e) {
         if (e.status === 404) await keyStore.remove(c.id).catch(() => {});
@@ -341,7 +341,7 @@ export async function start(PL) {
         locked.length
           ? `<div class="lock" style="display:block"><b>${esc(locked.length === 1 ? t('Care info for 1 person is locked on this new device') : t('Care info for {n} people is locked on this new device', { n: locked.length }))}</b>
       <p style="margin:6px 0 0"><b>${esc(t('Easiest: approve it from a device you already use.'))}</b> ${esc(t('Open Footbridge on that phone or computer. It will ask to approve this device, and one approval unlocks everyone you help care for. Check that it shows this code:'))}</p>
-      <p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p class="muted" style="margin:0;font-size:var(--fs-sm)">${esc(t('This screen updates by itself once you approve it.'))}</p><div class="sso" style="margin-top:10px"><button class="ghost" data-l="ask">${esc(t('Send the request again'))}</button></div><p class="muted" id="askNote" role="status" style="margin:6px 0 0;font-size:var(--fs-sm)">${esc(t('Not seeing it? Open Footbridge on the other device and wait a few seconds. The request appears at the bottom of the screen. You also get a notification there if notifications are turned on.'))} <a href="/help#new-device">${esc(t('Step-by-step guide'))}</a></p></div>
+      <p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p class="muted" style="margin:0;font-size:var(--fs-sm)">${esc(t('This screen updates by itself once you approve it.'))}</p>${lockedList()}<div class="sso" style="margin-top:10px"><button class="ghost" data-l="ask">${esc(t('Send the request again'))}</button></div><p class="muted" id="askNote" role="status" style="margin:6px 0 0;font-size:var(--fs-sm)">${esc(t('Not seeing it? Open Footbridge on the other device and wait a few seconds. The request appears at the bottom of the screen. You also get a notification there if notifications are turned on.'))} <a href="/help#new-device">${esc(t('Step-by-step guide'))}</a></p></div>
       <form data-f="unlock" class="lock" style="display:block"><b>${esc(t('No other device? Use a recovery code.'))}</b>
       <p style="margin:6px 0 8px">${esc(t('Each person you care for has their own recovery code. Footbridge showed it when you added them, on a screen titled "Save (name)’s recovery code". Enter one here and Footbridge finds whose it is. Repeat for each person.'))}</p>
       <label for="recIn">${esc(t('Recovery code'))}</label><input id="recIn" data-code placeholder="XXXX-XXXX-XXXX-…" autocomplete="off"><div class="sso" style="margin-top:8px"><button class="ghost">${esc(t('Unlock'))}</button></div></form>
@@ -349,6 +349,32 @@ export async function start(PL) {
           : ''
       }
       <div class="sso" style="margin-top:14px"><button class="${people.length || locked.length ? 'ghost' : 'pri'}" data-l="new">+ Add someone you care for</button><button class="ghost" data-l="signout">Sign out</button></div>`;
+  }
+  // Each locked person, with what the server can say about them (the name itself is encrypted):
+  // when you joined, who else is on the team, and which devices can still unlock it.
+  // One nobody can unlock anymore can be removed, so it stops asking.
+  function lockedList() {
+    const when = sec => new Date(sec < 1e12 ? sec * 1000 : sec).toLocaleDateString(LOC(), { dateStyle: 'medium' });
+    return `<ul class="locklist">${locked
+      .map(c => {
+        const ms = c.members || [],
+          mine = ms.find(m => m.userId === user.id),
+          others = ms.filter(m => m.userId !== user.id).map(m => m.displayName || t('Helper')),
+          can = ms.flatMap(m =>
+            (m.devices || [])
+              .filter(d => d.admitted && d.id !== api.device?.id)
+              .map(
+                d =>
+                  `${d.label || t('a device')} (${m.userId === user.id ? t('yours') : m.displayName || t('Helper')})`,
+              ),
+          ),
+          owner = c.role === 'owner';
+        return `<li><b>${esc(mine?.joinedAt ? t('Someone you added on {date}', { date: when(mine.joinedAt) }) : t('Someone you help care for'))}</b>
+        <span>${esc(others.length ? t('Also on this team: {names}', { names: others.join(', ') }) : t('Nobody else is on this team.'))}</span>
+        <span>${esc(can.length ? t('Can unlock it: {list}', { list: can.join('; ') }) : t('No device can unlock it anymore. Without its recovery code, it can only be removed.'))}</span>
+        <button type="button" class="ghost" data-l="lockRm" data-id="${esc(c.id)}" data-owner="${owner ? 1 : ''}">${esc(owner ? t('Delete it') : t('Leave this team'))}</button></li>`;
+      })
+      .join('')}</ul>`;
   }
   function renderGate() {
     const show = step !== 'app';
@@ -484,6 +510,33 @@ export async function start(PL) {
       devLink = '';
     }
     if (a === 'signout') return signOut();
+    if (a === 'lockRm') {
+      const c = locked.find(x => x.id === b.dataset.id);
+      if (!c) return;
+      const owner = !!b.dataset.owner;
+      if (b.dataset.sure !== '1') {
+        b.dataset.sure = '1';
+        b.textContent = owner
+          ? t('Tap again to delete it for everyone. This can’t be undone.')
+          : t('Tap again to leave this team');
+        return;
+      }
+      b.disabled = true;
+      try {
+        if (owner) await api.raw('DELETE', `/circles/${c.id}`);
+        else await api.raw('DELETE', `/circles/${c.id}/members/${user.id}`);
+        await keyStore.remove(c.id).catch(() => {});
+        locked = locked.filter(x => x.id !== c.id);
+        setPeople();
+        PL.toast(owner ? t('Deleted') : t('Left the team'), t('It won’t ask to be unlocked anymore.'));
+      } catch (e) {
+        b.disabled = false;
+        PL.toast(t('That did not work'), e.message);
+      }
+      gateKey = '';
+      PL.render();
+      return;
+    }
     if (a === 'ask') {
       const out = document.getElementById('askNote');
       b.disabled = true;
