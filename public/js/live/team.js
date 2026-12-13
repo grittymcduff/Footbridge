@@ -34,7 +34,7 @@ export function createTeam(ctx) {
       ${e.circle.members
         .map(
           m => `<div class="ctc"><span><b>${esc(m.displayName || 'Helper')}</b> <span class="muted">${esc(m.role === 'recipient' && C.kind === 'child' ? 'Child' : ROLE_LABEL[m.role] || m.role)}</span><br><span class="muted" style="font-size:var(--fs-sm)">${esc(t('Can see: {list}', { list: seeTxt(m) }))}</span></span>
-        <span class="acts" style="margin:0">${m.userId === ctx.user.id ? '<span class="muted">You</span>' : `${canInvite && m.role !== 'owner' ? `<button class="ghost" data-l="access" data-u="${esc(m.userId)}">Change access</button>` : ''}${mine === 'owner' ? `<button class="ghost" data-l="rmMember" data-u="${esc(m.userId)}" data-n="${esc(m.displayName)}">Remove</button>` : ''}`}</span></div>`,
+        <span class="acts" style="margin:0">${m.userId === ctx.user.id ? '<span class="muted">You</span>' : `${canInvite && m.devices?.length ? `<button class="ghost" data-l="mDevs" data-u="${esc(m.userId)}">${esc(m.devices.length === 1 ? t('1 device') : t('{n} devices', { n: m.devices.length }))}</button>` : ''}${canInvite && m.role !== 'owner' ? `<button class="ghost" data-l="access" data-u="${esc(m.userId)}">Change access</button>` : ''}${mine === 'owner' ? `<button class="ghost" data-l="rmMember" data-u="${esc(m.userId)}" data-n="${esc(m.displayName)}">Remove</button>` : ''}`}</span></div>`,
         )
         .join('')}
       ${
@@ -149,6 +149,46 @@ export function createTeam(ctx) {
         );
         showRecovery(C, rec.code, true);
       }
+      if (b.dataset.l === 'mDevs') {
+        const m = e.circle.members.find(x => x.userId === b.dataset.u);
+        if (!m) return;
+        PL.openM(`<h2>${esc(t("{name}'s devices", { name: m.displayName || 'Helper' }))}</h2>
+          <p class="muted" style="font-size:var(--fs-sm)">${esc(t("Removing a device takes away its access to {person}'s care: its keys here are deleted and everything it could open gets new keys. If {name} still uses it, they can approve it again from another of their devices.", { person: C.name, name: m.displayName || 'Helper' }))}</p>
+          ${m.devices
+            .map(
+              d => `<div class="ctc"><span><b>${esc(d.label || t('Unnamed device'))}</b><br><span class="muted" style="font-size:var(--fs-sm)">${esc(t('Added {date}', { date: devDate(d.createdAt) }))} · ${esc(d.admitted ? t('Can open care info') : t('Not approved'))}</span></span>
+            <span class="acts" style="margin:0"><button class="ghost" data-l="mDevRm" data-u="${esc(m.userId)}" data-d="${esc(d.id)}">${esc(t('Remove'))}</button></span></div>`,
+            )
+            .join('')}
+          <div class="acts"><button data-a="close">${esc(t('Done'))}</button></div>`);
+      }
+      if (b.dataset.l === 'mDevRm') {
+        if (b.dataset.sure !== '1') {
+          b.dataset.sure = '1';
+          b.textContent = t('Tap again to remove');
+          return;
+        }
+        b.disabled = true;
+        await api.removeMemberDevice(C.id, b.dataset.u, b.dataset.d);
+        await e.circle.load();
+        PL.closeM();
+        PL.render();
+        PL.toast(t('Device removed'), t("It can no longer open {person}'s care info.", { person: C.name }));
+      }
+      if (b.dataset.l === 'myDevRm') {
+        if (b.dataset.sure !== '1') {
+          b.dataset.sure = '1';
+          b.textContent = t('Tap again to remove');
+          return;
+        }
+        b.disabled = true;
+        const self = b.dataset.d === api.device?.id;
+        await api.removeDevice(b.dataset.d);
+        if (self) return ctx.deviceRemoved();
+        myDevs = null;
+        PL.render();
+        PL.toast(t('Device removed'), t("It's signed out, and it can't read anything added from now on."));
+      }
       if (b.dataset.l === 'access') {
         const m = e.circle.members.find(x => x.userId === b.dataset.u);
         if (!m) return;
@@ -250,5 +290,36 @@ export function createTeam(ctx) {
       <input id="recCode" readonly value="${esc(code)}" style="font:600 var(--fs-lg)/1.4 ui-monospace,monospace;letter-spacing:.04em">
       <div class="acts"><button data-l="copy" data-t="recCode">Copy</button><button class="pri" data-a="close">${isNew ? "I've saved it" : 'Done'}</button></div>`);
   }
-  return { teamCard, showRecovery };
+  // ---------- your devices (for the whole account) ----------
+  let myDevs = null,
+    myDevsAt = 0;
+  const devDate = sec => new Date(sec < 1e12 ? sec * 1000 : sec).toLocaleDateString(LOC(), { dateStyle: 'medium' }); // the server counts seconds
+  function devicesCard() {
+    if (!myDevs || Date.now() - myDevsAt > 5e3) {
+      myDevsAt = Date.now();
+      api
+        .listDevices()
+        .then(list => {
+          const changed = JSON.stringify(list) !== JSON.stringify(myDevs);
+          myDevs = list;
+          if (changed) PL.render();
+        })
+        .catch(() => {});
+    }
+    const list = myDevs || [];
+    return `<div class="card" id="devCard"><h2>${esc(t('Your devices'))}</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">${esc(t("Phones, tablets and computers signed in to your account. Remove one you no longer use or don't recognize: it's signed out, and everything it could open gets new keys.", {}))}</p>
+      ${
+        myDevs
+          ? list
+              .map(d => {
+                const me = d.id === api.device?.id;
+                return `<div class="ctc"><span><b>${esc(d.label || t('Unnamed device'))}</b>${me ? ` <span class="tag">${esc(t('This device'))}</span>` : ''}<br><span class="muted" style="font-size:var(--fs-sm)">${esc(t('Added {date}', { date: devDate(d.createdAt) }))} · ${esc(d.admitted ? t('Approved') : t('Waiting for approval'))}</span></span>
+              <span class="acts" style="margin:0"><button class="ghost" data-l="myDevRm" data-d="${esc(d.id)}">${esc(me ? t('Remove and sign out') : t('Remove'))}</button></span></div>`;
+              })
+              .join('')
+          : `<p class="muted">${esc(t('Loading…'))}</p>`
+      }</div>`;
+  }
+
+  return { teamCard, showRecovery, devicesCard };
 }

@@ -157,6 +157,11 @@ Families with a shared wall display (Skylight and similar) or who live in Google
 - **Local testing:** `WEATHER_FAKE="true"` in `.dev.vars` makes up weather from the town's name ("Rainville" rains, "Snowfield" snows).
 - **Weather note:** on the cared-for person's screen, one line when rain or snow is expected later today, tied to their next appointment when they overlap ("Rain this afternoon. Take an umbrella to your 2:00 pm appointment.").
 
+## Devices
+
+- **Your devices** (Care info tab) lists every phone, tablet and computer on your account. Removing one deletes its keys on the server, gives every section it could open a new key, and signs it out: the server refuses any request carrying a removed device's id (`401`, `code: device_removed`), and the app on that device then deletes its stored keys and shows why.
+- **A team member's devices:** owners and caregivers can remove one of a member's devices from this person's care (`DELETE /api/circles/:id/members/:uid/devices/:deviceId`). Its keys here are deleted and the sections it held get new keys; the member can approve it again from another of their own devices.
+
 ## MyChart (Epic)
 
 - **What it does:** on Care info, "Connect MyChart" brings in the cared-for person's medicine list and allergies. A caregiver reviews everything before it's added; medicines arrive without reminder times.

@@ -199,6 +199,19 @@ with sync_playwright() as p:
     ok(wait_text(laptop, "Unlocked"), "The recovery code unlocks it")
     laptop.click("[data-l=open]"); laptop.click("[data-tab=meds]")
     ok(wait_text(laptop, "Lisinopril"), "Care info readable on the new device")
+    # --- your devices: from her main device Sarah removes the laptop; it's signed out and forgets its keys ---
+    sarah.click("[data-tab=info]"); time.sleep(1.5)
+    sarah.click("[data-tab=overview]"); time.sleep(5.5); sarah.click("[data-tab=info]"); time.sleep(2)
+    ok(wait_text(sarah, "Your devices") and wait_text(sarah, "This device") and sarah.locator("#devCard [data-l=myDevRm]").count() == 2 and "1970" not in sarah.inner_text("#devCard"),
+       "Your devices lists this device and the laptop")
+    rm = sarah.locator("#devCard .ctc").filter(has_not=sarah.locator(".tag")).locator("[data-l=myDevRm]")
+    rm.click(); ok(wait_text(sarah, "Tap again to remove"), "Removing a device asks for a second tap"); rm.click()
+    ok(wait_text(sarah, "Device removed") and sarah.locator("#devCard [data-l=myDevRm]").count() == 1, "The laptop is removed from the list")
+    laptop.reload()
+    ok(wait_text(laptop, "This device was removed from your account"), "The removed laptop is signed out and told why")
+    ok(laptop.evaluate("""() => new Promise(r => { const q = indexedDB.open('footbridge-keys', 1); q.onsuccess = () => { const c = q.result.transaction('keys').objectStore('keys').count(); c.onsuccess = () => r(c.result); }; })""") == 0,
+       "The removed laptop's keys are deleted")
+    laptop.close()
 
 
 
@@ -435,6 +448,12 @@ with sync_playwright() as p:
     ok(dad.evaluate("[...document.querySelectorAll('[name=exS]')].map(x=>x.value)") == ["Tim " + RUN], "The owner can fix a role, and the child is left out of the expense split")
     kid.reload(); time.sleep(5)
     ok(kid.is_visible("#parent") and not kid.is_visible("#caregiver"), "With the fixed role, the child sees only their own screen")
+    dad.click("[data-tab=info]"); time.sleep(1)
+    dad.click("[data-l=mDevs]"); dad.wait_for_selector("[data-l=mDevRm]")
+    dad.click("[data-l=mDevRm]"); dad.click("[data-l=mDevRm]")
+    ok(wait_text(dad, "Device removed"), "An owner can remove one of a team member's devices")
+    kid.reload()
+    ok(wait_text(kid, "needs to be approved"), "That device can no longer open the care info until it's approved again")
     b.close()
 
 print(f"\n{results.count(True)}/{len(results)} passed")

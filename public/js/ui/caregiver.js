@@ -473,7 +473,7 @@ function rInfo() {
   }
   ${
     LIVE
-      ? LIVE.teamCard(C)
+      ? LIVE.teamCard(C) + LIVE.devicesCard()
       : `<div class="card"><h2>Care team</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Family, friends or paid caregivers who share the work. In the real app each gets an invite and their own sign-in.</p>${S.team.map((t, i) => `<div class="ctc"><span><b>${esc(t.name)}</b> <span class="muted">${esc(t.role)}</span></span>${t.name === S.me ? '<span class="muted">You</span>' : `<button class="ghost" data-a="delT" data-i="${i}">Remove</button>`}</div>`).join('')}
   <div class="two"><div><label for="tN">Name</label><input id="tN"></div><div><label for="tR">Role</label><select id="tR"><option>Caregiver</option><option>Can view only</option><option>Professional aide</option></select></div></div><div class="acts" style="margin-top:10px"><button class="pri" data-a="addT">Add to team</button></div></div>`
   }</div></div>`;

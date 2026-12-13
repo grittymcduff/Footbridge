@@ -64,6 +64,7 @@ export function createApi({ base = '', fetchFn = globalThis.fetch.bind(globalThi
       body: data !== undefined ? JSON.stringify(data) : undefined,
     });
     const out = await res.json().catch(() => ({}));
+    if (res.status === 401 && out.code === 'device_removed') api.onDeviceRemoved?.();
     if (!res.ok) throw new ApiError(res.status, out.error || res.statusText, out);
     return { out, res };
   }
@@ -71,6 +72,14 @@ export function createApi({ base = '', fetchFn = globalThis.fetch.bind(globalThi
     raw: call,
     device: null, // { id, privateKey, pub } for this device, set by the app
     me: async () => (await call('GET', '/me')).out,
+    onDeviceRemoved: null, // set by the app: this device was removed from the account
+    listDevices: async () => (await call('GET', '/devices')).out.devices,
+    removeDevice: id => call('DELETE', `/devices/${encodeURIComponent(id)}`),
+    removeMemberDevice: (circleId, userId, deviceId) =>
+      call(
+        'DELETE',
+        `/circles/${circleId}/members/${encodeURIComponent(userId)}/devices/${encodeURIComponent(deviceId)}`,
+      ),
 
     // Registers this device's public key with the server.
     async registerDevice(keys, label) {

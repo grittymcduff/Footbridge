@@ -639,11 +639,17 @@ label {
   gap: 10px;
 }
 .ctc {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap; /* buttons drop below the name when the column is narrow */
+  justify-content: space-between;
+  align-items: center;
   gap: 8px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
+}
+.ctc > span:first-child {
+  flex: 1 1 14em;
+  min-width: 0;
 }
 .modal {
   position: fixed;

@@ -24,6 +24,14 @@ export async function start(PL) {
     gateKey = '',
     note = '',
     devLink = '';
+  try {
+    if (sessionStorage.getItem('fb-removed')) {
+      sessionStorage.removeItem('fb-removed');
+      note = t(
+        'This device was removed from your account, so Footbridge signed it out and deleted its keys here. Sign in again to use it.',
+      );
+    }
+  } catch (e) {}
   // What the parts in ./live/ share with this file.
   const ctx = {
     api,
@@ -34,6 +42,7 @@ export async function start(PL) {
       return user;
     },
     dropCircle: id => dropCircle(id),
+    deviceRemoved: () => deviceRemoved(),
   };
   let saveTimer = null,
     saving = false,
@@ -97,7 +106,7 @@ export async function start(PL) {
     let d = await keyStore.get('device:' + user.id).catch(() => null);
     if (d) {
       const mine = (await api.raw('GET', '/devices')).out.devices;
-      if (!mine.some(x => x.id === d.id)) d = null;
+      if (!mine.some(x => x.id === d.id)) return deviceRemoved(); // removed from the account elsewhere
     }
     if (!d) {
       const keys = await newDeviceKeys(),
@@ -600,7 +609,7 @@ export async function start(PL) {
   }
 
   const team = createTeam(ctx),
-    { teamCard, showRecovery } = team;
+    { teamCard, showRecovery, devicesCard } = team;
 
   // Record that this adult gave a parent's consent for a child profile (who, which wording, when).
   const childConsent = () => api.raw('PATCH', '/me', { consent: 'child:' + CHILD_CONSENT_VERSION });
@@ -628,6 +637,17 @@ export async function start(PL) {
         : `<h2>Leave ${esc(C.full)}'s care team?</h2><p>You'll stop seeing their care info. Someone on the team can invite you back.</p><div class="acts"><button data-a="close">Stay</button><button class="pri" data-l="removeOk">Leave</button></div>`,
     );
   }
+  // This device was removed from the account (on another device): forget its keys and sign out.
+  async function deviceRemoved() {
+    await keyStore.clear().catch(() => {});
+    try {
+      sessionStorage.setItem('fb-removed', '1');
+    } catch (e) {}
+    await api.raw('POST', '/auth/signout', {}).catch(() => {});
+    location.href = '/signin';
+    return new Promise(() => {}); // stop here while the page changes
+  }
+  api.onDeviceRemoved = () => deviceRemoved();
   async function signOut() {
     await flush().catch(() => {});
     await api.raw('POST', '/auth/signout', {}).catch(() => {});
@@ -651,6 +671,7 @@ export async function start(PL) {
     gate: renderGate,
     beforeRender,
     teamCard,
+    devicesCard,
     createPerson,
     childConsent: () => childConsent().catch(() => {}),
     confirmRemove,

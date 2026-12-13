@@ -38,9 +38,10 @@ const CHILD_CONSENT_VERSION = '2026-12-08';
 
 // ---------- small helpers ----------
 class HttpError extends Error {
-  constructor(status, msg) {
+  constructor(status, msg, extra) {
     super(msg);
     this.status = status;
+    this.extra = extra; // more fields for the JSON reply, e.g. { code }
   }
 }
 const json = (data, status = 200, headers = {}) =>
@@ -789,6 +790,13 @@ async function listDevices(user, env) {
   return json({ devices: results.map(d => ({ ...d, admitted: !!d.admitted })) });
 }
 async function removeDevice(devId, user, env) {
+  // Everything this device could open gets a new key, so a lost or old phone can't read anything added later.
+  const { results: held } = await env.DB.prepare(
+    'SELECT k.circle_id AS c, GROUP_CONCAT(DISTINCT k.section) AS s FROM keyring k JOIN devices d ON d.id = k.device_id WHERE d.id = ? AND d.user_id = ? GROUP BY k.circle_id',
+  )
+    .bind(devId, user.id)
+    .all();
+  for (const h of held) await markRotation(env, h.c, h.s.split(','));
   await env.DB.batch([
     env.DB.prepare('DELETE FROM keyring WHERE device_id IN (SELECT id FROM devices WHERE id = ? AND user_id = ?)').bind(
       devId,
@@ -911,6 +919,27 @@ async function changeMember(req, id, targetId, user, env) {
     ); // one owner at a time
   await env.DB.batch(stmts);
   return json({ ok: true });
+}
+// An owner or caregiver takes one of a member's devices out of this circle: its keys here are deleted and
+// the sections it held get new keys. (The member can still approve it again from another of their devices.)
+async function removeMemberDevice(id, targetId, devId, user, env) {
+  const myRole = await membership(env, id, user.id);
+  if (!CAN_INVITE.has(myRole) && targetId !== user.id)
+    throw new HttpError(403, "Only the owner or a caregiver can remove someone's device");
+  const d = await env.DB.prepare(
+    'SELECT d.id FROM devices d JOIN members m ON m.user_id = d.user_id AND m.circle_id = ? WHERE d.id = ? AND d.user_id = ?',
+  )
+    .bind(id, devId, targetId)
+    .first();
+  if (!d) throw new HttpError(404, 'Device not found');
+  const held = await env.DB.prepare(
+    'SELECT GROUP_CONCAT(DISTINCT section) AS s FROM keyring WHERE circle_id = ? AND device_id = ?',
+  )
+    .bind(id, devId)
+    .first();
+  await env.DB.prepare('DELETE FROM keyring WHERE circle_id = ? AND device_id = ?').bind(id, devId).run();
+  if (held?.s) await markRotation(env, id, held.s.split(','));
+  return json({ removed: true });
 }
 async function removeMember(id, targetId, user, env) {
   const role = await membership(env, id, user.id);
@@ -1254,6 +1283,9 @@ async function route(req, env) {
     return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=; Path=/; Max-Age=0` });
 
   const user = await currentUser(req, env);
+  // A device removed from this account is signed out: the app on it then deletes its keys.
+  if (req.headers.get('x-device') && !(await myDevice(req, env, user)))
+    throw new HttpError(401, 'This device was removed from your account', { code: 'device_removed' });
   if (m !== 'GET' && m !== 'DELETE' && !(req.headers.get('content-type') || '').includes('application/json'))
     throw new HttpError(415, 'Send JSON');
 
@@ -1291,6 +1323,8 @@ async function route(req, env) {
             ? delDoc(id, d, user, env)
             : null;
     }
+    if (m === 'DELETE' && at('circles', '*', 'members', '*', 'devices', '*'))
+      return removeMemberDevice(id, p[3], p[5], user, env);
     if (at('circles', '*', 'members', '*'))
       return m === 'PATCH'
         ? changeMember(req, id, p[3], user, env)
@@ -1337,7 +1371,7 @@ export default {
       await ensureReady(env);
       return (await route(req, env)) || json({ error: 'Not found' }, 404);
     } catch (e) {
-      if (e instanceof HttpError) return json({ error: e.message }, e.status);
+      if (e instanceof HttpError) return json({ error: e.message, ...e.extra }, e.status);
       console.error(e);
       return json({ error: 'Something went wrong' }, 500);
     }

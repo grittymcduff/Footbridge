@@ -514,6 +514,18 @@ ok(await expectError(sarah.me(), 401), 'Deleted account is signed out');
   ok((await wx('<script>')).status === 400 && (await wx('')).status === 400, 'Weather refuses an odd town name');
 }
 
+// Removing a device: requests from it are refused with a code the app understands, and the app is told.
+{
+  const a = await signIn('Device test ' + Date.now());
+  const old = await newDevice(a);
+  let told = false;
+  old.onDeviceRemoved = () => (told = true);
+  ok(!!(await old.me()), 'A second device can use the account');
+  await a.removeDevice(old.device.id);
+  ok((await expectError(old.me(), 401)) && told, 'A removed device is signed out, and the app on it is told');
+  ok(!!(await a.me()), 'The device that removed it keeps working');
+}
+
 // MyChart: the server only looks up sign-in addresses for known health systems.
 {
   const r = await fetch(BASE + '/api/mychart/auth?base=' + encodeURIComponent('https://evil.example/fhir/'));

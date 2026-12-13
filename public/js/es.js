@@ -514,6 +514,29 @@ window.ES_DICT = {
     'Recent activity': 'Actividad reciente',
     'Nothing yet.': 'Nada todavía.',
     'Next appointment': 'Próxima cita',
+    'Your devices': 'Tus dispositivos',
+    "Phones, tablets and computers signed in to your account. Remove one you no longer use or don't recognize: it's signed out, and everything it could open gets new keys.":
+      'Teléfonos, tabletas y computadoras con sesión en tu cuenta. Quita uno que ya no uses o que no reconozcas: se cierra su sesión y todo lo que podía abrir recibe claves nuevas.',
+    'This device': 'Este dispositivo',
+    'Added {date}': 'Agregado el {date}',
+    'Waiting for approval': 'Esperando aprobación',
+    'Remove and sign out': 'Quitar y cerrar sesión',
+    'Unnamed device': 'Dispositivo sin nombre',
+    'Loading…': 'Cargando…',
+    'Tap again to remove': 'Toca otra vez para quitar',
+    'Device removed': 'Dispositivo quitado',
+    "It's signed out, and it can't read anything added from now on.":
+      'Se cerró su sesión y no podrá leer nada de lo que se agregue desde ahora.',
+    "It can no longer open {person}'s care info.": 'Ya no puede abrir la información de cuidado de {person}.',
+    '1 device': '1 dispositivo',
+    '{n} devices': '{n} dispositivos',
+    "{name}'s devices": 'Dispositivos de {name}',
+    "Removing a device takes away its access to {person}'s care: its keys here are deleted and everything it could open gets new keys. If {name} still uses it, they can approve it again from another of their devices.":
+      'Quitar un dispositivo le quita el acceso al cuidado de {person}: se borran sus claves aquí y todo lo que podía abrir recibe claves nuevas. Si {name} todavía lo usa, puede aprobarlo de nuevo desde otro de sus dispositivos.',
+    'Can open care info': 'Puede abrir la información de cuidado',
+    'Not approved': 'No aprobado',
+    'This device was removed from your account, so Footbridge signed it out and deleted its keys here. Sign in again to use it.':
+      'Este dispositivo se quitó de tu cuenta, así que Footbridge cerró su sesión y borró sus claves aquí. Inicia sesión otra vez para usarlo.',
     'The person cared for only ever sees their own simple screen.':
       'La persona cuidada solo ve su propia pantalla sencilla.',
     'You already use Footbridge. Unlock your care info on this device below.':

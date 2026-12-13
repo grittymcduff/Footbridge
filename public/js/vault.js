@@ -382,4 +382,5 @@ export const keyStore = {
   get: circleId => tx('readonly', s => s.get(circleId)),
   put: (circleId, key) => tx('readwrite', s => s.put(key, circleId)),
   remove: circleId => tx('readwrite', s => s.delete(circleId)),
+  clear: () => tx('readwrite', s => s.clear()), // this device was removed: forget every key on it
 };
