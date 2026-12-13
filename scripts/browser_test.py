@@ -190,7 +190,11 @@ with sync_playwright() as p:
 
     # --- new device: data is locked until the recovery code is entered ---
     laptop = page("Sarah laptop"); laptop.goto(BASE + "/signin"); laptop.wait_for_selector("#lDev"); dev_sign_in(laptop, "Sarah " + RUN)
-    ok(wait_text(laptop, "locked on this device"), "On a new device Sarah's circle starts locked")
+    ok(wait_text(laptop, "locked on this new device"), "On a new device Sarah's circle starts locked")
+    ok(laptop.locator("form[data-f=unlock]").count() == 1 and laptop.is_visible(".devcode") and wait_text(laptop, "one approval unlocks everyone"),
+       "One clear choice: approve from another device (one approval covers everyone) or enter a recovery code in a single box")
+    laptop.fill("[data-f=unlock] input", "AAAA-BBBB-CCCC-DDDD"); laptop.click("[data-f=unlock] button")
+    ok(wait_text(laptop, "didn't open anyone's care info"), "A wrong recovery code says so plainly")
     laptop.fill("[data-f=unlock] input", code.lower()); laptop.click("[data-f=unlock] button")
     ok(wait_text(laptop, "Unlocked"), "The recovery code unlocks it")
     laptop.click("[data-l=open]"); laptop.click("[data-tab=meds]")
@@ -414,6 +418,23 @@ with sync_playwright() as p:
     ok(not errors, "No script errors" + ("" if not errors else ": " + "; ".join(errors[:3])))
     for n, pg in [("sarah", sarah), ("james", james), ("mom", mom)]:
         pg.screenshot(path=f"/tmp/live_{n}.png", full_page=True)
+    # --- a child's own account: invited as a child by default; a wrong role can be fixed; never in the expense split ---
+    dad = page("Tim"); dad.goto(BASE + "/signin"); dad.wait_for_selector("#lDev"); dev_sign_in(dad, "Tim " + RUN)
+    dad.click("[data-l=new]"); dad.check("#fP [name=nK][value=child]"); dad.fill("#nN", "Brady"); dad.fill("#nF", "Brady Cronin")
+    if dad.is_visible("#nGc"): dad.check("#nGc")
+    dad.click("#fP .pri"); time.sleep(1)
+    if dad.is_visible("#fP .pri"): dad.click("#fP .pri")
+    dad.wait_for_selector("#recCode"); dad.click("#mBox .pri"); time.sleep(1.5)
+    dad.click("[data-tab=info]")
+    ok(dad.input_value("#tRole") == "recipient", "Inviting for a child starts on the child's own screen, not Caregiver")
+    dad.select_option("#tRole", "caregiver"); dad.click("[data-l=invite]"); dad.wait_for_selector("#invLink"); klink = dad.input_value("#invLink"); dad.click("#mBox [data-a=close]")
+    kid = page("Brady"); kid.goto(klink); kid.wait_for_selector("#lDev"); dev_sign_in(kid, "Brady " + RUN); time.sleep(4)
+    dad.reload(); time.sleep(4); dad.click("[data-tab=info]"); time.sleep(1)
+    dad.click("[data-l=access]"); dad.wait_for_selector("#accRole"); dad.select_option("#accRole", "recipient"); dad.click("[data-l=accessOk]"); time.sleep(3)
+    dad.reload(); time.sleep(4); dad.click("[data-tab=team]"); time.sleep(1)
+    ok(dad.evaluate("[...document.querySelectorAll('[name=exS]')].map(x=>x.value)") == ["Tim " + RUN], "The owner can fix a role, and the child is left out of the expense split")
+    kid.reload(); time.sleep(5)
+    ok(kid.is_visible("#parent") and not kid.is_visible("#caregiver"), "With the fixed role, the child sees only their own screen")
     b.close()
 
 print(f"\n{results.count(True)}/{len(results)} passed")

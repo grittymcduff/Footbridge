@@ -27,6 +27,9 @@ export function createTeam(ctx) {
     const mine = e.circle.role,
       canInvite = mine === 'owner' || mine === 'caregiver';
     const seeTxt = m => m.sections.map(s => t(SECTION_LABEL[s])).join(' · ');
+    // For a child with no own-screen account yet, the invite is most likely for the child.
+    const firstRole =
+      C.kind === 'child' && !e.circle.members.some(m => m.role === 'recipient') ? 'recipient' : 'caregiver';
     return `<div class="card"><h2>Care team</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Each person sees only the sections they have keys for. Your role: <b>${esc(ROLE_LABEL[mine] || mine)}</b>.</p>
       ${e.circle.members
         .map(
@@ -44,9 +47,9 @@ export function createTeam(ctx) {
                   ? 'Parent or guardian: can change everything'
                   : l,
             ])
-              .map(([v, l]) => `<option value="${v}">${esc(l)}</option>`)
+              .map(([v, l]) => `<option value="${v}" ${v === firstRole ? 'selected' : ''}>${esc(l)}</option>`)
               .join('')}</select>
-      <fieldset class="split"><legend>They can see</legend><div class="chs" id="tSecs">${secBoxes(DEFAULT_SECTIONS.caregiver)}</div></fieldset>
+      <fieldset class="split"><legend>They can see</legend><div class="chs" id="tSecs">${secBoxes(DEFAULT_SECTIONS[firstRole])}</div></fieldset>
       <div class="acts" style="margin-top:10px"><button class="pri" data-l="invite">Create invite link</button><button class="ghost" data-l="newCode">Make a new recovery code</button></div>`
           : ''
       }</div>`;
@@ -149,7 +152,17 @@ export function createTeam(ctx) {
       if (b.dataset.l === 'access') {
         const m = e.circle.members.find(x => x.userId === b.dataset.u);
         if (!m) return;
-        PL.openM(`<h2>${esc(t('What can {name} see?', { name: m.displayName || 'Helper' }))}</h2><form id="fAcc"><div class="chs">${secBoxes(m.sections)}</div>
+        const roleLbl = v =>
+          v === 'recipient' && C.kind === 'child'
+            ? `${C.name} (their own screen)`
+            : v === 'caregiver' && C.kind === 'child'
+              ? 'Parent or guardian'
+              : INVITE_ROLES.find(r => r[0] === v)[1].split(':')[0];
+        const roleSel =
+          e.circle.role === 'owner'
+            ? `<label for="accRole">${esc(t('Role'))}</label><select id="accRole">${INVITE_ROLES.map(([v]) => `<option value="${v}" ${v === m.role ? 'selected' : ''}>${esc(roleLbl(v))}</option>`).join('')}</select><p class="muted" style="font-size:var(--fs-sm);margin:4px 0 10px">${esc(t('The person cared for only ever sees their own simple screen.'))}</p>`
+            : '';
+        PL.openM(`<h2>${esc(t('What can {name} see?', { name: m.displayName || 'Helper' }))}</h2><form id="fAcc">${roleSel}<div class="chs">${secBoxes(m.sections)}</div>
           <p class="muted" style="font-size:var(--fs-sm)">Turning something on hands them its key right away. Turning something off gives it a new key that they don't get, so they can't open it anymore. They keep anything they already saw.</p>
           <div class="acts"><button type="button" data-a="close">Cancel</button><button class="pri" data-l="accessOk" data-u="${esc(m.userId)}">Save</button></div></form>`);
       }
@@ -157,11 +170,15 @@ export function createTeam(ctx) {
         ev.preventDefault();
         b.disabled = true;
         b.textContent = t('Updating keys…');
+        const roleEl = document.getElementById('accRole'),
+          before = e.circle.members.find(x => x.userId === b.dataset.u)?.role;
         const r = (
           await api.raw('PATCH', `/circles/${C.id}/members/${b.dataset.u}`, {
             sections: pickedSections(document.getElementById('fAcc')),
           })
         ).out;
+        if (roleEl && roleEl.value !== before)
+          await api.raw('PATCH', `/circles/${C.id}/members/${b.dataset.u}`, { role: roleEl.value });
         if (r.removed.length) await e.circle.rotate(r.removed);
         await e.circle.load();
         await e.circle.fillKeys();

@@ -327,10 +327,19 @@ export async function start(PL) {
       ${locked.length ? `<div class="lock" style="display:block"><b>${esc(t('This phone or tablet needs to be approved'))}</b><p style="margin:4px 0 0">${esc(t('If you use Footbridge on another phone or tablet, open it there and it will ask to approve this one. Check that it shows this code:'))}</p><p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p style="margin:0">${esc(t('Or ask someone who helps care for you to send a new invite link.'))}</p></div>` : ''}
       <div class="sso" style="margin-top:14px"><button class="ghost" data-l="signout">Sign out</button></div>`;
     return `${logo}<h1 id="gH">Welcome, ${esc(user.displayName)}</h1>${noteHtml()}
-      ${people.length ? `<p class="lead">Who would you like to open?</p><div class="sso">${people.map(p => `<button data-l="open" data-id="${esc(p.id)}">${esc(p.full)}</button>`).join('')}</div>` : `<p class="lead">Start by adding the person you help care for. You can invite the rest of the team next.</p>`}
-      ${locked.length ? `<div class="lock" style="display:block"><b>${esc(t('This device needs to be approved'))}</b><p style="margin:4px 0 0">${esc(t('Open Footbridge on a device you already use. It will ask to approve this one. Check that it shows this code:'))}</p><p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p class="muted" style="margin:0;font-size:var(--fs-sm)">${esc(t('This screen updates by itself once you approve it.'))}</p></div>` : ''}
-      ${locked.map(c => `<form data-f="unlock" data-id="${esc(c.id)}" class="lock" style="display:block"><b>A care circle is locked on this device</b><p style="margin:4px 0 8px">Owners and caregivers can enter its recovery code instead, or ask someone on the team for a new invite link.</p><input data-code placeholder="XXXX-XXXX-XXXX-…" autocomplete="off" aria-label="Recovery code"><div class="sso" style="margin-top:8px"><button class="ghost">Unlock</button></div></form>`).join('')}
-      <div class="sso" style="margin-top:14px"><button class="${people.length ? 'ghost' : 'pri'}" data-l="new">+ Add someone you care for</button><button class="ghost" data-l="signout">Sign out</button></div>`;
+      ${people.length ? `<p class="lead">Who would you like to open?</p><div class="sso">${people.map(p => `<button data-l="open" data-id="${esc(p.id)}">${esc(p.full)}</button>`).join('')}</div>` : locked.length ? `<p class="lead">${esc(t('You already use Footbridge. Unlock your care info on this device below.'))}</p>` : `<p class="lead">Start by adding the person you help care for. You can invite the rest of the team next.</p>`}
+      ${
+        locked.length
+          ? `<div class="lock" style="display:block"><b>${esc(locked.length === 1 ? t('Care info for 1 person is locked on this new device') : t('Care info for {n} people is locked on this new device', { n: locked.length }))}</b>
+      <p style="margin:6px 0 0"><b>${esc(t('Easiest: approve it from a device you already use.'))}</b> ${esc(t('Open Footbridge on that phone or computer. It will ask to approve this device, and one approval unlocks everyone you help care for. Check that it shows this code:'))}</p>
+      <p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p class="muted" style="margin:0;font-size:var(--fs-sm)">${esc(t('This screen updates by itself once you approve it.'))}</p></div>
+      <form data-f="unlock" class="lock" style="display:block"><b>${esc(t('No other device? Use a recovery code.'))}</b>
+      <p style="margin:6px 0 8px">${esc(t('Each person you care for has their own recovery code. Footbridge showed it when you added them, on a screen titled "Save (name)’s recovery code". Enter one here and Footbridge finds whose it is. Repeat for each person.'))}</p>
+      <label for="recIn">${esc(t('Recovery code'))}</label><input id="recIn" data-code placeholder="XXXX-XXXX-XXXX-…" autocomplete="off"><div class="sso" style="margin-top:8px"><button class="ghost">${esc(t('Unlock'))}</button></div></form>
+      <p class="muted" style="font-size:var(--fs-sm)">${esc(t("Don't have either? Ask someone on the care team to send you a new invite link."))}</p>`
+          : ''
+      }
+      <div class="sso" style="margin-top:14px"><button class="${people.length || locked.length ? 'ghost' : 'pri'}" data-l="new">+ Add someone you care for</button><button class="ghost" data-l="signout">Sign out</button></div>`;
   }
   function renderGate() {
     const show = step !== 'app';
@@ -425,8 +434,19 @@ export async function start(PL) {
         return;
       }
       if (f.dataset.f === 'unlock') {
-        const id = f.dataset.id,
-          circle = await api.unlockWithRecovery(id, f.querySelector('input').value);
+        // One box for every locked person: try the code on each until one opens.
+        const code = f.querySelector('input').value.trim();
+        let id = null,
+          circle = null;
+        for (const c of locked) {
+          try {
+            circle = await api.unlockWithRecovery(c.id, code);
+            id = c.id;
+            break;
+          } catch (e) {}
+        }
+        if (!circle)
+          throw new Error(t("That code didn't open anyone's care info here. Check it against the code you saved."));
         if (circle.legacyKey) await keyStore.put(id, circle.legacyKey);
         if (circle.v1 && circle.manager) {
           const code = await circle.upgrade().catch(() => null);

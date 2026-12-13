@@ -514,6 +514,24 @@ window.ES_DICT = {
     'Recent activity': 'Actividad reciente',
     'Nothing yet.': 'Nada todavía.',
     'Next appointment': 'Próxima cita',
+    'The person cared for only ever sees their own simple screen.':
+      'La persona cuidada solo ve su propia pantalla sencilla.',
+    'You already use Footbridge. Unlock your care info on this device below.':
+      'Ya usas Footbridge. Desbloquea tu información de cuidado en este dispositivo aquí abajo.',
+    'Care info for 1 person is locked on this new device':
+      'La información de cuidado de 1 persona está bloqueada en este dispositivo nuevo',
+    'Care info for {n} people is locked on this new device':
+      'La información de cuidado de {n} personas está bloqueada en este dispositivo nuevo',
+    'Easiest: approve it from a device you already use.': 'Lo más fácil: apruébalo desde un dispositivo que ya usas.',
+    'Open Footbridge on that phone or computer. It will ask to approve this device, and one approval unlocks everyone you help care for. Check that it shows this code:':
+      'Abre Footbridge en ese teléfono o computadora. Te pedirá aprobar este dispositivo, y una sola aprobación desbloquea a todas las personas que ayudas a cuidar. Confirma que muestre este código:',
+    'No other device? Use a recovery code.': '¿No tienes otro dispositivo? Usa un código de recuperación.',
+    'Each person you care for has their own recovery code. Footbridge showed it when you added them, on a screen titled "Save (name)’s recovery code". Enter one here and Footbridge finds whose it is. Repeat for each person.':
+      'Cada persona que cuidas tiene su propio código de recuperación. Footbridge lo mostró cuando la agregaste, en una pantalla titulada "Guarda el código de recuperación de (nombre)". Escribe uno aquí y Footbridge encuentra de quién es. Repite para cada persona.',
+    "Don't have either? Ask someone on the care team to send you a new invite link.":
+      '¿No tienes ninguno? Pide a alguien del equipo de cuidado que te envíe un nuevo enlace de invitación.',
+    "That code didn't open anyone's care info here. Check it against the code you saved.":
+      'Ese código no abrió la información de nadie aquí. Compáralo con el código que guardaste.',
     'Send it by email or text. It works once and expires in 7 days.':
       'Envíalo por correo o mensaje de texto. Funciona una sola vez y vence en 7 días.',
     'Their email (optional)': 'Su correo electrónico (opcional)',

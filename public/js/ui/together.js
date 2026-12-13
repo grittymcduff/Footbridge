@@ -123,7 +123,8 @@ function ensureShared(p) {
 }
 // People who share the work: everyone except view-only members and the person cared for.
 const helpers = () => {
-  const h = S.team.filter(t => !/view|cared|recipient/i.test(t.role || '')).map(t => t.name);
+  // Only people who help: never the person cared for (an adult or a child) or view-only members.
+  const h = S.team.filter(t => !/view|cared|recipient/i.test(t.role || '') && t.name !== C?.name).map(t => t.name);
   return h.includes(S.me) ? h : [S.me, ...h];
 };
 const money = c => (c / 100).toLocaleString(LOC(), { style: 'currency', currency: 'USD' });
