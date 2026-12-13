@@ -84,7 +84,7 @@ function healthCard() {
     })
     .join('');
   return `<div class="card health" style="margin-bottom:18px"><h2 id="hlH">Health log</h2>
-  <p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Blood pressure, blood sugar and weight, for the care team and the doctor. Footbridge doesn't judge readings: ask ${esc(C.name)}'s doctor which numbers to watch for.</p>
+  <p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Blood pressure, blood sugar and weight, for the care team and the doctor. Footbridge doesn't judge readings: ${isSelf() ? 'ask your doctor which numbers to watch for.' : `ask ${esc(C.name)}'s doctor which numbers to watch for.`}</p>
   ${sections || `<p class="muted">No readings yet.</p>`}
   <form class="vform" data-vform aria-labelledby="hlAdd"><h3 id="hlAdd">Add a reading</h3>
   <div class="two"><div><label for="vK">Type</label><select id="vK">${Object.keys(VK)

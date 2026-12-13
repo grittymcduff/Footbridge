@@ -90,6 +90,21 @@ with sync_playwright() as p:
     ok(wait_text(sarah, "Metformin 500 MG Oral Tablet") and wait_text(sarah, "No reminder times yet"), "Picked medicines are added, waiting for reminder times")
     ok("Penicillin (hives)" in sarah.input_value("#medAl"), "Allergies are added to the allergy list")
     ok(sarah.evaluate("() => !JSON.stringify({...localStorage, ...sessionStorage}).includes('tok-123')"), "The MyChart token isn't saved anywhere")
+    # a MyChart record for someone else (a parent's proxy pick) is caught before anything is added
+    def epic2(route):
+        if route.request.method == "OPTIONS":
+            return route.fulfill(status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "authorization, accept, content-type", "access-control-allow-methods": "GET, POST"})
+        u = route.request.url
+        if u.endswith("/oauth2/token"):
+            return route.fulfill(json={"access_token": "tok-456", "patient": "P2"}, headers={"access-control-allow-origin": "*"})
+        body = {"resourceType": "Patient", "name": [{"text": "Brady Cronin"}], "birthDate": "2016-05-04"} if "/Patient/" in u else {"resourceType": "Bundle", "entry": []}
+        route.fulfill(json=body, headers={"access-control-allow-origin": "*"})
+    sarah.unroute(EPIC + "**"); sarah.route(EPIC + "**", epic2)
+    sarah.evaluate("""p => sessionStorage.setItem('fb-mychart', JSON.stringify({state:'st2', verifier:'v'.repeat(64), token:'https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token', base:'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4/', clientId:'test-client', person:p, org:"Epic's test system", at:Date.now()}))""", pid)
+    sarah.goto(BASE + "/mychart/callback?code=def&state=st2")
+    ok(wait_text(sarah, "This record is for someone else") and wait_text(sarah, "Brady Cronin") and wait_text(sarah, "Choose again in MyChart"),
+       "A MyChart record for a different person is caught before anything is added")
+    sarah.click("#mBox [data-a=close]")
     sarah.unroute(EPIC + "**")
 
     # --- invite James ---
@@ -237,6 +252,22 @@ with sync_playwright() as p:
     sarah.click("[data-a=gcalStop]")
     ok(wait_text(sarah, "Stopped sharing") and wait_text(sarah, "Connect Google Calendar"), "Stop sharing removes her busy times")
     sarah.unroute("https://www.googleapis.com/calendar/v3/freeBusy")
+
+    # --- "Me": Sarah adds her own profile; it's listed first, has no simple screen, and her own appointments count as busy ---
+    momId = sarah.evaluate("S.cur")
+    sarah.evaluate("personForm()"); sarah.check("#fP [name=nK][value=self]")
+    ok(sarah.input_value("#nN") != "" and not sarah.is_visible("#nR"), "Choosing Myself fills in your name")
+    sarah.fill("#nF", "Sarah Doyle"); sarah.click("#fP .pri")
+    sarah.wait_for_selector("#recCode", timeout=20000); sarah.click("#mBox .pri"); time.sleep(1.5)
+    ok(sarah.evaluate("document.querySelector('#selP option').textContent").startswith("Me (") and not sarah.is_visible("#vP"),
+       "Your own profile is listed first as Me, with no simple screen to switch to")
+    sarah.evaluate("() => { C.appts.push({ id: uid(), title: 'My dentist', date: ds(addD(new Date(), 2)), time: '09:00', place: '', notes: '', questions: '', remind: 60 }); save(); render(); }")
+    time.sleep(1)
+    sarah.select_option("#selP", momId); time.sleep(1)
+    sarah.evaluate("() => apptForm({ date: ds(addD(new Date(), 2)), time: '09:30' })")
+    ok("busy" in sarah.inner_text("#aFree") and sarah.locator("#aFree .busy").count() >= 1, "Your own appointments count as busy in Who's free")
+    ok(not sarah.evaluate("JSON.stringify(S.people.find(p => p.id === S.cur).appts)").count("My dentist"), "Your own appointments stay on your profile")
+    sarah.click("#mBox [data-a=close]")
 
 
 

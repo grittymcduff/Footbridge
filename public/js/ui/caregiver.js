@@ -246,7 +246,7 @@ function rOverview() {
    <div class="card kpi"><b>${tk} of ${d.length}</b><span>doses taken today</span></div>
    <div class="card kpi"><b>${up[0] ? esc(dayLbl(up[0].date)) : 'None'}</b><span>${up[0] ? esc(up[0].title) + ' · ' + fmtT(up[0].time) : 'no upcoming appointments'}</span></div>
    <div class="card kpi"><b>${low.length}</b><span>refills due within 7 days</span></div>
-   <div class="card kpi"><b>${unread}</b><span>messages ${esc(C.name)} hasn't seen yet</span></div>
+   ${isSelf() ? '' : `<div class="card kpi"><b>${unread}</b><span>messages ${esc(C.name)} hasn't seen yet</span></div>`}
   </div>
   <div class="cols"><div class="card"><h2>Today's medicines</h2>${d.length ? '' : `<p class="muted">No medications yet.</p><button data-a="newMed">Add a medication</button>`}
    ${d.map(x => `<div class="row"><span class="t">${fmtT(x.t)}</span><span><b>${esc(x.m.name)}</b> <span class="muted">${esc(x.m.dose)}</span>${x.at || x.st === 'skip' ? `<br><span class="muted" style="font-size:var(--fs-sm)">${t('Marked by {who}', { who: esc(x.by || C.name) })}${x.at ? ` · ${fmtStamp(x.at)}` : ''}</span>` : ''}</span><button class="st s-${x.st} stb" data-a="medMark" data-d="${today}" data-k="${x.k}" aria-label="${esc(t('{med} at {time}: {status}. Change', { med: x.m.name, time: fmtT(x.t), status: t(stLbl[x.st]) }))}"><span aria-hidden="true">${stIcon[x.st]}</span> ${stLbl[x.st]}</button></div>`).join('')}
@@ -363,9 +363,9 @@ const apptRow =
   a => `<div class="msg"><b>${fmtT(a.time)} · ${esc(a.title)}</b><br><span class="muted">${esc(a.place)}</span>${a.notes ? `<br>${esc(a.notes)}` : ''}<div class="tags"><span class="tag">Reminder ${remTxt(a.remind)}</span></div>
 <div class="acts" style="margin-top:8px"><button data-a="editAppt" data-id="${a.id}">Edit</button><button data-a="remindNow" data-id="${a.id}">Remind ${esc(C.name)} now</button><button data-a="shVisit" data-id="${a.id}">Visit summary</button><button class="ghost" data-a="delAppt" data-id="${a.id}">Delete</button></div></div>`;
 function rMeds() {
-  return `<div class="hd"><div><h1>Medications</h1><p class="sub">Schedules show on ${esc(C.name)}'s screen as simple "I took it" buttons.</p></div><div class="hdacts">${canSee('care') ? '<button data-a="shMeds">Print medicine list</button>' : ''}<button class="pri" data-a="newMed">Add medication</button></div></div>
+  return `<div class="hd"><div><h1>Medications</h1><p class="sub">${isSelf() ? 'Your own medicines, with their schedule and refills.' : `Schedules show on ${esc(C.name)}'s screen as simple "I took it" buttons.`}</p></div><div class="hdacts">${canSee('care') ? '<button data-a="shMeds">Print medicine list</button>' : ''}<button class="pri" data-a="newMed">Add medication</button></div></div>
   ${allergyCard()}
-  ${C.meds.length ? '' : '<div class="card" style="margin-bottom:18px"><p class="muted" style="margin:0">No medications yet. Add one and it shows up on their screen right away.</p></div>'}<div class="grid">${C.meds
+  ${C.meds.length ? '' : `<div class="card" style="margin-bottom:18px"><p class="muted" style="margin:0">${isSelf() ? 'No medications yet.' : 'No medications yet. Add one and it shows up on their screen right away.'}</p></div>`}<div class="grid">${C.meds
     .map(m => {
       const dl = daysLeft(m),
         pct = Math.min(100, (dl / 30) * 100);
@@ -395,7 +395,7 @@ function rMeds() {
     })
     .join('')}</table></div>
   <div class="key" aria-label="${esc(t('Key'))}"><span><span class="st s-ok" aria-hidden="true">✓</span> Taken</span><span><span class="st s-bad" aria-hidden="true">✕</span> Missed or not taken</span><span><span class="st s-due" aria-hidden="true">!</span> Due now</span><span><span class="st s-up" aria-hidden="true">·</span> Later</span></div>
-  <p class="muted" style="font-size:var(--fs-sm);margin-bottom:0">Tap any dose to mark it taken or not taken, for example if ${esc(C.name)} took it but forgot to tap the button.${LIVE ? '' : ' Earlier days in this sample have no records, so they show as missed.'}</p></div>
+  <p class="muted" style="font-size:var(--fs-sm);margin-bottom:0">${isSelf() ? 'Tap any dose to mark it taken or not taken.' : `Tap any dose to mark it taken or not taken, for example if ${esc(C.name)} took it but forgot to tap the button.`}${LIVE ? '' : ' Earlier days in this sample have no records, so they show as missed.'}</p></div>
   <div style="margin-top:18px">${healthCard()}</div>`;
 }
 function rMsgs() {
@@ -435,9 +435,9 @@ function rMsgs() {
 function rInfo() {
   const kid = isKid();
   return `<div class="hd"><div><h1>${kid ? 'Info' : 'Care info'} for ${esc(C.full)}</h1><p class="sub">${kid ? `School, health and family details in one place, plus who ${esc(C.name)} can call. Saves as you type.` : 'Everything the care team or a new helper needs in one place. Saves as you type.'}</p></div>${canSee('care') ? `<div class="hdacts"><button data-a="shER">Emergency sheet</button>${kid ? '' : '<button data-a="shVisit">Doctor visit summary</button>'}</div>` : ''}</div>
-  <div class="cols"><div class="card"><div class="two"><div><label for="pN">Name shown on their screen</label><input id="pN" data-pf="name" value="${esc(C.name)}"></div><div><label for="pF">Full name</label><input id="pF" data-pf="full" value="${esc(C.full)}"></div></div>
-  <label for="pR">How you're connected (optional)</label><input id="pR" data-pf="rel" value="${esc(C.rel)}" placeholder="${kid ? 'Son, daughter, grandchild…' : 'Parent, spouse, client, neighbor…'}">
-  ${kid ? '' : `<label for="pT">Town (optional)</label><input id="pT" data-pf="town" value="${esc(C.town || '')}" placeholder="Canton, CT" autocomplete="off"><p class="muted" style="font-size:var(--fs-xs);margin:4px 0 0">Shows the weather where ${esc(C.name)} lives in the picture on their screen. Only the town name is used, never a phone's location.</p>`}
+  <div class="cols"><div class="card"><div class="two"><div><label for="pN">${isSelf() ? 'Your name' : 'Name shown on their screen'}</label><input id="pN" data-pf="name" value="${esc(C.name)}"></div><div><label for="pF">Full name</label><input id="pF" data-pf="full" value="${esc(C.full)}"></div></div>
+  ${isSelf() ? '' : `<label for="pR">How you're connected (optional)</label><input id="pR" data-pf="rel" value="${esc(C.rel)}" placeholder="${kid ? 'Son, daughter, grandchild…' : 'Parent, spouse, client, neighbor…'}">`}
+  ${kid ? '' : `<label for="pT">Town (optional)</label><input id="pT" data-pf="town" value="${esc(C.town || '')}" placeholder="Canton, CT" autocomplete="off"><p class="muted" style="font-size:var(--fs-xs);margin:4px 0 0">${isSelf() ? "Shows your town's weather in the Footbridge picture. Only the town name is used, never a phone's location." : `Shows the weather where ${esc(C.name)} lives in the picture on their screen. Only the town name is used, never a phone's location.`}</p>`}
   ${kid ? `<label class="chk" style="margin-top:12px;border-radius:var(--r-md)"><input type="checkbox" data-a="toggleMeds" ${C.useMeds ? 'checked' : ''}>Track medicines for ${esc(C.name)} (shows the Medications tab)</label>` : ''}
   ${
     canSee('care')
@@ -449,7 +449,7 @@ function rInfo() {
           .join('')
       : noAccess('Care info')
   }
-  <div class="acts" style="margin-top:16px"><button class="ghost" data-a="delPerson" style="color:var(--coral)">Remove ${esc(C.name)} from Footbridge</button></div></div>
+  <div class="acts" style="margin-top:16px"><button class="ghost" data-a="delPerson" style="color:var(--coral)">${isSelf() ? 'Remove my profile' : `Remove ${esc(C.name)} from Footbridge`}</button></div></div>
   <div>${docsCard()}${
     (kid && !C.useMeds) || !canSee('care')
       ? ''

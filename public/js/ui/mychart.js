@@ -160,7 +160,11 @@ async function mychartResume() {
       get('AllergyIntolerance?patient=' + id + '&clinical-status=active'),
     ]);
     // The token goes out of scope here and is never saved.
-    mychartReview(p, st.org, mcParse(pt, mr, al));
+    const d = mcParse(pt, mr, al),
+      link = { org: st.org, base: st.base, patient: pid };
+    const linkedElsewhere = p.mychart?.patient && p.mychart.base === st.base && p.mychart.patient !== pid;
+    if (linkedElsewhere || mcSame(d.patient, p) === 'no') return mychartMismatch(p, st, link, d, linkedElsewhere);
+    mychartReview(p, link, d);
   } catch (e) {
     console.warn('MyChart', e);
     closeM();
@@ -200,7 +204,67 @@ function mcParse(pt, mr, al) {
   return { patient, meds: uniq(meds), allergies: uniq(allergies) };
 }
 
-function mychartReview(p, org, d) {
+// Is this MyChart record the person whose profile it's going on? 'yes', 'no' or 'maybe' (can't tell).
+// A parent with proxy access picks whose record to share on MyChart's own screen, so it may not be.
+const mcWords = s =>
+  String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z\s'-]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+// The birth date on a profile, from Care info's "Date of birth" (free text, e.g. "March 14, 1944"), as YYYY-MM-DD.
+function mcBorn(p) {
+  const raw = p.info?.['Date of birth'] || '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const d = raw && new Date(raw);
+  return d && !isNaN(d) ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : '';
+}
+function mcSame(rec, p) {
+  const pBorn = mcBorn(p);
+  if (rec.born && pBorn && rec.born !== pBorn) return 'no';
+  const a = mcWords(rec.name),
+    b = mcWords(p.full || p.name);
+  const bornOk = !!(rec.born && pBorn);
+  if (!a.length || !b.length) return bornOk ? 'yes' : 'maybe';
+  const family = b.includes(a[a.length - 1]),
+    first = b.includes(a[0]);
+  if (family && first) return 'yes';
+  if (!a.some(w => b.includes(w))) return bornOk ? 'maybe' : 'no';
+  return bornOk ? 'yes' : 'maybe';
+}
+function mychartMismatch(p, st, link, d, linkedElsewhere) {
+  const born = d.patient.born
+    ? new Date(d.patient.born + 'T12:00').toLocaleDateString(LOC(), { dateStyle: 'medium' })
+    : '';
+  const other = S.people.find(
+    q =>
+      q !== p &&
+      mcSame(d.patient, q) === 'yes' &&
+      !(q.mychart?.patient && q.mychart.base === link.base && q.mychart.patient !== link.patient),
+  );
+  const looksLikeMe = !other && !selfProfile() && mcSame(d.patient, { full: S.me }) !== 'no';
+  openM(`<h2>${esc(t('This record is for someone else'))}</h2>
+  <p>${esc(born ? t('MyChart sent the record for {name}, born {date}.', { name: d.patient.name, date: born }) : t('MyChart sent the record for {name}.', { name: d.patient.name }))} ${esc(linkedElsewhere ? t("{name}'s profile is already linked to a different MyChart record.", { name: p.full }) : t("That doesn't look like {name}.", { name: p.full }))}</p>
+  <p class="muted" style="font-size:var(--fs-sm)">${esc(t('If your MyChart has more than one person in it, MyChart asks whose record to share. Choose again and pick the right person.'))}</p>
+  ${looksLikeMe ? `<p class="muted" style="font-size:var(--fs-sm)">${esc(t('If this is your own record: add yourself with "+ Add someone" and "Myself", then connect MyChart there.'))}</p>` : ''}
+  <div class="acts" style="flex-wrap:wrap">${other ? `<button class="pri" id="mcOther">${esc(t("Add it to {name}'s profile", { name: other.full }))}</button>` : ''}<button class="${other ? '' : 'pri'}" id="mcAgain">${esc(t('Choose again in MyChart'))}</button><button class="ghost" id="mcAnyway">${esc(t("It's {name}'s, continue", { name: p.name }))}</button><button class="ghost" data-a="close">${esc(t('Cancel'))}</button></div>`);
+  document.getElementById('mcOther')?.addEventListener('click', () => {
+    S.cur = other.id;
+    C = other;
+    render();
+    mychartReview(other, link, d);
+  });
+  document.getElementById('mcAgain').addEventListener('click', () => {
+    S.cur = p.id;
+    C = p;
+    mychartStart(st.base, st.org).catch(e => toast(t("MyChart didn't connect"), e.message));
+  });
+  document.getElementById('mcAnyway').addEventListener('click', () => mychartReview(p, link, d));
+}
+
+function mychartReview(p, link, d) {
   const have = new Set(p.meds.map(m => m.name.toLowerCase().split(/\s+/)[0]));
   const hasMed = m => have.has(m.name.toLowerCase().split(/\s+/)[0]);
   const curAl = (p.info?.Allergies || '').toLowerCase();
@@ -240,7 +304,9 @@ function mychartReview(p, org, d) {
       const cur = (p.info.Allergies || '').trim();
       p.info.Allergies = /^(none known)?$/i.test(cur) ? as.join(', ') : cur + ', ' + as.join(', ');
     }
-    p.mychart = { org, at: Date.now() };
+    p.mychart = { ...link, at: Date.now() }; // remembers which MyChart record this profile is tied to
+    if (d.patient.born && !(p.info ??= blankInfo())['Date of birth'])
+      p.info['Date of birth'] = new Date(d.patient.born + 'T12:00').toLocaleDateString('en-US', { dateStyle: 'long' });
     act(`${S.me} brought in ${ms.length} medicines and ${as.length} allergies from MyChart`);
     closeM();
     tab = ms.length ? 'meds' : tab;

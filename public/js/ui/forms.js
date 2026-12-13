@@ -237,7 +237,7 @@ function personForm() {
   openM(`<h2>Add someone</h2><form id="fP">
 <fieldset class="kind"><legend class="muted" style="font-size:var(--fs-sm);margin-bottom:6px">Who is this for?</legend>
 <label class="chk"><input type="radio" name="nK" value="adult" checked>Adult care</label>
-<label class="chk"><input type="radio" name="nK" value="child">Child care</label></fieldset>
+<label class="chk"><input type="radio" name="nK" value="child">Child care</label>${selfProfile() ? '' : '<label class="chk"><input type="radio" name="nK" value="self">Myself</label>'}</fieldset>
 <p class="muted" id="nKd" style="font-size:var(--fs-sm);margin:8px 0 0">A parent, spouse, relative, friend or client. They get their own simple screen.</p>
 <div class="two"><div><label for="nN">Name shown on their screen</label><input id="nN" required placeholder="Dad, Aunt Rose, Mr. Lee"></div><div><label for="nF">Full name</label><input id="nF"></div></div>
 <label for="nR">How you're connected (optional)</label><input id="nR" placeholder="Parent, spouse, client, neighbor…">
@@ -245,13 +245,21 @@ function personForm() {
 <div id="nKc" hidden class="agree"><label class="chk"><input type="checkbox" id="nGc"><span>${esc(t("I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Footbridge keeping what my child and I add, as it describes."))} <a href="/privacy#children" target="_blank" rel="noopener">${esc(t("Children's privacy notice"))}</a></span></label></div>
 <div class="acts"><button type="button" data-a="close">Cancel</button><button class="pri">Add</button></div></form>`);
   const kd = () => document.querySelector('#fP [name=nK]:checked').value === 'child';
+  const me = () => document.querySelector('#fP [name=nK]:checked').value === 'self';
   document.querySelectorAll('#fP [name=nK]').forEach(
     r =>
       (r.onchange = () => {
-        const k = kd();
-        document.getElementById('nKd').textContent = k
-          ? 'Chores, school and activities, quick messages to you, and a locked-down screen with only the people you choose.'
-          : 'A parent, spouse, relative, friend or client. They get their own simple screen.';
+        const k = kd(),
+          self = me();
+        document.getElementById('nKd').textContent = self
+          ? 'Your own medicines, appointments, allergies and MyChart, alongside everyone you care for. Private to you unless you invite someone.'
+          : k
+            ? 'Chores, school and activities, quick messages to you, and a locked-down screen with only the people you choose.'
+            : 'A parent, spouse, relative, friend or client. They get their own simple screen.';
+        if (self && !document.getElementById('nN').value) document.getElementById('nN').value = S.me || '';
+        document.querySelector('label[for="nN"]').textContent = self ? 'Your name' : 'Name shown on their screen';
+        document.getElementById('nR').closest('form').querySelector('label[for="nR"]').hidden = self;
+        document.getElementById('nR').hidden = self;
         document.getElementById('nN').placeholder = k ? 'Ava, Max' : 'Dad, Aunt Rose, Mr. Lee';
         document.getElementById('nR').placeholder = k
           ? 'Son, daughter, grandchild…'
@@ -264,12 +272,13 @@ function personForm() {
   document.getElementById('fP').onsubmit = e => {
     e.preventDefault();
     const v = id => document.getElementById(id).value.trim();
-    const p = blankPerson(v('nN'), v('nF') || v('nN'), v('nR'));
-    if (kd()) {
+    const p = blankPerson(v('nN'), v('nF') || v('nN'), me() ? 'Me' : v('nR'));
+    if (me()) p.kind = 'self';
+    else if (kd()) {
       p.guardianConsent = { by: S.me, at: Date.now(), version: CHILD_CONSENT_VERSION };
       kidDefaults(p);
       p.contacts.push({ name: S.me, role: 'Parent', phone: v('nPh') });
-    } else p.contacts.push({ name: S.me, role: 'Caregiver', phone: '' });
+    } else if (!me()) p.contacts.push({ name: S.me, role: 'Caregiver', phone: '' });
     if (LIVE) {
       closeM();
       LIVE.createPerson(p);

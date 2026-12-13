@@ -18,10 +18,18 @@ function whoFree(date, time, mins = 60) {
   if (!date || !time) return [];
   const start = parseD(date).setHours(...time.split(':').map(Number)),
     end = start + mins * 60e3;
+  // Your own appointments (on your "Me" profile) count as busy for you, with or without Google Calendar.
+  const mine = (selfProfile()?.appts || [])
+    .filter(a => a.date && a.time)
+    .map(a => {
+      const s = parseD(a.date).setHours(...a.time.split(':').map(Number));
+      return [s, s + 60 * 60e3];
+    });
   return helpers().map(name => {
-    const b = busyOf(name);
-    if (!b || end > b.to) return { name, state: 'unknown' };
-    const hits = b.blocks.filter(([s, e]) => s < end && e > start);
+    const b = busyOf(name),
+      own = name === S.me ? mine.filter(([s, e]) => s < end && e > start) : [];
+    if (!b || end > b.to) return own.length ? { name, state: 'busy', hits: own } : { name, state: 'unknown' };
+    const hits = [...b.blocks.filter(([s, e]) => s < end && e > start), ...own];
     return { name, state: hits.length ? 'busy' : 'free', hits };
   });
 }

@@ -27,6 +27,7 @@ function render() {
   C = P();
   S.cur = C.id;
   if (caredFor()) view = 'p';
+  if (isSelf()) view = 'c'; // your own profile has only the caregiver side
   LIVE?.beforeRender(C);
   ensureShared(C);
   if (LOCK && LOCK.cur === C.id) view = 'p';
@@ -50,9 +51,15 @@ function render() {
   });
   document.querySelector('.nav [data-tab="info"]').textContent = kid ? 'Info' : 'Care info';
   if (tab in show && !show[tab]) tab = 'overview';
-  document.getElementById('selP').innerHTML = S.people
-    .map(p => `<option value="${esc(p.id)}" ${p.id === C.id ? 'selected' : ''}>${esc(p.full)}</option>`)
+  // Your own profile is listed first, as "Me", and has no simple screen to switch to.
+  document.getElementById('selP').innerHTML = [...S.people]
+    .sort((a, b) => isSelf(b) - isSelf(a))
+    .map(
+      p =>
+        `<option value="${esc(p.id)}" ${p.id === C.id ? 'selected' : ''}>${esc(isSelf(p) ? t('Me ({name})', { name: p.full }) : p.full)}</option>`,
+    )
     .join('');
+  document.getElementById('vP').hidden = isSelf();
   document.getElementById('selMe').innerHTML = S.team
     .map(t => `<option ${t.name === S.me ? 'selected' : ''}>${esc(t.name)}</option>`)
     .join('');
@@ -137,7 +144,9 @@ document.addEventListener('input', e => {
     C[f] = e.target.value.trim();
     save();
     document.getElementById('vP').textContent = C.name + "'s view";
-    document.getElementById('selP').selectedOptions[0].textContent = C.full;
+    document.getElementById('selP').selectedOptions[0].textContent = isSelf()
+      ? t('Me ({name})', { name: C.full })
+      : C.full;
   }
 });
 document.addEventListener('change', e => {

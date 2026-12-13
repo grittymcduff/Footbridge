@@ -514,6 +514,31 @@ window.ES_DICT = {
     'Recent activity': 'Actividad reciente',
     'Nothing yet.': 'Nada todavía.',
     'Next appointment': 'Próxima cita',
+    'Your own medicines, with their schedule and refills.': 'Tus propias medicinas, con su horario y resurtidos.',
+    'Tap any dose to mark it taken or not taken.': 'Toca cualquier dosis para marcarla como tomada o no tomada.',
+    "Shows your town's weather in the Footbridge picture. Only the town name is used, never a phone's location.":
+      'Muestra el clima de tu pueblo o ciudad en el dibujo de Footbridge. Solo se usa el nombre del lugar, nunca la ubicación de un teléfono.',
+    'Remove my profile': 'Quitar mi perfil',
+    'ask your doctor which numbers to watch for.': 'pregúntale a tu médico qué cifras vigilar.',
+    'Me ({name})': 'Yo ({name})',
+    Myself: 'Yo',
+    'Your own medicines, appointments, allergies and MyChart, alongside everyone you care for. Private to you unless you invite someone.':
+      'Tus propias medicinas, citas, alergias y MyChart, junto a todas las personas que cuidas. Privado para ti, a menos que invites a alguien.',
+    'Helps Footbridge check that a MyChart record is the right person.':
+      'Ayuda a Footbridge a confirmar que un expediente de MyChart sea de la persona correcta.',
+    'This record is for someone else': 'Este expediente es de otra persona',
+    'MyChart sent the record for {name}, born {date}.': 'MyChart envió el expediente de {name}, nacido(a) el {date}.',
+    'MyChart sent the record for {name}.': 'MyChart envió el expediente de {name}.',
+    "{name}'s profile is already linked to a different MyChart record.":
+      'El perfil de {name} ya está vinculado a otro expediente de MyChart.',
+    "That doesn't look like {name}.": 'No parece ser de {name}.',
+    'If your MyChart has more than one person in it, MyChart asks whose record to share. Choose again and pick the right person.':
+      'Si tu MyChart tiene a más de una persona, MyChart pregunta de quién compartir el expediente. Elige otra vez y escoge a la persona correcta.',
+    'If this is your own record: add yourself with "+ Add someone" and "Myself", then connect MyChart there.':
+      'Si es tu propio expediente: agrégate con "+ Agregar a alguien" y "Yo", y conecta MyChart allí.',
+    "Add it to {name}'s profile": 'Agregarlo al perfil de {name}',
+    'Choose again in MyChart': 'Elegir otra vez en MyChart',
+    "It's {name}'s, continue": 'Es de {name}, continuar',
     'Nobody has shared their calendar yet. Connect yours on the Calendar tab to see who is free.':
       'Nadie ha compartido su calendario todavía. Conecta el tuyo en la pestaña Calendario para ver quién está libre.',
     "Who's free then?": '¿Quién está libre a esa hora?',
