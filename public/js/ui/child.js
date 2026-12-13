@@ -47,7 +47,7 @@ function rKid() {
     .map(
       m => `<div class="note"><b>Message from ${esc(m.from)}</b><p>${esc(m.text)}</p>
     <div class="kq" role="group" aria-label="Quick reply">${QUICK_REPLIES.map(r => `<button class="callb" data-a="kidReply" data-id="${esc(m.id)}" data-t="${esc(r)}">${esc(r)}</button>`).join('')}</div>
-    <div class="nacts" style="margin-top:10px"><button class="big pri" data-a="ack" data-id="${esc(m.id)}">Got it</button></div></div>`,
+    <div class="nacts" style="margin-top:10px"><button class="big pri" data-a="ack" data-id="${esc(m.id)}">Got it</button></div>${replyBox(m)}</div>`,
     )
     .join('')}
   <div class="pcard kidsend"><h2>Send a message</h2><p class="muted" style="margin:-4px 0 12px;font-size:.85em">Tap one and it goes straight to your family.</p>
@@ -56,7 +56,7 @@ function rKid() {
         const s = justSent(q);
         return `<button data-a="kidSend" data-t="${esc(q)}"${s ? ' class="sent"' : ''}>${esc(q)}${s ? `<span class="sentmark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>${esc(t('Sent {time}', { time: kidTime(s.ts) }))}</span>` : ''}</button>`;
       })
-      .join('')}</div>${sentList()}</div>
+      .join('')}</div>${upBox()}${sentList()}</div>
   ${hero && ch.some(x => !choreDone(today, x.id)) ? `<div class="heroalert" role="status"><b>${esc(t('Hero needed nearby!'))}</b> ${esc(t('{n} missions left today', { n: ch.filter(x => !choreDone(today, x.id)).length }))}</div>` : ''}
   <div class="pcard"><h2>${hero ? esc(t('Missions today')) : 'My chores today'}</h2>${ch.length ? '' : '<p class="muted">No chores today. Nice!</p>'}${ch
     .map(c => {
@@ -183,14 +183,30 @@ function justSent(text) {
   return C.msgs.find(m => fromKid(m) && !m.re && m.text === text && Date.now() - m.ts < 10 * 60e3);
 }
 function sentList() {
-  const mine = C.msgs.filter(m => fromKid(m) && Date.now() - m.ts < 24 * 3600e3).slice(0, 3);
+  const formal = !isKid(),
+    mine = C.msgs.filter(m => fromKid(m) && Date.now() - m.ts < 24 * 3600e3).slice(0, 3);
   if (!mine.length) return '';
   return `<div class="sentlist" aria-live="polite"><h3 class="kh3">${esc(t('Sent'))}</h3>${mine
     .map(
       m =>
-        `<div class="sentrow"><span><b>${m.re ? esc(t('You replied')) + ' ' : ''}"${esc(m.text)}"</b> <span class="muted">${kidTime(m.ts)}</span></span><span class="sst ${m.ack ? 'seen' : ''}">${m.ack ? `<svg width="18" height="18" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 12l5 5 9-10M12 17l1 0 9-10"></path></svg>${esc(m.seenBy ? t('Seen by {name}', { name: m.seenBy }) : t('Seen'))}` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>${esc(t('Sent'))}`}</span></div>`,
+        `<div class="sentrow"><span><b>${m.re ? esc(t(formal ? 'Your reply' : 'You replied')) + (formal ? ': ' : ' ') : ''}"${esc(m.text)}"</b> <span class="muted">${kidTime(m.ts)}</span></span><span class="sst ${m.ack ? 'seen' : ''}">${m.ack ? `<svg width="18" height="18" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 12l5 5 9-10M12 17l1 0 9-10"></path></svg>${esc(m.seenBy ? t('Seen by {name}', { name: m.seenBy }) : t('Seen'))}` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>${esc(t('Sent'))}`}</span></div>`,
     )
     .join('')}</div>`;
+}
+// Typing a message of their own, on the kid's and the person cared for's screens.
+const UP_MAX = 500;
+function upBox() {
+  const kid = isKid();
+  return `<label for="upTxt" class="uplbl">${kid ? 'Or type your own' : 'Your message'}</label><textarea id="upTxt" class="uptxt" rows="3" maxlength="${UP_MAX}" placeholder="${kid ? 'Type a message' : 'Type your message here'}"></textarea>
+  <div class="nacts" style="margin-top:10px"><button class="big pri" data-a="upSend">${kid ? 'Send' : 'Send message'}</button></div>`;
+}
+// A reply box opens only when they ask for it, so a screen with several notes stays simple.
+const replyOpen = new Set();
+function replyBox(m) {
+  if (!replyOpen.has(m.id))
+    return `<div class="nacts" style="margin-top:8px"><button class="big" data-a="upReplyOpen" data-id="${esc(m.id)}">${esc(t('Write back to {name}', { name: m.from }))}</button></div>`;
+  return `<label for="rp-${esc(m.id)}" class="uplbl">${esc(t('Write back to {name}', { name: m.from }))}</label><textarea id="rp-${esc(m.id)}" class="uptxt" rows="2" maxlength="${UP_MAX}"></textarea>
+  <div class="nacts" style="margin-top:8px"><button class="big ghost" data-a="upReplyClose" data-id="${esc(m.id)}">${esc(t('Cancel'))}</button><button class="big pri" data-a="upReply" data-id="${esc(m.id)}">${esc(t('Send reply'))}</button></div>`;
 }
 function sendUp(text, re) {
   C.msgs.unshift({ id: uid(), from: C.name, text, ts: Date.now(), ack: false, dir: 'up', ...(re ? { re } : {}) });

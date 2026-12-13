@@ -459,6 +459,35 @@ document.addEventListener('click', e => {
       nb?.focus();
       nb?.classList.add('pop');
     },
+    upSend: () => {
+      const box = document.getElementById('upTxt'),
+        v = box?.value.trim();
+      if (!v) return box?.focus();
+      sendUp(v.slice(0, UP_MAX));
+      toast(t('Sent'), isKid() ? t('Your family will see it.') : t('Your care team will see it.'));
+      render();
+      document.querySelector('#parent [data-a=upSend]')?.focus();
+    },
+    upReplyOpen: () => {
+      replyOpen.add(id);
+      render();
+      document.getElementById('rp-' + id)?.focus();
+    },
+    upReplyClose: () => {
+      replyOpen.delete(id);
+      render();
+    },
+    upReply: () => {
+      const m = C.msgs.find(x => x.id === id),
+        box = document.getElementById('rp-' + id),
+        v = box?.value.trim();
+      if (!v) return box?.focus();
+      sendUp(v.slice(0, UP_MAX), m?.text);
+      if (m) m.ack = true;
+      replyOpen.delete(id);
+      toast(t('Sent'), t('Replied to {name}', { name: m?.from || '' }));
+      render();
+    },
     kidReply: () => {
       const m = C.msgs.find(x => x.id === id);
       sendUp(b.dataset.t, m?.text);

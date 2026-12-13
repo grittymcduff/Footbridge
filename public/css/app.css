@@ -2005,6 +2005,16 @@ button.sm {
   font-size: var(--fs-sm);
   margin: 2px 4px 2px 0;
 }
+/* Typed messages on the simple and kids' screens */
+#parent .uplbl {
+  display: block;
+  font-size: 0.95em;
+  margin-top: 14px;
+}
+#parent .uptxt {
+  width: 100%;
+  font-size: 1.1em;
+}
 /* Caregiver handoff */
 .honote {
   margin: 0 0 6px;

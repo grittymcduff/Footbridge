@@ -1414,6 +1414,20 @@ window.ES_DICT = {
       'Buen día en general. Comió casi todo el almuerzo y caminamos hasta el buzón. Estaba cansada después de las 3, así que durmió una siesta. Asegúrate de que tome algo de agua esta noche.',
     'Quiet morning. Her next appointment is in the calendar.':
       'Mañana tranquila. Su próxima cita está en el calendario.',
+    // --- typed messages from the person cared for and kids
+    'Or type your own': 'O escribe el tuyo',
+    'Your message': 'Su mensaje',
+    'Type a message': 'Escribe un mensaje',
+    'Type your message here': 'Escriba su mensaje aquí',
+    'Send message': 'Enviar mensaje',
+    'Write back to {name}': 'Responder a {name}',
+    'Send reply': 'Enviar respuesta',
+    'Your reply': 'Su respuesta',
+    'Type a note and your care team will see it.': 'Escriba una nota y su equipo de cuidado la verá.',
+    'Your care team will see it.': 'Su equipo de cuidado lo verá.',
+    'Replied to {name}': 'Respuesta enviada a {name}',
+    '{name} can write back or send you a message from their screen.':
+      '{name} puede responder o enviarte un mensaje desde su pantalla.',
   },
   patterns: [
     [/^(.+) handed off to (.+)$/, '$1 le pasó el relevo a $2'],

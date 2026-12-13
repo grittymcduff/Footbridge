@@ -20,7 +20,8 @@ function glance() {
           nu = p.msgs.filter(m => fromKid(m) && !m.ack).length;
         return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b class="gav">${avatar(p.look?.avatar, 24)}${esc(p.name)}</b><span>${dn} of ${ch.length} chores done</span><span>${nu ? `<span class="warn">${nu} new message${nu > 1 ? 's' : ''}</span>` : 'No new messages'}</span></button>`;
       }
-      return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b>${esc(p.name)}</b><span>${tk} of ${d.length} doses taken${miss ? ` · <span class="warn">${miss} to check</span>` : ''}</span><span>${low ? `<span class="warn">${low} refill${low > 1 ? 's' : ''} due</span> · ` : ''}${nx ? 'Next: ' + esc(dayLbl(nx.date)) : 'No appointments'}</span>${headsUps(p).length ? `<span>${headsUps(p).length} heads-up${headsUps(p).length > 1 ? 's' : ''}</span>` : ''}</button>`;
+      const nm = p.msgs.filter(m => fromKid(m) && !m.ack).length;
+      return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b>${esc(p.name)}</b>${nm ? `<span class="warn">${nm} new message${nm > 1 ? 's' : ''}</span>` : ''}<span>${tk} of ${d.length} doses taken${miss ? ` · <span class="warn">${miss} to check</span>` : ''}</span><span>${low ? `<span class="warn">${low} refill${low > 1 ? 's' : ''} due</span> · ` : ''}${nx ? 'Next: ' + esc(dayLbl(nx.date)) : 'No appointments'}</span>${headsUps(p).length ? `<span>${headsUps(p).length} heads-up${headsUps(p).length > 1 ? 's' : ''}</span>` : ''}</button>`;
     })
     .join('')}</div>`;
 }
@@ -35,7 +36,7 @@ function upMsgCards() {
     .filter(m => fromKid(m) && !m.ack)
     .map(
       m =>
-        `<div class="heads kidmsg"><span><span class="etag">${avatar(C.look?.avatar, 20)}From ${esc(C.name)}</span><b>"${esc(m.text)}"</b> <span class="muted">${fmtStamp(m.ts)}</span>${m.re ? ` <span class="muted">(reply to "${esc(m.re)}")</span>` : ''}</span><button class="ghost" data-a="ackUp" data-id="${esc(m.id)}">Seen</button></div>`,
+        `<div class="heads kidmsg"><span><span class="etag">${isKid() ? avatar(C.look?.avatar, 20) : ''}From ${esc(C.name)}</span><b>"${esc(m.text)}"</b> <span class="muted">${fmtStamp(m.ts)}</span>${m.re ? ` <span class="muted">(reply to "${esc(m.re)}")</span>` : ''}</span><button class="ghost" data-a="ackUp" data-id="${esc(m.id)}">Seen</button></div>`,
     )
     .join('');
 }
@@ -253,7 +254,7 @@ function rOverview() {
     unread = C.msgs.filter(m => !fromKid(m) && !m.ack).length;
   return `${glance()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
   <div class="hdacts"><button class="evb" data-a="newEvent">Add event</button><button class="pri" data-a="newAppt">Add appointment</button></div></div>
-  ${handoffWaiting()}${attentionCard(miss)}
+  ${handoffWaiting()}${upMsgCards()}${attentionCard(miss)}
   ${nextCard(d)}${sinceCard(false)}
   <div class="cols"><div class="card"><h2>Today's medicines${d.length ? ` <span class="muted h2sub">${esc(t('{n} of {total} taken', { n: tk, total: d.length }))}</span>` : ''}</h2>${d.length ? '' : `<p class="muted">No medications yet.</p><button data-a="newMed">Add a medication</button>`}
    ${d.map(x => `<div class="row"><span class="t">${fmtT(x.t)}</span><span><b>${esc(x.m.name)}</b> <span class="muted">${esc(x.m.dose)}</span>${x.at || ['skip', 'refused', 'unsure'].includes(x.st) ? `<br><span class="muted" style="font-size:var(--fs-sm)">${t('Marked by {who}', { who: esc(x.by || C.name) })}${x.at ? ` · ${x.how === 'late' ? esc(t('checked off {when}', { when: fmtStamp(x.at) })) : fmtStamp(x.at)}` : ''}${x.note ? ` · “${esc(x.note)}”` : ''}</span>` : ''}</span><button class="st s-${x.st} stb" data-a="medMark" data-d="${today}" data-k="${x.k}" aria-label="${esc(t('{med} at {time}: {status}. Change', { med: x.m.name, time: fmtT(x.t), status: t(stLbl[x.st]) }))}"><span aria-hidden="true">${stIcon[x.st]}</span> ${stLbl[x.st]}</button></div>`).join('')}
@@ -284,7 +285,7 @@ function rOverviewSimple(d, miss) {
   ].sort((p, q) => p.time.localeCompare(q.time));
   const ask = teamFlags()[0];
   return `<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div></div>
-  ${handoffWaiting()}${nextCard(d)}${requestsCard()}
+  ${handoffWaiting()}${upMsgCards()}${nextCard(d)}${requestsCard()}
   ${missCard(miss)}
   <section class="card" aria-labelledby="tdH" style="margin-bottom:18px"><h2 id="tdH">Today</h2>${items.length ? '' : `<p class="muted">${esc(t('Nothing planned today.'))}</p>`}
   ${items
@@ -428,7 +429,7 @@ function rMsgs() {
           "Don't forget your pills with lunch.",
           'Love you! See you this weekend.',
         ];
-  return `<div class="hd"><div><h1>Messages ${kid ? 'with' : 'to'} ${esc(C.name)}</h1><p class="sub">They stay on ${esc(C.name)}'s screen until they tap "Got it".</p></div></div>
+  return `<div class="hd"><div><h1>Messages with ${esc(C.name)}</h1><p class="sub">They stay on ${esc(C.name)}'s screen until they tap "Got it".</p><p class="sub">${esc(t('{name} can write back or send you a message from their screen.', { name: C.name }))}</p></div></div>
   <div class="cols"><div class="card"><h2>New message</h2><div class="quick">${qs.map(q => `<button data-a="quick">${esc(q)}</button>`).join('')}</div>
   <textarea id="mTxt" rows="3" placeholder="Write a short, simple note"></textarea>
   ${
@@ -444,7 +445,7 @@ function rMsgs() {
     <label for="cnN">Add one</label><input id="cnN" maxlength="60" placeholder="I'm at Jake's house"><div class="acts" style="margin-top:10px"><button data-a="addCanned">Add</button></div></div>`
       : ''
   }</div>
-  <div class="card"><h2>${kid ? 'Conversation' : 'Sent'}</h2>${C.msgs.length ? '' : '<p class="muted">No messages yet.</p>'}${C.msgs
+  <div class="card"><h2>Conversation</h2>${C.msgs.length ? '' : '<p class="muted">No messages yet.</p>'}${C.msgs
     .map(m =>
       fromKid(m)
         ? `<div class="msg kidline"><b>${esc(m.from)}:</b> ${esc(m.text)}${m.re ? ` <span class="muted">(reply to "${esc(m.re)}")</span>` : ''}<br><span class="muted" style="font-size:var(--fs-sm)">${fmtStamp(m.ts)} · </span>${m.ack ? '<span class="st s-ok">Seen by you</span>' : `<button class="ghost" data-a="ackUp" data-id="${esc(m.id)}" style="min-height:32px;padding:2px 10px">Mark seen</button>`}</div>`

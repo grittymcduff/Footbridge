@@ -50,6 +50,9 @@ with sync_playwright() as p:
                 for hid in pg.evaluate("() => (C.handoffs || []).map(h => h.id)"):
                     pg.evaluate(f"() => hoView('{hid}')"); scan(pg, f"{tag} · {name} · handoff"); pg.keyboard.press("Escape")
                 pg.evaluate("() => { view = 'p'; render(); }"); scan(pg, f"{tag} · {name} · their view")
+                # with a reply box open
+                if pg.evaluate("() => { const m = C.msgs.find(x => !fromKid(x) && !x.ack); if (m) { replyOpen.add(m.id); render(); } return !!m; }"):
+                    scan(pg, f"{tag} · {name} · writing back")
             ctx.close()
     b.close()
 

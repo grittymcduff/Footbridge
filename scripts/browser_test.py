@@ -160,6 +160,19 @@ with sync_playwright() as p:
     sarah.click("[data-tab=overview]")
     ok(wait_text(sarah, "Marked by Mom"), "Sarah sees that Margaret took her medicine")
 
+    # --- typed messages both ways: Sarah writes, Margaret writes back and starts her own ---
+    sarah.click("[data-tab=msgs]"); sarah.fill("#mTxt", "The eye doctor moved to 2 pm."); sarah.click("[data-a=send]")
+    time.sleep(9); mom.reload(); mom.wait_for_selector("#parent:visible", timeout=20000)
+    ok(wait_text(mom, "The eye doctor moved to 2 pm."), "Margaret gets Sarah's typed message")
+    mom.click("[data-a=upReplyOpen]"); mom.fill("textarea[id^=rp-]", "Thank you, I'll be ready at 1:30."); mom.click("[data-a=upReply]")
+    mom.fill("#upTxt", "Could someone bring milk tomorrow?"); mom.click("[data-a=upSend]")
+    ok(wait_text(mom, "Your reply") and wait_text(mom, "Could someone bring milk tomorrow?") and not mom.is_visible("text=The eye doctor moved to 2 pm."),
+       "Margaret types a reply and a message of her own; the note she answered is cleared")
+    time.sleep(9); sarah.reload(); sarah.wait_for_selector("[data-tab=overview]"); sarah.click("[data-tab=overview]")
+    ok(wait_text(sarah, "Could someone bring milk tomorrow?") and wait_text(sarah, "ready at 1:30"), "Sarah sees both of Margaret's messages on her Overview")
+    sarah.click("[data-tab=msgs]")
+    ok(wait_text(sarah, "Conversation") and wait_text(sarah, 'reply to "The eye doctor moved to 2 pm."'), "Messages shows them as a conversation")
+
     # --- patient portal link syncs to the other caregiver ---
     sarah.click("[data-tab=info]"); sarah.fill("#ptN", "Hartford HealthCare MyChart"); sarah.fill("#ptU", "mychart.hartfordhealthcare.org"); sarah.click("[data-a=addPortal]")
     james.click("[data-tab=overview]"); james.click("[data-tab=info]")

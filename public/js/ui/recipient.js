@@ -26,10 +26,11 @@ function rParent() {
     .map(m => {
       const ph = IS_PHONE ? telNum(phoneFor(m.from)) : '';
       return `<div class="note"><b>Message from ${esc(m.from)}</b><p>${esc(m.text)}</p>
-    <div class="nacts">${ph ? `<a class="big callb" href="tel:${esc(ph)}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z"/></svg>Call ${esc(m.from)}</a><a class="big callb" href="sms:${esc(ph)}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg>Text ${esc(m.from)}</a>` : ''}<button class="big pri" data-a="ack" data-id="${m.id}">Got it</button></div></div>`;
+    <div class="nacts">${ph ? `<a class="big callb" href="tel:${esc(ph)}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z"/></svg>Call ${esc(m.from)}</a><a class="big callb" href="sms:${esc(ph)}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg>Text ${esc(m.from)}</a>` : ''}<button class="big pri" data-a="ack" data-id="${m.id}">Got it</button></div>${replyBox(m)}</div>`;
     })
     .join('')}
   ${simple ? simpleNext(nd, nx) : ''}
+  <div class="pcard upcard"><h2>Send a message</h2><p class="muted" style="margin:-4px 0 12px">${esc(t('Type a note and your care team will see it.'))}</p>${upBox()}${sentList()}</div>
   ${(() => {
     if (simple) return '';
     const tev = eventsOn(today),
