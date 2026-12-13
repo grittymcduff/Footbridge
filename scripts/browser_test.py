@@ -177,7 +177,13 @@ with sync_playwright() as p:
     # --- patient portal link syncs to the other caregiver ---
     sarah.click("[data-tab=info]"); sarah.fill("#ptN", "Hartford HealthCare MyChart"); sarah.fill("#ptU", "mychart.hartfordhealthcare.org"); sarah.click("[data-a=addPortal]")
     james.click("[data-tab=overview]"); james.click("[data-tab=info]")
-    ok(wait_text(james, "Hartford HealthCare MyChart"), "A MyChart link Sarah adds shows up for James")
+    seen = wait_text(james, "Hartford HealthCare MyChart")
+    if not seen:  # say what each side has, to tell a sync problem from a slow page
+        print("  debug: Sarah has", sarah.evaluate("JSON.stringify(C.portals)"), "| James has", james.evaluate("JSON.stringify(C.portals)"),
+              "| James tab", james.evaluate("tab"), "| James focus", james.evaluate("document.activeElement && document.activeElement.tagName"))
+        james.reload(); james.wait_for_selector("[data-tab=info]", timeout=20000); james.click("[data-tab=info]")
+        print("  debug: after a reload James sees it:", wait_text(james, "Hartford HealthCare MyChart", 10000))
+    ok(seen, "A MyChart link Sarah adds shows up for James")
 
 
     # --- document vault, team plan, "since you last looked", sheets ---
