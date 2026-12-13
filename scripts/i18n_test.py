@@ -72,7 +72,7 @@ def crawl(p, hour):
                 for k in ["sugar", "weight"]:
                     pg.select_option("#vK", k); grab(f"{name} · health log ({k})")
                 pg.evaluate("() => { HS.kind = 'bp'; render(); }")
-        for a in ["newAppt", "newEvent", "newMed", "newChore", "newGoal", "display", "tabMore", "tabOrder", "shMeds"]:
+        for a in ["newAppt", "newEvent", "newMed", "newChore", "newGoal", "display", "tabMore", "tabOrder", "shMeds", "hoNew"]:
             if pg.evaluate(f"() => typeof TX !== 'undefined' && !!TX['{a}'] || typeof HX !== 'undefined' && !!HX['{a}'] || !!document.querySelector('[data-a={a}]')"):
                 btn = pg.query_selector(f'[data-a="{a}"]')
                 try:
@@ -80,6 +80,9 @@ def crawl(p, hour):
                     else: pg.evaluate(f"() => TX['{a}'] && TX['{a}']()")
                 except Exception: continue
                 if pg.is_visible("#mBox"): grab(f"{name} · {a} form"); close_modal()
+        if pg.evaluate("() => (C.handoffs || []).length > 0"):  # each caregiver handoff, opened
+            for hid in pg.evaluate("() => C.handoffs.map(h => h.id)"):
+                pg.evaluate(f"() => hoView('{hid}')"); grab(f"{name} · handoff {hid}"); close_modal()
         pg.click("#vP"); pg.wait_for_timeout(400); grab(f"{name} · their view")
         if pg.query_selector("#parent .kcustb"):  # a child: the Customize sheet and each big theme
             pg.click("#parent .kcustb"); grab(f"{name} · customize"); close_modal()

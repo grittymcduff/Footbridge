@@ -23,6 +23,7 @@ The server (a Cloudflare Worker) stores who belongs to which care circle and enc
 | `public/css/app.css` | All app styles (the porch look: night navy and lantern gold in dark mode, warm paper in light mode; the lantern is lit with fireflies at night and off by day, with a random visitor: butterflies, dandelion seeds, sun glints, a bird or nothing), including display settings (text size, high contrast, light/dark). The design tokens at the top (type sizes, corners, spacing, brand colors, fonts) set the look; `npm run check` fails if a style uses a raw size instead of a token |
 | `public/js/ui/*.js` | The app's screens as plain scripts sharing one scope, loaded in order: `i18n` (language, display settings), `core` (helpers), `family` (Family mode logic and sample data), `state` (state and scheduling), `caregiver`, `child`, `recipient` (screens), `forms` (pop-up forms and dialog focus handling), `app` (render, clicks, startup) |
 | `public/js/ui/together.js` | Team plan (who's covering each day, team to-dos, shared expenses), "Since you last looked", the printable emergency sheet and doctor-visit summary, and the document vault |
+| `public/js/ui/handoff.js` | Caregiver handoff: notes plus an automatic summary (medicines since the last handoff, next doses, open to-dos, this week's appointments) sent to one named caregiver, who accepts it. On Team plan, with a card on Overview for the person it was sent to |
 | `public/fonts/` | Self-hosted fonts: Fraunces (headings), Atkinson Hyperlegible (body), Lexend (home page), Pixelify Sans and Fredoka (kids' big themes) |
 | Kids' Customize sheet | A Customize button on a child's screen opens big themes (Pixel Arcade, Dream Pink, Outer Space, Jungle: each changes fonts, colors, shapes and background), plus colors, backgrounds, light or dark, and avatar. Themes are listed in `KSKINS` (family.js) and styled under "Kids' big themes" in app.css |
 | `public/js/es.js` | Spanish: exact phrases plus patterns for sentences with names, numbers and dates |
@@ -36,7 +37,7 @@ The server (a Cloudflare Worker) stores who belongs to which care circle and enc
 | `scripts/check.mjs` | Quick checks, no server needed: no screen script declares or replaces a name another one has, styles use the design tokens, the Spanish dictionary loads and lists no phrase twice |
 | `scripts/i18n_test.py` | Opens every screen of the demo in Spanish, morning and night, and fails on any text still in English. Names and sample data that stay as typed go in `scripts/i18n-allow.txt` |
 | `.github/workflows/test.yml` | Runs all of the above on every push; on `main`, deploys only if they pass (once the Cloudflare secrets are added, see below) |
-| `scripts/browser_test.py` | Three browsers at once: caregiver, second caregiver, the person cared for, a new device, privacy page, account deletion, Call/Text buttons, demo, patient portals, Family mode, goals and achievements, deals, personalization (43) |
+| `scripts/browser_test.py` | Three browsers at once: caregiver, second caregiver, the person cared for, a new device, privacy page, account deletion, Call/Text buttons, demo, patient portals, Family mode, goals and achievements, deals, personalization, caregiver handoff |
 
 ## How the encryption works
 
@@ -55,6 +56,7 @@ npm run dev                      # http://127.0.0.1:8787
 npm test                         # in a second terminal: API + merge checks
 npm run check                    # formatting, design tokens, names declared twice, Spanish dictionary
 npm run test:browser             # browser tests + Spanish coverage: needs `pip install playwright && playwright install chromium`
+npm run test:a11y                # accessibility scan of every screen, light and dark, phone and desktop
 npm run format                   # tidy the code (Prettier) before committing
 ```
 
@@ -145,7 +147,7 @@ Families with a shared wall display (Skylight and similar) or who live in Google
 - **Spanish.** Templates are written in English. With Spanish chosen (Display & language in the sidebar, the link under the sign-in card, or a Spanish browser), `js/ui/i18n.js` translates interface text as it's drawn, using `js/es.js`. Typed data is left alone unless it exactly matches an interface phrase. To add a string, add it to `exact` (or a pattern if it contains a name or number). Caregiver and kid screens use "tú"; the simple screen for the person being cared for uses "usted". The privacy policy has its own Spanish version; English governs.
 - **Display settings** (per device): text size (normal, large, larger), contrast (standard, high), and theme. High contrast also follows the system "increase contrast" setting, and Windows high-contrast mode is respected.
 - **Screen readers and keyboards:** skip link, landmarks, named dialogs that keep focus inside and return it on close, labelled controls, `aria-current` on the selected tab and today's date.
-- **Checks:** `scripts/browser_test.py` runs axe-core (WCAG 2.1 A/AA) on the home, app and privacy pages and fails on any violation. Install it with `npm i axe-core --prefix /tmp/fs` (the test looks for it there and skips the scan if it's missing).
+- **Checks:** `npm run test:a11y` (`scripts/a11y_test.py`) runs axe-core (WCAG 2.1 A/AA) on every tab of the demo for each sample person, both views, the main forms and each caregiver handoff, in light and dark, on a phone and a desktop. `scripts/browser_test.py` also scans the home, app and privacy pages. axe-core comes with `npm install`.
 
 ## The Footbridge scene and weather
 
@@ -198,7 +200,7 @@ Each person's data is split into sections, each with its own AES-256 key: **core
 
 ## Notifications, layouts, requests, everyone's calendar
 
-- **Push notifications** (`public/sw.js`, `push` in `public/js/live.js`, push routes in `src/worker.js`): the app encrypts every notification itself for each browser subscription (RFC 8291 `aes128gcm`, `encryptPush` in `vault.js`), and the server only forwards ciphertext signed with its VAPID key (made once and kept in `settings`). Sent right away: Team plan claims and changes, messages, requests from the person cared for, kids' quick messages. Scheduled ahead (next 36 hours, kept in `push_queue`, sent by the every-minute cron trigger): medicine reminders to the person's own device, missed-dose alerts to caregivers (cancelled when the dose is marked), appointment reminders. They follow the Alerts tab's "app notification" switches. iPhone and iPad need Footbridge added to the Home Screen first (`manifest.webmanifest`).
+- **Push notifications** (`public/sw.js`, `push` in `public/js/live.js`, push routes in `src/worker.js`): the app encrypts every notification itself for each browser subscription (RFC 8291 `aes128gcm`, `encryptPush` in `vault.js`), and the server only forwards ciphertext signed with its VAPID key (made once and kept in `settings`). Sent right away: Team plan claims and changes, a caregiver handoff (to the person it's for, and back to the sender when accepted), messages, requests from the person cared for, kids' quick messages. Scheduled ahead (next 36 hours, kept in `push_queue`, sent by the every-minute cron trigger): medicine reminders to the person's own device, missed-dose alerts to caregivers (cancelled when the dose is marked), appointment reminders. They follow the Alerts tab's "app notification" switches. iPhone and iPad need Footbridge added to the Home Screen first (`manifest.webmanifest`).
 - **Layouts** (Display & language): Simple, Standard, Advanced (30 days of medicine history, longer activity), or your own choice and order of tabs, per device.
 - **Requests:** the person cared for can add a doctor visit, a visit or something else with simple prompts, and ask to move an appointment; caregivers see the request on Overview and move it or reply.
 - **Everyone's calendar:** the Calendar tab's Everyone switch shows all the people you care for together and flags plans within 90 minutes of each other.

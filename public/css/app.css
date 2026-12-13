@@ -2005,6 +2005,31 @@ button.sm {
   font-size: var(--fs-sm);
   margin: 2px 4px 2px 0;
 }
+/* Caregiver handoff */
+.honote {
+  margin: 0 0 6px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--indt);
+  background: var(--ind2);
+  border-radius: var(--r-xs);
+}
+.honote1 {
+  margin: 6px 0 0;
+}
+.hoprev {
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  padding: 2px 14px 12px;
+  margin-top: 6px;
+  max-height: 40vh;
+  overflow: auto;
+}
+.hofeed li {
+  align-items: flex-start;
+}
+.hofeed time {
+  white-space: nowrap;
+}
 .tform {
   border-top: 1px dashed var(--line);
   margin-top: 12px;

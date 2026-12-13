@@ -9,12 +9,14 @@
     "deploy": "wrangler deploy",
     "check": "node scripts/check.mjs && prettier --check .",
     "format": "prettier --write .",
-    "test:browser": "python3 scripts/browser_test.py && python3 scripts/i18n_test.py"
+    "test:browser": "python3 scripts/browser_test.py && python3 scripts/i18n_test.py",
+    "test:a11y": "python3 scripts/a11y_test.py"
   },
   "dependencies": {
     "jose": "^6.2.19"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "prettier": "^3.10.2",
     "wrangler": "^4.171.0"
   },

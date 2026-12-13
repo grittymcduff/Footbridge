@@ -15,9 +15,14 @@ export function createPush(ctx) {
     targetsCache.set(C.id, { at: Date.now(), list });
     return list;
   }
+  // to: 'team' (every helper but me), 'recipient', or one helper as { userId } or { name }.
   const pickTargets = (list, to) =>
     list.filter(x =>
-      to === 'recipient' ? x.role === 'recipient' : x.userId !== ctx.user.id && HELPERS.includes(x.role),
+      to === 'recipient'
+        ? x.role === 'recipient'
+        : x.userId !== ctx.user.id &&
+          HELPERS.includes(x.role) &&
+          (to?.userId ? x.userId === to.userId : to?.name ? x.name === to.name : true),
     );
   async function notify(C, to, payload) {
     const e = entries.get(C.id);

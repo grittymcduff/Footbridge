@@ -182,6 +182,31 @@ with sync_playwright() as p:
     ok(james.wait_for_selector("img.docimg", timeout=15000) and james.evaluate("document.querySelector('img.docimg').naturalWidth") > 100, "James opens the encrypted document Sarah uploaded")
     james.keyboard.press("Escape"); james.click("[data-tab=team]")
     ok(wait_text(james, "Pick up prescriptions") and james.is_visible(".namechip"), "James sees Sarah's claimed day and to-do")
+
+    # --- caregiver handoff: Sarah hands the shift to James; he reads it and accepts ---
+    sarah.click("[data-tab=overview]"); sarah.click("[data-tab=team]")
+    ok(wait_text(sarah, "Caregiver handoff"), "Team plan has a Caregiver handoff card")
+    sarah.click("[data-a=hoNew]"); sarah.wait_for_selector("#hoTo")
+    ok("James " + RUN in sarah.inner_text("#hoTo") and "Sarah " + RUN not in sarah.inner_text("#hoTo") and "Margaret" not in sarah.inner_text("#hoTo"),
+       "The handoff can go to another caregiver, not to Sarah herself or the person cared for")
+    prev = sarah.inner_text(".hoprev")
+    ok("Lisinopril" in prev and "Pick up prescriptions" in prev and "Dr. Patel check-up" in prev,
+       "Footbridge fills in medicines, open to-dos and the week's appointments")
+    sarah.fill("#hoN", "She napped after lunch. Watch her water tonight.")
+    sarah.click("#hoGo")
+    ok(wait_text(sarah, "You handed off to James " + RUN) and wait_text(sarah, "waiting to be accepted"), "Sarah sees the handoff waiting for James")
+    time.sleep(9); james.reload(); james.wait_for_selector("[data-tab=overview]"); james.click("[data-tab=overview]")
+    ok(wait_text(james, "Sarah " + RUN + " handed off to you") and wait_text(james, "Watch her water tonight"), "James gets the handoff on his Overview, with Sarah's note")
+    james.click(".hocard [data-a=hoView]"); james.wait_for_selector("#mBox .honote")
+    body = james.inner_text("#mBox")
+    ok("Lisinopril" in body and "Pick up prescriptions" in body, "James reads the whole handoff")
+    james.click("#mBox [data-a=hoAccept]")
+    ok(not james.is_visible(".hocard") and james.evaluate("C.activity[0].text") == "James " + RUN + " took over from Sarah " + RUN,
+       "James accepts; the card goes away and the activity log says he took over")
+    time.sleep(9); sarah.reload(); sarah.wait_for_selector("[data-tab=team]"); sarah.click("[data-tab=team]")
+    ok(wait_text(sarah, "Recent handoffs") and wait_text(sarah, "You to James " + RUN) and not sarah.is_visible("[data-a=hoCancel]"), "Sarah sees that James accepted")
+    mom.reload(); mom.wait_for_selector("#parent:visible", timeout=20000)
+    ok("Watch her water" not in mom.inner_text("body") and "handed off" not in mom.inner_text("body"), "Margaret never sees the handoff")
     james.click("[data-tab=info]"); james.click("[data-a=shER]")
     james.wait_for_selector("#shPrev .sheet")
     ok("Emergency information" in james.text_content("#shPrev") and "Lisinopril" in james.text_content("#shPrev"), "The emergency sheet shows medicines")
@@ -550,7 +575,8 @@ with sync_playwright() as p:
     a11y.evaluate("PL.view='p';PL.render()")
     ok(wait_text(a11y, "Buenos") or wait_text(a11y, "Buenas"), "The simple screen greets them in Spanish")
     a11y.evaluate("localStorage.setItem('fb-lang','en')")
-    axe = open("/tmp/fs/node_modules/axe-core/axe.min.js").read() if __import__("os").path.exists("/tmp/fs/node_modules/axe-core/axe.min.js") else None
+    _ax = [f for f in ("node_modules/axe-core/axe.min.js", "/tmp/fs/node_modules/axe-core/axe.min.js") if __import__("os").path.exists(f)]
+    axe = open(_ax[0]).read() if _ax else None
     if axe:
         bad = []
         for url in [BASE + "/", BASE + "/demo", BASE + "/privacy"]:

@@ -9,6 +9,7 @@ function ensureShared(p) {
   p.tasks ??= [];
   p.cover ??= {};
   p.claims ??= {};
+  p.handoffs ??= [];
   p.expenses ??= [];
   p.docs ??= [];
   p.activity ??= [];
@@ -53,6 +54,7 @@ function ensureShared(p) {
       remind: 60,
     });
   }
+  if (!LIVE && p.id === 'p1' && !p.hoSampled && p === C) hoSample(p);
   if (!LIVE && p.id === 'p1' && !p.teamSampled) {
     p.teamSampled = true;
     p.info['Date of birth'] ||= t('March 14, 1944');
@@ -260,6 +262,7 @@ function rTeam() {
   const onDay = k => [...C.appts.filter(a => a.date === k).map(a => a.title), ...eventsOn(k).map(e => e.title)];
   return `<div class="hd"><div><h1>Team plan</h1><p class="sub">Share the load: who's covering each day, who's doing what, and what's been spent.</p></div></div>
   <div class="cols"><div>
+  ${handoffCard()}
   <section class="card" aria-labelledby="covH" style="margin-bottom:18px"><h2 id="covH">Who's covering this week</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">Claim a day so everyone knows it's handled: a visit, a drive, a meal or just a check-in call.</p>
    ${days
      .map(k => {

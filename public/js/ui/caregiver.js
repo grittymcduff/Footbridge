@@ -48,7 +48,7 @@ function rOverviewKid() {
     .map(e => ({ e, n: nextOcc(e, ds(addD(T, 1))) }))
     .filter(x => x.n)
     .sort((a, b) => a.n.localeCompare(b.n))[0];
-  return `${glance()}${LIVE && !C.guardianConsent ? `<div class="alert" style="background:var(--warnbg);color:var(--ink)"><b>${esc(t('Please confirm you’re {name}’s parent or guardian.', { name: C.name }))}</b> ${esc(t('Footbridge keeps information about children only with a parent or guardian’s consent.'))} <button class="pri" data-a="guardian">${esc(t('Confirm'))}</button></div>` : ''}${sinceCard()}${claimsCard()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
+  return `${glance()}${LIVE && !C.guardianConsent ? `<div class="alert" style="background:var(--warnbg);color:var(--ink)"><b>${esc(t('Please confirm you’re {name}’s parent or guardian.', { name: C.name }))}</b> ${esc(t('Footbridge keeps information about children only with a parent or guardian’s consent.'))} <button class="pri" data-a="guardian">${esc(t('Confirm'))}</button></div>` : ''}${handoffWaiting()}${sinceCard()}${claimsCard()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
   <div class="hdacts"><button class="evb" data-a="newEvent">Add event</button><button class="pri" data-a="newChore">Add chore</button></div></div>
   ${upMsgCards()}
   ${dealCards()}
@@ -253,7 +253,7 @@ function rOverview() {
     unread = C.msgs.filter(m => !fromKid(m) && !m.ack).length;
   return `${glance()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
   <div class="hdacts"><button class="evb" data-a="newEvent">Add event</button><button class="pri" data-a="newAppt">Add appointment</button></div></div>
-  ${attentionCard(miss)}
+  ${handoffWaiting()}${attentionCard(miss)}
   ${nextCard(d)}${sinceCard(false)}
   <div class="cols"><div class="card"><h2>Today's medicines${d.length ? ` <span class="muted h2sub">${esc(t('{n} of {total} taken', { n: tk, total: d.length }))}</span>` : ''}</h2>${d.length ? '' : `<p class="muted">No medications yet.</p><button data-a="newMed">Add a medication</button>`}
    ${d.map(x => `<div class="row"><span class="t">${fmtT(x.t)}</span><span><b>${esc(x.m.name)}</b> <span class="muted">${esc(x.m.dose)}</span>${x.at || ['skip', 'refused', 'unsure'].includes(x.st) ? `<br><span class="muted" style="font-size:var(--fs-sm)">${t('Marked by {who}', { who: esc(x.by || C.name) })}${x.at ? ` · ${x.how === 'late' ? esc(t('checked off {when}', { when: fmtStamp(x.at) })) : fmtStamp(x.at)}` : ''}${x.note ? ` · “${esc(x.note)}”` : ''}</span>` : ''}</span><button class="st s-${x.st} stb" data-a="medMark" data-d="${today}" data-k="${x.k}" aria-label="${esc(t('{med} at {time}: {status}. Change', { med: x.m.name, time: fmtT(x.t), status: t(stLbl[x.st]) }))}"><span aria-hidden="true">${stIcon[x.st]}</span> ${stLbl[x.st]}</button></div>`).join('')}
@@ -284,7 +284,7 @@ function rOverviewSimple(d, miss) {
   ].sort((p, q) => p.time.localeCompare(q.time));
   const ask = teamFlags()[0];
   return `<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div></div>
-  ${nextCard(d)}${requestsCard()}
+  ${handoffWaiting()}${nextCard(d)}${requestsCard()}
   ${missCard(miss)}
   <section class="card" aria-labelledby="tdH" style="margin-bottom:18px"><h2 id="tdH">Today</h2>${items.length ? '' : `<p class="muted">${esc(t('Nothing planned today.'))}</p>`}
   ${items
