@@ -315,7 +315,9 @@ export function createTeam(ctx) {
           for (const d of list) if (!d.admitted && !devCodes[d.id]) devCodes[d.id] = await deviceCode(d.pubkey);
           const changed = JSON.stringify(list) !== JSON.stringify(myDevs);
           myDevs = list;
-          if (changed) PL.render();
+          // Redraw only this card: a full redraw would wipe anything half-typed elsewhere on the tab.
+          const el = document.getElementById('devCard');
+          if (changed && el) el.outerHTML = devicesCard();
         })
         .catch(() => {});
     }
