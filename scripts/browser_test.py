@@ -34,7 +34,7 @@ with sync_playwright() as p:
     def page(name):
         ctx = b.new_context(viewport={"width": 1200, "height": 900})
         pg = ctx.new_page(); pg.on("pageerror", lambda e: errors.append(f"{name}: {e}"))
-        pg.on("request", lambda r: outside.append(r.url) if not r.url.startswith(("http://127.0.0.1", "http://localhost", "data:", "blob:", "file:", "https://accounts.google.com/gsi/", "https://ssl.gstatic.com/_/gsi/", "https://fhir.epic.com/", "mailto:")) else None)  # Google sign-in button and its own frame; Epic's test MyChart (faked below)
+        pg.on("request", lambda r: outside.append(r.url) if not r.url.startswith(("http://127.0.0.1", "http://localhost", "data:", "blob:", "file:", "https://accounts.google.com/gsi/", "https://ssl.gstatic.com/_/gsi/", "https://fhir.epic.com/", "mailto:", "https://www.googleapis.com/calendar/")) else None)  # Google sign-in button and its own frame; Epic's test MyChart (faked below)
         return pg
 
     # --- Sarah sets up her mother ---
@@ -212,6 +212,31 @@ with sync_playwright() as p:
     ok(laptop.evaluate("""() => new Promise(r => { const q = indexedDB.open('footbridge-keys', 1); q.onsuccess = () => { const c = q.result.transaction('keys').objectStore('keys').count(); c.onsuccess = () => r(c.result); }; })""") == 0,
        "The removed laptop's keys are deleted")
     laptop.close()
+
+    # --- Who's free?: Sarah shares busy times from Google Calendar (Google faked here); James sees them ---
+    sarah.route("https://www.googleapis.com/calendar/v3/freeBusy", lambda r: r.fulfill(status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "POST"}) if r.request.method == "OPTIONS" else r.fulfill(
+        json={"calendars": {"primary": {"busy": [{"start": sarah.evaluate("() => { const d = new Date(); d.setDate(d.getDate()+1); d.setHours(14,0,0,0); return d.toISOString(); }"),
+                                                   "end": sarah.evaluate("() => { const d = new Date(); d.setDate(d.getDate()+1); d.setHours(16,0,0,0); return d.toISOString(); }")}]}}},
+        headers={"access-control-allow-origin": "*"}))
+    sarah.evaluate("""() => { window.google = { accounts: { oauth2: {
+        initTokenClient: o => ({ requestAccessToken: () => setTimeout(() => o.callback({ access_token: 'g-token', expires_in: 3600 }), 10) }),
+        hasGrantedAllScopes: () => true, revoke: (t, cb) => cb && cb() } } }; }""")
+    sarah.click("[data-tab=calendar]")
+    ok(wait_text(sarah, "Team availability"), "The Calendar tab has a Team availability card")
+    sarah.click("[data-a=gcalConnect]")
+    ok(wait_text(sarah, "Busy times shared") and wait_text(sarah, "You share your busy times"), "Sarah connects Google Calendar and shares only her busy times")
+    ok(sarah.evaluate("() => !JSON.stringify({...localStorage, ...sessionStorage}).includes('g-token')"), "The Google permission isn't saved anywhere")
+    james.reload(); james.wait_for_selector("[data-tab=calendar]", timeout=20000); james.click("[data-tab=calendar]")
+    ok(wait_text(james, "sharing busy times"), "James sees that Sarah shares her busy times")
+    james.evaluate("() => apptForm({ date: ds(addD(new Date(), 1)), time: '14:30' })")
+    ok(wait_text(james, "Who's free then?") and "busy" in james.inner_text("#aFree") and "Sarah" in james.inner_text("#aFree"),
+       "When James adds an appointment while Sarah is busy, it says so")
+    james.fill("#aH", "18:00"); james.dispatch_event("#aH", "change"); time.sleep(0.3)
+    ok("free" in james.inner_text("#aFree .free"), "At a time she's free, it says Sarah is free")
+    james.click("#mBox [data-a=close]")
+    sarah.click("[data-a=gcalStop]")
+    ok(wait_text(sarah, "Stopped sharing") and wait_text(sarah, "Connect Google Calendar"), "Stop sharing removes her busy times")
+    sarah.unroute("https://www.googleapis.com/calendar/v3/freeBusy")
 
 
 
@@ -431,6 +456,16 @@ with sync_playwright() as p:
     ok(not errors, "No script errors" + ("" if not errors else ": " + "; ".join(errors[:3])))
     for n, pg in [("sarah", sarah), ("james", james), ("mom", mom)]:
         pg.screenshot(path=f"/tmp/live_{n}.png", full_page=True)
+    # --- demo: sample busy times show who's free ---
+    dm = page("Demo calendar"); dm.goto(BASE + "/demo"); dm.wait_for_selector("[data-tab=calendar]"); dm.click("[data-tab=calendar]")
+    ok(wait_text(dm, "Team availability") and wait_text(dm, "James"), "The demo shows sample shared busy times")
+    dm.evaluate("""() => { const d = new Date(); d.setDate(d.getDate() + ((2 - d.getDay() + 7) % 7 || 7)); apptForm({ date: ds(d), time: '10:30' }); }""")
+    txt = dm.inner_text("#aFree")
+    ok("James" in txt and "Linda" in txt and txt.count("busy") >= 2, "On a weekday morning the demo shows James and Linda busy")
+    dm.evaluate("""() => { const d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7)); document.getElementById('aD').value = ds(d); document.getElementById('aD').dispatchEvent(new Event('change')); }""")
+    ok(dm.locator("#aFree .free").count() == 2, "On a Saturday both are free")
+    dm.close()
+
     # --- a child's own account: invited as a child by default; a wrong role can be fixed; never in the expense split ---
     dad = page("Tim"); dad.goto(BASE + "/signin"); dad.wait_for_selector("#lDev"); dev_sign_in(dad, "Tim " + RUN)
     dad.click("[data-l=new]"); dad.check("#fP [name=nK][value=child]"); dad.fill("#nN", "Brady"); dad.fill("#nF", "Brady Cronin")

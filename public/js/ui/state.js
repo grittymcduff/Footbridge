@@ -52,6 +52,7 @@ function normalizeDemo() {
   }
   // Sample weather towns (demos saved before towns existed get them too).
   if (S.people[0]?.id === 'p1') {
+    S.people[0].busy = sampleBusy();
     S.people[0].town ??= 'Long Island, NY';
     if (S.mine.Sarah) S.mine.Sarah.town ??= 'Canton, CT';
   }
@@ -161,3 +162,21 @@ const dayLbl = s =>
     : s === ds(addD(T, 1))
       ? t('Tomorrow')
       : parseD(s).toLocaleDateString(LOC(), { weekday: 'short', month: 'short', day: 'numeric' });
+
+// Sample busy times for the demo team (fresh each load): James works weekdays 9 to 5,
+// Linda has something Tuesday and Thursday mornings. Sarah (you, in the demo) hasn't shared.
+function sampleBusy() {
+  const out = { James: [], Linda: [] },
+    base = new Date();
+  base.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(base.getTime() + i * 864e5),
+      w = d.getDay(),
+      at = (h, m = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).toISOString();
+    if (w > 0 && w < 6) out.James.push([at(9), at(17)]);
+    if (w === 2 || w === 4) out.Linda.push([at(10), at(12)]);
+  }
+  const at = Date.now() - 3 * 3600e3,
+    to = base.getTime() + 60 * 864e5;
+  return { James: { at, to, blocks: out.James }, Linda: { at, to, blocks: out.Linda } };
+}

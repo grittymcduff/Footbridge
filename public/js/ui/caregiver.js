@@ -353,7 +353,7 @@ function rCalendar() {
   <div class="cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<span class="dn">${d}</span>`).join('')}${cells}</div><div class="key"><span><i class="dot ev"></i>Event</span><span><i class="dot"></i>Appointment</span><span><i class="dot td"></i>Team to-do</span></div></div>
   <div class="card"><h2>${esc(dayLbl(selD))}</h2>${evs.map(evRow).join('')}${list.map(apptRow).join('')}${tasksOn(selD).map(taskRow).join('')}${list.length || evs.length || tasksOn(selD).length ? '' : '<p class="muted">Nothing scheduled.</p>'}
   <div class="hdacts" style="margin-top:10px"><button data-a="newEvent" data-d="${selD}" style="color:var(--ev);font-weight:700">Add event this day</button><button data-a="newAppt" data-d="${selD}" style="color:var(--indt);font-weight:700">Add appointment this day</button></div>
-  <h2 style="margin-top:22px">Coming up</h2>${soon.map(x => `<div class="row">${x.h}<span></span></div>`).join('') || '<p class="muted">Nothing in the next few weeks.</p>'}</div></div>`;
+  <h2 style="margin-top:22px">Coming up</h2>${soon.map(x => `<div class="row">${x.h}<span></span></div>`).join('') || '<p class="muted">Nothing in the next few weeks.</p>'}</div></div>${busyCard()}`;
 }
 const remTxt = m => (m >= 1440 ? m / 1440 + ' day before' : m >= 60 ? m / 60 + ' hr before' : m + ' min before');
 const evRow =

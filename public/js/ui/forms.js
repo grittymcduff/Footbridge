@@ -42,6 +42,7 @@ function apptForm(a = {}) {
   openM(`<h2>${a.id ? 'Edit' : 'Add'} appointment</h2><form id="fA">
 <label for="aT">What</label><input id="aT" required value="${esc(a.title)}" placeholder="Dr. Lee, annual physical">
 <div class="two"><div><label for="aD">Date</label><input id="aD" type="date" required value="${esc(a.date || selD)}"></div><div><label for="aH">Time</label><input id="aH" type="time" required value="${esc(a.time || '10:00')}"></div></div>
+<div id="aFree" aria-live="polite">${whoFreeHtml(a.date || selD, a.time || '10:00')}</div>
 <label for="aP">Where</label><input id="aP" value="${esc(a.place)}"><label for="aN">Notes for ${esc(C.name)}</label><textarea id="aN" rows="2">${esc(a.notes)}</textarea>
 <label for="aQ">Questions to ask the doctor (one per line)</label><textarea id="aQ" rows="2" placeholder="Is the new dose working?">${esc(a.questions)}</textarea>
 <label for="aR">Remind ${esc(C.name)}</label><select id="aR">${[
@@ -54,6 +55,12 @@ function apptForm(a = {}) {
     .map(([v, l]) => `<option value="${v}" ${+a.remind === v ? 'selected' : ''}>${l}</option>`)
     .join('')}</select>
 <div class="acts"><button type="button" data-a="close">Cancel</button><button class="pri">Save</button></div></form>`);
+  const free = () =>
+    (document.getElementById('aFree').innerHTML = whoFreeHtml(
+      document.getElementById('aD').value,
+      document.getElementById('aH').value,
+    ));
+  ['aD', 'aH'].forEach(id => document.getElementById(id).addEventListener('change', free));
   document.getElementById('fA').onsubmit = e => {
     e.preventDefault();
     const v = id => document.getElementById(id).value.trim();

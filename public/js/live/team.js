@@ -185,7 +185,7 @@ export function createTeam(ctx) {
         const self = b.dataset.d === api.device?.id;
         await api.removeDevice(b.dataset.d);
         if (self) return ctx.deviceRemoved();
-        myDevs = null;
+        myDevs = (myDevs || []).filter(d => d.id !== b.dataset.d);
         PL.render();
         PL.toast(t('Device removed'), t("It's signed out, and it can't read anything added from now on."));
       }

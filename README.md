@@ -157,6 +157,12 @@ Families with a shared wall display (Skylight and similar) or who live in Google
 - **Local testing:** `WEATHER_FAKE="true"` in `.dev.vars` makes up weather from the town's name ("Rainville" rains, "Snowfield" snows).
 - **Weather note:** on the cared-for person's screen, one line when rain or snow is expected later today, tied to their next appointment when they overlap ("Rain this afternoon. Take an umbrella to your 2:00 pm appointment.").
 
+## Who's free? (Google Calendar busy times)
+
+- Each person can choose **Connect Google Calendar** on the Calendar tab. The browser asks Google directly (Google Identity Services token client, `calendar.freebusy` scope, which Google classes as non-sensitive) and reads **busy blocks only** for the next 60 days from the primary calendar: never titles, people or places. The permission stays in page memory and is never saved.
+- The busy blocks are saved with each care team the person belongs to (the shared "Everyday care" section, encrypted like everything else). **Add appointment** then shows who on the team is free or busy at that time. **Stop sharing** removes them and revokes Google's permission.
+- The Content-Security-Policy allows exactly one extra address for this: `https://www.googleapis.com/calendar/v3/freeBusy`. The Calendar API is enabled in the Google Cloud project, and the scope is declared under Data Access.
+
 ## Devices
 
 - **Your devices** (Care info tab) lists every phone, tablet and computer on your account. Removing one deletes its keys on the server, gives every section it could open a new key, and signs it out: the server refuses any request carrying a removed device's id (`401`, `code: device_removed`), and the app on that device then deletes its stored keys and shows why.

@@ -3568,3 +3568,28 @@ body:has(.gate.on) .tabs {
   background: var(--warnbg);
   color: var(--ink);
 }
+
+/* ---------- Who's free? (js/ui/busy.js) ---------- */
+.whofree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-sm);
+}
+.whofree li::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-inline-end: 8px;
+  background: var(--line);
+}
+.whofree li.free::before {
+  background: var(--ok);
+}
+.whofree li.busy::before {
+  background: var(--coral);
+}

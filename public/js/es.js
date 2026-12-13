@@ -514,6 +514,38 @@ window.ES_DICT = {
     'Recent activity': 'Actividad reciente',
     'Nothing yet.': 'Nada todavía.',
     'Next appointment': 'Próxima cita',
+    'Nobody has shared their calendar yet. Connect yours on the Calendar tab to see who is free.':
+      'Nadie ha compartido su calendario todavía. Conecta el tuyo en la pestaña Calendario para ver quién está libre.',
+    "Who's free then?": '¿Quién está libre a esa hora?',
+    free: 'libre',
+    'busy {when}': 'ocupado(a) {when}',
+    "hasn't shared a calendar": 'no ha compartido su calendario',
+    'just now': 'hace un momento',
+    '{n} hr ago': 'hace {n} h',
+    '{n} days ago': 'hace {n} días',
+    'sharing busy times · updated {ago}': 'comparte sus horas ocupadas · actualizado {ago}',
+    'not sharing': 'no comparte',
+    'You share your busy times from Google Calendar, updated {ago}.':
+      'Compartes tus horas ocupadas de Google Calendar, actualizado {ago}.',
+    'Update now': 'Actualizar ahora',
+    'Stop sharing': 'Dejar de compartir',
+    'Share when you are busy, from your Google Calendar, so the team can see who could make an appointment. Only busy times are shared, never what your events are.':
+      'Comparte cuándo estás ocupado(a), desde tu Google Calendar, para que el equipo vea quién puede ir a una cita. Solo se comparten las horas ocupadas, nunca de qué se tratan tus eventos.',
+    'Connect Google Calendar': 'Conectar Google Calendar',
+    'In the real app, each person can connect their Google Calendar. This demo shows sample busy times.':
+      'En la app real, cada persona puede conectar su Google Calendar. Esta demostración muestra horas ocupadas de ejemplo.',
+    'Team availability': 'Disponibilidad del equipo',
+    "Couldn't reach Google. Try again in a minute.": 'No se pudo conectar con Google. Inténtalo de nuevo en un minuto.',
+    'Google Calendar is not set up here yet.': 'Google Calendar todavía no está configurado aquí.',
+    'Google Calendar was not connected.': 'No se conectó Google Calendar.',
+    "Google didn't share your busy times. Try again in a minute.":
+      'Google no compartió tus horas ocupadas. Inténtalo de nuevo en un minuto.',
+    'Busy times shared': 'Horas ocupadas compartidas',
+    '{n} busy times in the next {d} days. Only the times are shared.':
+      '{n} horas ocupadas en los próximos {d} días. Solo se comparten las horas.',
+    'Calendar not updated': 'Calendario no actualizado',
+    'Stopped sharing': 'Ya no se comparte',
+    'Your busy times were removed from Footbridge.': 'Tus horas ocupadas se quitaron de Footbridge.',
     'Your devices': 'Tus dispositivos',
     "Phones, tablets and computers signed in to your account. Remove one you no longer use or don't recognize: it's signed out, and everything it could open gets new keys.":
       'Teléfonos, tabletas y computadoras con sesión en tu cuenta. Quita uno que ya no uses o que no reconozcas: se cierra su sesión y todo lo que podía abrir recibe claves nuevas.',
@@ -1370,6 +1402,7 @@ window.ES_DICT = {
     [/^Reward for (.+)$/, (m, a) => 'Premio por ' + t(a)],
     [/^You did it! Reward: (.+)$/, (m, a) => '¡Lo lograste! Premio: ' + t(a)],
     [/^Remove (.+) from Footbridge$/, 'Quitar a $1 de Footbridge'],
+    [/^(.+) updated their busy times from Google Calendar$/, '$1 actualizó sus horas ocupadas de Google Calendar'],
     [
       /^(.+) brought in (\d+) medicines and (\d+) allergies from MyChart$/,
       '$1 trajo $2 medicinas y $3 alergias de MyChart',
