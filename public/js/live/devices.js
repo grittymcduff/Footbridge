@@ -6,9 +6,12 @@ import { deviceCode } from '../vault.js';
 export function startDeviceApprovals(ctx, pollMs) {
   const { api, entries, PL } = ctx;
   const dismissed = new Set();
-  let devCheck = 0;
+  let devCheck = 0,
+    seq = 0;
   async function checkDevices() {
     if (!ctx.user || !api.device || !entries.size || document.hidden) return;
+    // Checks can overlap; only the newest one may change the bar, so an older answer can't hide a fresh request.
+    const mine = ++seq;
     // A request counts from when it was last made, so "Ask again" brings back one that was dismissed.
     const asked = d => Math.max(d.createdAt || 0, d.askedAt || 0);
     const pend = (await api.raw('GET', '/devices').catch(() => ({ out: { devices: [] } }))).out.devices
@@ -20,6 +23,7 @@ export function startDeviceApprovals(ctx, pollMs) {
           asked(d) > Date.now() / 1000 - 14 * 86400,
       )
       .sort((a, b) => asked(b) - asked(a));
+    if (mine !== seq) return;
     let bar = document.getElementById('devBar');
     if (!pend.length) {
       if (bar) bar.hidden = true;
@@ -27,6 +31,7 @@ export function startDeviceApprovals(ctx, pollMs) {
     }
     const d = pend[0],
       code = await deviceCode(d.pubkey);
+    if (mine !== seq) return;
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'devBar';
