@@ -5,7 +5,15 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {};
   try {
-    d = e.data.json();
+    // A bare push (no message) only ever means: another of your devices is waiting for approval.
+    if (!e.data)
+      d = {
+        title: 'Approve a new device?',
+        body: 'Open Footbridge here to check its code and approve it.',
+        tag: 'device-approval',
+        url: '/',
+      };
+    else d = e.data.json();
   } catch {
     d = { title: 'Footbridge', body: e.data ? e.data.text() : '' };
   }

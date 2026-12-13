@@ -333,7 +333,7 @@ export async function start(PL) {
     if (caredOnly())
       return `${logo}<h1 id="gH">Welcome, ${esc(user.displayName)}</h1>${noteHtml()}
       ${people.length ? `<div class="sso">${people.map(p => `<button class="pri" data-l="open" data-id="${esc(p.id)}">${esc(t('Open my screen'))}</button>`).join('')}</div>` : ''}
-      ${locked.length ? `<div class="lock" style="display:block"><b>${esc(t('This phone or tablet needs to be approved'))}</b><p style="margin:4px 0 0">${esc(t('If you use Footbridge on another phone or tablet, open it there and it will ask to approve this one. Check that it shows this code:'))}</p><p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p style="margin:0">${esc(t('Or ask someone who helps care for you to send a new invite link.'))}</p></div>` : ''}
+      ${locked.length ? `<div class="lock" style="display:block"><b>${esc(t('This phone or tablet needs to be approved'))}</b><p style="margin:4px 0 0">${esc(t('If you use Footbridge on another phone or tablet, open it there and it will ask to approve this one. Check that it shows this code:'))}</p><p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p style="margin:0">${esc(t('Or ask someone who helps care for you to send a new invite link.'))}</p><div class="sso" style="margin-top:10px"><button class="ghost" data-l="ask">${esc(t('Send the request again'))}</button></div><p class="muted" id="askNote" role="status" style="margin:6px 0 0;font-size:var(--fs-sm)">${esc(t('Not seeing it? Open Footbridge on the other device and wait a few seconds. The request appears at the bottom of the screen. You also get a notification there if notifications are turned on.'))} <a href="/help#new-device">${esc(t('Step-by-step guide'))}</a></p></div>` : ''}
       <div class="sso" style="margin-top:14px"><button class="ghost" data-l="signout">Sign out</button></div>`;
     return `${logo}<h1 id="gH">Welcome, ${esc(user.displayName)}</h1>${noteHtml()}
       ${people.length ? `<p class="lead">Who would you like to open?</p><div class="sso">${people.map(p => `<button data-l="open" data-id="${esc(p.id)}">${esc(p.full)}</button>`).join('')}</div>` : locked.length ? `<p class="lead">${esc(t('You already use Footbridge. Unlock your care info on this device below.'))}</p>` : `<p class="lead">Start by adding the person you help care for. You can invite the rest of the team next.</p>`}
@@ -341,7 +341,7 @@ export async function start(PL) {
         locked.length
           ? `<div class="lock" style="display:block"><b>${esc(locked.length === 1 ? t('Care info for 1 person is locked on this new device') : t('Care info for {n} people is locked on this new device', { n: locked.length }))}</b>
       <p style="margin:6px 0 0"><b>${esc(t('Easiest: approve it from a device you already use.'))}</b> ${esc(t('Open Footbridge on that phone or computer. It will ask to approve this device, and one approval unlocks everyone you help care for. Check that it shows this code:'))}</p>
-      <p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p class="muted" style="margin:0;font-size:var(--fs-sm)">${esc(t('This screen updates by itself once you approve it.'))}</p></div>
+      <p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p class="muted" style="margin:0;font-size:var(--fs-sm)">${esc(t('This screen updates by itself once you approve it.'))}</p><div class="sso" style="margin-top:10px"><button class="ghost" data-l="ask">${esc(t('Send the request again'))}</button></div><p class="muted" id="askNote" role="status" style="margin:6px 0 0;font-size:var(--fs-sm)">${esc(t('Not seeing it? Open Footbridge on the other device and wait a few seconds. The request appears at the bottom of the screen. You also get a notification there if notifications are turned on.'))} <a href="/help#new-device">${esc(t('Step-by-step guide'))}</a></p></div>
       <form data-f="unlock" class="lock" style="display:block"><b>${esc(t('No other device? Use a recovery code.'))}</b>
       <p style="margin:6px 0 8px">${esc(t('Each person you care for has their own recovery code. Footbridge showed it when you added them, on a screen titled "Save (name)’s recovery code". Enter one here and Footbridge finds whose it is. Repeat for each person.'))}</p>
       <label for="recIn">${esc(t('Recovery code'))}</label><input id="recIn" data-code placeholder="XXXX-XXXX-XXXX-…" autocomplete="off"><div class="sso" style="margin-top:8px"><button class="ghost">${esc(t('Unlock'))}</button></div></form>
@@ -364,7 +364,7 @@ export async function start(PL) {
       // signed out: a way back to the home page (with a session cookie, / opens the app instead)
       (step === 'signin' ? `<a class="gback" href="/">← ${esc(t('Back to home page'))}</a>` : '') +
       gateHtml() +
-      `<p class="fine" style="text-align:center;margin-top:20px">${step === 'signin' ? `<a href="/" style="color:inherit">${esc(t('Home page'))}</a> · ` : ''}<a href="/privacy" style="color:inherit">Privacy policy</a> · <button type="button" class="linkb" data-l="lang" data-noi18n lang="${LANG === 'es' ? 'en' : 'es'}">${LANG === 'es' ? 'English' : 'Español'}</button></p>`;
+      `<p class="fine" style="text-align:center;margin-top:20px">${step === 'signin' ? `<a href="/" style="color:inherit">${esc(t('Home page'))}</a> · ` : ''}<a href="/help" style="color:inherit">${esc(t('How to use Footbridge'))}</a> · <a href="/privacy" style="color:inherit">Privacy policy</a> · <button type="button" class="linkb" data-l="lang" data-noi18n lang="${LANG === 'es' ? 'en' : 'es'}">${LANG === 'es' ? 'English' : 'Español'}</button></p>`;
     if (step === 'signin' && cfg.googleClientId) mountGoogle();
   }
 
@@ -484,6 +484,24 @@ export async function start(PL) {
       devLink = '';
     }
     if (a === 'signout') return signOut();
+    if (a === 'ask') {
+      const out = document.getElementById('askNote');
+      b.disabled = true;
+      try {
+        const r = (await api.raw('POST', `/devices/${api.device.id}/ask`, {})).out;
+        if (out)
+          out.textContent = r.notified
+            ? t('Sent. A notification is on its way to your other devices. Open it there and approve this device.')
+            : t(
+                'Sent. Now open Footbridge on your other device. The request appears at the bottom of the screen within a few seconds.',
+              );
+      } catch (e) {
+        if (out)
+          out.textContent = e.status === 429 ? t('Already sent. Wait a few seconds, then try again.') : e.message;
+      }
+      setTimeout(() => (b.disabled = false), 20000);
+      return;
+    }
     if (a === 'new') {
       if (caredOnly()) return;
       PL.openPersonForm();
@@ -583,7 +601,7 @@ export async function start(PL) {
     if (locked.length && !lb) {
       lb = document.createElement('button');
       lb.id = 'lockedBtn';
-      lb.className = 'ghost addp';
+      lb.className = 'ghost addp lockb';
       lb.onclick = () => {
         step = 'home';
         gateKey = '';
@@ -599,7 +617,7 @@ export async function start(PL) {
       const box = document.createElement('div');
       box.id = 'acctLinks';
       box.style.cssText = 'display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm)';
-      box.innerHTML = `<button class="ghost" data-l="deleteMe" style="color:var(--mute);font-weight:400;text-align:start;min-height:36px">Delete my account</button><a href="/privacy" style="color:var(--mute);padding:4px 14px">Privacy policy</a>`;
+      box.innerHTML = `<button class="ghost" data-l="deleteMe" style="color:var(--mute);font-weight:400;text-align:start;min-height:36px">Delete my account</button><a href="/help" style="color:var(--mute);padding:4px 14px">${esc(t('How to use Footbridge'))}</a><a href="/privacy" style="color:var(--mute);padding:4px 14px">Privacy policy</a>`;
       document.querySelector('.signout').after(box);
     }
     document.querySelector('.top .demo')?.remove(); // the sample-data note is for the demo only

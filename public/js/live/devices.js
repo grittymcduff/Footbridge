@@ -9,10 +9,17 @@ export function startDeviceApprovals(ctx, pollMs) {
   let devCheck = 0;
   async function checkDevices() {
     if (!ctx.user || !api.device || !entries.size || document.hidden) return;
-    const pend = (await api.raw('GET', '/devices').catch(() => ({ out: { devices: [] } }))).out.devices.filter(
-      d =>
-        !d.admitted && d.id !== api.device.id && !dismissed.has(d.id) && d.createdAt > Date.now() / 1000 - 14 * 86400,
-    );
+    // A request counts from when it was last made, so "Ask again" brings back one that was dismissed.
+    const asked = d => Math.max(d.createdAt || 0, d.askedAt || 0);
+    const pend = (await api.raw('GET', '/devices').catch(() => ({ out: { devices: [] } }))).out.devices
+      .filter(
+        d =>
+          !d.admitted &&
+          d.id !== api.device.id &&
+          !dismissed.has(d.id + ':' + asked(d)) &&
+          asked(d) > Date.now() / 1000 - 14 * 86400,
+      )
+      .sort((a, b) => asked(b) - asked(a));
     let bar = document.getElementById('devBar');
     if (!pend.length) {
       if (bar) bar.hidden = true;
@@ -29,14 +36,16 @@ export function startDeviceApprovals(ctx, pollMs) {
       document.body.append(bar);
     }
     bar.hidden = false;
-    bar.innerHTML = `<p id="devBarT"><b>${esc(t('A new device wants to see your care info: {label}', { label: d.label || t('a device') }))}</b></p><p>${esc(t('Approve it only if it shows this code:'))} <span class="devcode">${esc(code)}</span></p>
+    bar.innerHTML = `<button class="x" data-dev="later" aria-label="${esc(t('Not now'))}">×</button><p id="devBarT"><b>${esc(t('A new device wants to see your care info: {label}', { label: d.label || t('a device') }))}</b></p><p>${esc(t('Approve it only if it shows this code:'))} <span class="devcode">${esc(code)}</span></p>
       <div class="acts"><button data-dev="no" data-id="${esc(d.id)}">${esc(t("That's not me"))}</button><button class="pri" data-dev="yes" data-id="${esc(d.id)}">${esc(t('Approve'))}</button></div>`;
     bar.onclick = async ev => {
       const btn = ev.target.closest('[data-dev]');
       if (!btn) return;
       btn.disabled = true;
       try {
-        if (btn.dataset.dev === 'yes') {
+        if (btn.dataset.dev === 'later') {
+          // hidden until it's asked again or this page is reloaded
+        } else if (btn.dataset.dev === 'yes') {
           for (const e of entries.values()) await e.circle.approveDevice(d);
           PL.toast(t('Approved'), t('That device can now see your care info.'));
         } else {
@@ -46,13 +55,14 @@ export function startDeviceApprovals(ctx, pollMs) {
       } catch (err) {
         PL.toast(t('That did not work'), err.message);
       }
-      dismissed.add(d.id);
+      dismissed.add(d.id + ':' + asked(d));
       bar.hidden = true;
     };
   }
   setInterval(() => {
-    if (++devCheck % 3 === 0) checkDevices();
+    if (++devCheck % 2 === 0) checkDevices();
   }, pollMs);
+  setTimeout(checkDevices, 1500);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) checkDevices();
   });

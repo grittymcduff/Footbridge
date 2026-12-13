@@ -363,6 +363,16 @@ window.ES_DICT = {
     'Approve it only if it shows this code:': 'Apruébalo solo si muestra este código:',
     "That's not me": 'No soy yo',
     Approve: 'Aprobar',
+    'Send the request again': 'Enviar la solicitud otra vez',
+    'Not seeing it? Open Footbridge on the other device and wait a few seconds. The request appears at the bottom of the screen. You also get a notification there if notifications are turned on.':
+      '¿No lo ves? Abre Footbridge en el otro dispositivo y espera unos segundos. La solicitud aparece abajo en la pantalla. Si tienes las notificaciones activadas, también recibes una ahí.',
+    'Sent. A notification is on its way to your other devices. Open it there and approve this device.':
+      'Enviada. Tus otros dispositivos van a recibir una notificación. Ábrela ahí y aprueba este dispositivo.',
+    'Sent. Now open Footbridge on your other device. The request appears at the bottom of the screen within a few seconds.':
+      'Enviada. Ahora abre Footbridge en tu otro dispositivo. La solicitud aparece abajo en la pantalla en unos segundos.',
+    'Already sent. Wait a few seconds, then try again.': 'Ya se envió. Espera unos segundos y vuelve a intentarlo.',
+    'How to use Footbridge': 'Cómo usar Footbridge',
+    'Step-by-step guide': 'Guía paso a paso',
     Approved: 'Aprobado',
     'That device can now see your care info.': 'Ese dispositivo ya puede ver tu info de cuidado.',
     Blocked: 'Bloqueado',

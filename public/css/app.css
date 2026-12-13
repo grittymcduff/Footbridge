@@ -2324,6 +2324,22 @@ td button.stb {
 .devbar p {
   margin: 0 0 6px;
 }
+.devbar .x {
+  float: right;
+  margin: -8px -8px 0 8px;
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  font-size: var(--fs-xl);
+  color: var(--mute);
+}
+.who .lockb {
+  display: inline-flex !important;
+  grid-row: auto !important;
+  grid-column: 1 / -1 !important;
+  justify-content: center;
+}
 .devbar .devcode {
   display: inline-block;
   font-size: var(--fs-xl);
@@ -2524,6 +2540,12 @@ td button.stb {
   }
   main.cgm {
     padding-bottom: 110px;
+  }
+  .devbar {
+    left: 12px;
+    right: 12px;
+    bottom: 88px;
+    max-width: none;
   }
   .toasts,
   .undobar {

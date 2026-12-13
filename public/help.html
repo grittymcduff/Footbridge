@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use Footbridge</title>
+<link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0f1e2a);--ink:light-dark(#17293a,#f3ebdd);--mute:light-dark(#4b5d6c,#b4c2cd);--panel:light-dark(#ffffff,#16293a);--line:light-dark(#d9e1e7,#2b4459);--ind:light-dark(#2c5a78,#f5c870)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Atkinson Hyperlegible',system-ui,sans-serif}
+header{background:light-dark(#fff,#16293a);color:var(--ink);border-bottom:1px solid var(--line);padding:14px max(5vw,18px)}
+header a{color:var(--ink);text-decoration:none;font:700 20px Lexend,sans-serif;display:inline-flex;gap:10px;align-items:center}header a.logo{font:700 24px 'Source Serif 4',Georgia,serif;color:light-dark(#1b3447,#f3ebdd)}
+main{max-width:740px;margin:0 auto;padding:clamp(24px,5vw,48px) max(5vw,18px) 64px}
+h1,h2{font-family:'Source Serif 4',Georgia,serif;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,40px);margin:0 0 6px}
+h2{font-size:21px;margin:36px 0 8px}
+.date{color:var(--mute);margin:0 0 24px}
+.sum{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.sum ul{margin:8px 0 0;padding-left:20px}
+a{color:var(--ind)}
+li{margin:4px 0}
+footer{color:var(--mute);font-size:15px;border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+header.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:600 15px Lexend,sans-serif;cursor:pointer}
+.note{background:var(--panel);border-radius:10px;padding:10px 14px;font-size:15px}
+:focus-visible{outline:3px solid #f5b94a;outline-offset:3px}
+ol.steps{padding-left:22px}ol.steps li{margin:8px 0}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 22px}.toc ul{margin:6px 0 0;padding-left:20px}
+.tip{background:var(--panel);border-left:4px solid var(--ind);border-radius:8px;padding:10px 14px;margin:12px 0}
+</style>
+</head>
+<body>
+<header class="bar"><a class="logo" href="/"><img src="/img/icon.svg" width="36" height="36" alt="" style="border-radius:9px">Footbridge</a><button type="button" class="lang" id="lang" lang="es" data-lang="es">Español</button></header>
+<main id="en" lang="en">
+<h1>How to use Footbridge</h1>
+<p class="date">A short guide to getting set up, inviting helpers and using Footbridge on more than one device.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ul>
+<li><a href="#start">1. Get started</a></li>
+<li><a href="#recovery">2. Save the recovery code</a></li>
+<li><a href="#invite">3. Invite helpers</a></li>
+<li><a href="#their-screen">4. Give the person you care for their own screen</a></li>
+<li><a href="#new-device">5. Use Footbridge on another phone or computer</a></li>
+<li><a href="#notifications">6. Turn on notifications</a></li>
+<li><a href="#app">7. Put Footbridge on your home screen</a></li>
+<li><a href="#devices">8. Remove a device</a></li>
+<li><a href="#help">9. Get help</a></li></ul></nav>
+
+<h2 id="start">1. Get started</h2>
+<ol class="steps">
+<li>Go to <a href="/">footbridgecare.com</a> and tap <b>Sign in</b>.</li>
+<li>Choose <b>Continue with Google</b> (or Apple). Use the account you'll keep using. Every device you sign in on later must use this same account.</li>
+<li>Read the short agreement and tap <b>Agree and continue</b>.</li>
+<li>Tap <b>+ Add someone you care for</b>. Choose whether it's a parent or other adult, a child, or yourself, and enter their name.</li>
+</ol>
+
+<h2 id="recovery">2. Save the recovery code</h2>
+<p>Right after you add someone, Footbridge shows a screen titled <b>Save (name)'s recovery code</b>. Print it or save it somewhere safe, such as a password manager.</p>
+<div class="tip">Care info is encrypted on your devices, so Footbridge can't reset it for you. If you lose every device you use, this code is the only way back in. Each person you add has their own code.</div>
+
+<h2 id="invite">3. Invite helpers</h2>
+<ol class="steps">
+<li>Open the person, then go to <b>Care info</b> and scroll to <b>Care team</b>.</li>
+<li>Under <b>Invite someone as</b>, pick their role: Caregiver (can change everything), Aide (day-to-day care) or View only. Adjust what they can see if you like.</li>
+<li>Tap <b>Create invite link</b>, then <b>Email invite</b>, <b>Share…</b> or <b>Copy</b>.</li>
+<li>The helper opens the link and signs in with their own Google or Apple account.</li>
+</ol>
+<div class="tip">Each link works once and expires after 7 days. Make one link per person.</div>
+
+<h2 id="their-screen">4. Give the person you care for their own screen</h2>
+<p>The person you care for gets a large, simple screen with their medicines, appointments and messages. They never see the caregiver side.</p>
+<ol class="steps">
+<li>In <b>Care team</b>, choose <b>The person cared for (their simple screen)</b> as the role, then create the link.</li>
+<li>Open the link on their phone or tablet and sign in with their account. You can do this for them.</li>
+<li>Put Footbridge on their home screen (section 7) so it's one tap to open.</li>
+</ol>
+
+<h2 id="new-device">5. Use Footbridge on another phone or computer</h2>
+<p>For privacy, a new device can't read care info until a device you already use approves it.</p>
+<ol class="steps">
+<li>On the new device, sign in with the <b>same</b> Google or Apple account. It shows a 6-digit code.</li>
+<li>On a device you already use, open Footbridge and wait a few seconds. A box appears at the bottom of the screen: <b>A new device wants to see your care info</b>.</li>
+<li>Check the code matches, then tap <b>Approve</b>. The new device unlocks by itself.</li>
+</ol>
+<p><b>Not seeing the box?</b></p>
+<ul>
+<li>On the new device, tap <b>Send the request again</b>. If notifications are on (section 6), your other devices get one.</li>
+<li>Or on the device you already use, go to <b>Care info</b> and scroll to <b>Your devices</b>. The waiting device is listed with its code and an <b>Approve</b> button.</li>
+<li>No other device? Enter a recovery code on the new device (section 2), or ask someone on the care team for a new invite link.</li>
+</ul>
+<div class="tip">Make sure you signed in with the same account on both devices. A different Google account counts as a different person.</div>
+
+<h2 id="notifications">6. Turn on notifications</h2>
+<p>Notifications are set up separately on each device.</p>
+<ol class="steps">
+<li>Go to <b>Alerts</b> (on a phone, it's under <b>More</b>).</li>
+<li>Tap <b>Turn on notifications</b> and allow them when your browser asks.</li>
+<li>Tap <b>Send a test</b> to check.</li>
+</ol>
+<div class="tip">On an iPhone or iPad, add Footbridge to your home screen first (section 7) and open it from there. Notifications only work that way on Apple devices.</div>
+
+<h2 id="app">7. Put Footbridge on your home screen</h2>
+<ul>
+<li><b>iPhone or iPad (Safari):</b> tap Share, then <b>Add to Home Screen</b>.</li>
+<li><b>Android (Chrome):</b> tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+<li><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar.</li>
+</ul>
+
+<h2 id="devices">8. Remove a device</h2>
+<p>Go to <b>Care info</b>, then <b>Your devices</b>, and tap <b>Remove</b> twice. The device is signed out and can't read anything added from then on. To take a helper's device out, use the device button next to their name in <b>Care team</b>.</p>
+
+<h2 id="help">9. Get help</h2>
+<p>Email <a href="mailto:hello@footbridgecare.com">hello@footbridgecare.com</a>. Please don't send recovery codes or medical details by email.</p>
+<footer>© 2026 Footbridge Care LLC · <a href="/">Back to Footbridge</a> · <a href="/privacy">Privacy policy</a></footer>
+</main>
+<main id="es" lang="es" hidden>
+<h1>Cómo usar Footbridge</h1>
+<p class="date">Una guía breve para empezar, invitar a quienes ayudan y usar Footbridge en más de un dispositivo.</p>
+<nav class="toc" aria-label="En esta página"><b>En esta página</b><ul>
+<li><a href="#start-es">1. Empezar</a></li>
+<li><a href="#recovery-es">2. Guarde el código de recuperación</a></li>
+<li><a href="#invite-es">3. Invite a quienes ayudan</a></li>
+<li><a href="#their-screen-es">4. Una pantalla propia para la persona que cuida</a></li>
+<li><a href="#new-device-es">5. Use Footbridge en otro teléfono o computadora</a></li>
+<li><a href="#notifications-es">6. Active las notificaciones</a></li>
+<li><a href="#app-es">7. Ponga Footbridge en la pantalla de inicio</a></li>
+<li><a href="#devices-es">8. Quite un dispositivo</a></li>
+<li><a href="#help-es">9. Ayuda</a></li></ul></nav>
+
+<h2 id="start-es">1. Empezar</h2>
+<ol class="steps">
+<li>Vaya a <a href="/">footbridgecare.com</a> y toque <b>Iniciar sesión</b>.</li>
+<li>Elija <b>Continuar con Google</b> (o Apple). Use la cuenta que va a seguir usando. Todos los dispositivos donde inicie sesión después deben usar esta misma cuenta.</li>
+<li>Lea el acuerdo breve y toque <b>Aceptar y continuar</b>.</li>
+<li>Toque <b>+ Agregar a alguien que cuidas</b>. Elija si es un padre u otro adulto, un niño o usted mismo, y escriba su nombre.</li>
+</ol>
+
+<h2 id="recovery-es">2. Guarde el código de recuperación</h2>
+<p>Justo después de agregar a alguien, Footbridge muestra una pantalla titulada <b>Guarda el código de recuperación de (nombre)</b>. Imprímalo o guárdelo en un lugar seguro, como un administrador de contraseñas.</p>
+<div class="tip">La información de cuidado se cifra en sus dispositivos, así que Footbridge no puede restablecerla. Si pierde todos sus dispositivos, este código es la única forma de volver a entrar. Cada persona que agrega tiene su propio código.</div>
+
+<h2 id="invite-es">3. Invite a quienes ayudan</h2>
+<ol class="steps">
+<li>Abra a la persona, vaya a <b>Info de cuidado</b> y baje hasta <b>Equipo de cuidado</b>.</li>
+<li>En <b>Invitar a alguien como</b>, elija su función: Cuidador (puede cambiar todo), Asistente (cuidado diario) o Solo ver. Si quiere, ajuste lo que puede ver.</li>
+<li>Toque <b>Crear enlace de invitación</b> y luego <b>Enviar invitación por correo</b>, <b>Compartir…</b> o <b>Copiar</b>.</li>
+<li>La otra persona abre el enlace e inicia sesión con su propia cuenta de Google o Apple.</li>
+</ol>
+<div class="tip">Cada enlace funciona una sola vez y vence a los 7 días. Haga un enlace por persona.</div>
+
+<h2 id="their-screen-es">4. Una pantalla propia para la persona que cuida</h2>
+<p>La persona que cuida recibe una pantalla grande y sencilla con sus medicinas, citas y mensajes. Nunca ve la parte del cuidador.</p>
+<ol class="steps">
+<li>En <b>Equipo de cuidado</b>, elija como función <b>La persona cuidada (su pantalla sencilla)</b> y cree el enlace.</li>
+<li>Abra el enlace en su teléfono o tableta e inicie sesión con su cuenta. Puede hacerlo usted por ella.</li>
+<li>Ponga Footbridge en su pantalla de inicio (sección 7) para abrirlo con un toque.</li>
+</ol>
+
+<h2 id="new-device-es">5. Use Footbridge en otro teléfono o computadora</h2>
+<p>Por privacidad, un dispositivo nuevo no puede leer la información de cuidado hasta que lo apruebe un dispositivo que ya usa.</p>
+<ol class="steps">
+<li>En el dispositivo nuevo, inicie sesión con la <b>misma</b> cuenta de Google o Apple. Muestra un código de 6 dígitos.</li>
+<li>En un dispositivo que ya usa, abra Footbridge y espere unos segundos. Aparece un aviso abajo en la pantalla: <b>Un dispositivo nuevo quiere ver tu info de cuidado</b>.</li>
+<li>Compruebe que el código coincide y toque <b>Aprobar</b>. El dispositivo nuevo se desbloquea solo.</li>
+</ol>
+<p><b>¿No ve el aviso?</b></p>
+<ul>
+<li>En el dispositivo nuevo, toque <b>Enviar la solicitud otra vez</b>. Si las notificaciones están activadas (sección 6), sus otros dispositivos reciben una.</li>
+<li>O en el dispositivo que ya usa, vaya a <b>Info de cuidado</b> y baje hasta <b>Tus dispositivos</b>. El dispositivo en espera aparece con su código y un botón <b>Aprobar</b>.</li>
+<li>¿No tiene otro dispositivo? Escriba un código de recuperación en el dispositivo nuevo (sección 2), o pida a alguien del equipo un enlace de invitación nuevo.</li>
+</ul>
+<div class="tip">Asegúrese de usar la misma cuenta en los dos dispositivos. Otra cuenta de Google cuenta como otra persona.</div>
+
+<h2 id="notifications-es">6. Active las notificaciones</h2>
+<p>Las notificaciones se activan por separado en cada dispositivo.</p>
+<ol class="steps">
+<li>Vaya a <b>Alertas</b> (en el teléfono, está en <b>Más</b>).</li>
+<li>Toque <b>Activar notificaciones</b> y permítalas cuando el navegador lo pregunte.</li>
+<li>Toque <b>Enviar una prueba</b> para comprobarlo.</li>
+</ol>
+<div class="tip">En un iPhone o iPad, primero agregue Footbridge a la pantalla de inicio (sección 7) y ábralo desde ahí. En los dispositivos de Apple, las notificaciones solo funcionan así.</div>
+
+<h2 id="app-es">7. Ponga Footbridge en la pantalla de inicio</h2>
+<ul>
+<li><b>iPhone o iPad (Safari):</b> toque Compartir y luego <b>Agregar a inicio</b>.</li>
+<li><b>Android (Chrome):</b> toque el menú ⋮ y luego <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</li>
+<li><b>Computadora (Chrome o Edge):</b> haga clic en el icono de instalar al final de la barra de direcciones.</li>
+</ul>
+
+<h2 id="devices-es">8. Quite un dispositivo</h2>
+<p>Vaya a <b>Info de cuidado</b>, luego a <b>Tus dispositivos</b>, y toque <b>Quitar</b> dos veces. El dispositivo cierra sesión y no puede leer nada que se agregue después. Para quitar un dispositivo de otra persona del equipo, use el botón de dispositivos junto a su nombre en <b>Equipo de cuidado</b>.</p>
+
+<h2 id="help-es">9. Ayuda</h2>
+<p>Escriba a <a href="mailto:hello@footbridgecare.com">hello@footbridgecare.com</a>. No envíe códigos de recuperación ni datos médicos por correo.</p>
+<footer>© 2026 Footbridge Care LLC · <a href="/">Volver a Footbridge</a> · <a href="/privacy">Política de privacidad</a></footer>
+</main>
+<script>
+const btn=document.getElementById('lang');
+function show(l){
+  document.getElementById('en').hidden=l==='es';document.getElementById('es').hidden=l!=='es';
+  document.documentElement.lang=l;document.title=l==='es'?'Cómo usar Footbridge':'How to use Footbridge';
+  btn.textContent=l==='es'?'English':'Español';btn.lang=l==='es'?'en':'es';btn.dataset.lang=l==='es'?'en':'es';
+}
+let l='en';try{l=localStorage.getItem('fb-lang')||((navigator.language||'').startsWith('es')?'es':'en')}catch(e){}
+if(l==='es'&&location.hash&&!location.hash.endsWith('-es')&&document.getElementById(location.hash.slice(1)+'-es'))location.hash+='-es';
+show(l==='es'?'es':'en');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;e.preventDefault();const n=b.dataset.lang;try{localStorage.setItem('fb-lang',n)}catch(x){}show(n);scrollTo(0,0)});
+</script>
+</body>
+</html>

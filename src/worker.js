@@ -82,13 +82,14 @@ const str = (v, max, name) => {
 // ---------- first-run setup ----------
 // The database tables and the session-signing key are created automatically
 // the first time the server runs, so deploying needs no manual steps.
-const SCHEMA_VERSION = '6';
+const SCHEMA_VERSION = '7';
 // Columns added after the first release; each is applied once and "duplicate column" is ignored.
 const ALTERS = [
   'ALTER TABLE members ADD COLUMN sections TEXT',
   'ALTER TABLE invites ADD COLUMN sections TEXT',
   'ALTER TABLE circles ADD COLUMN recovery_pub TEXT',
   'ALTER TABLE circles ADD COLUMN rotate_pending TEXT',
+  'ALTER TABLE devices ADD COLUMN asked_at INTEGER',
 ];
 let ready = null;
 function ensureReady(env) {
@@ -659,17 +660,14 @@ async function vapidHeader(env, endpoint) {
   return `vapid t=${unsigned}.${b64u(sig)}, k=${pub}`;
 }
 // Sends one already-encrypted notification. Push services that say the subscription is gone get it removed.
+// With no body it's a bare nudge: the service worker shows the "approve a new device" notice.
 async function sendPush(env, sub, bodyB64) {
+  const headers = { Authorization: await vapidHeader(env, sub.endpoint), TTL: '86400', Urgency: 'high' };
+  if (bodyB64) Object.assign(headers, { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' });
   const res = await fetch(sub.endpoint, {
     method: 'POST',
-    body: unb64u(bodyB64),
-    headers: {
-      Authorization: await vapidHeader(env, sub.endpoint),
-      'Content-Encoding': 'aes128gcm',
-      'Content-Type': 'application/octet-stream',
-      TTL: '86400',
-      Urgency: 'high',
-    },
+    body: bodyB64 ? unb64u(bodyB64) : undefined,
+    headers,
   }).catch(() => null);
   if (res && (res.status === 404 || res.status === 410))
     await env.DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(sub.id).run();
@@ -772,17 +770,52 @@ async function sendDue(env) {
 }
 
 // ---------- devices ----------
-async function addDevice(req, user, env) {
+async function addDevice(req, user, env, ctx) {
   const b = await body(req),
     id = randomId(12);
   await env.DB.prepare('INSERT INTO devices (id, user_id, pubkey, label, created_at) VALUES (?, ?, ?, ?, ?)')
     .bind(id, user.id, str(b.pubkey, 200, 'pubkey'), String(b.label || '').slice(0, 60), now())
     .run();
+  // If this person already has an approved device, nudge it so they can approve this one.
+  const approved = await env.DB.prepare(
+    'SELECT 1 FROM devices d WHERE d.user_id = ? AND EXISTS (SELECT 1 FROM keyring k WHERE k.device_id = d.id) LIMIT 1',
+  )
+    .bind(user.id)
+    .first();
+  if (approved) {
+    const p = nudgeDevices(user, env);
+    if (ctx?.waitUntil) ctx.waitUntil(p);
+    else await p;
+  }
   return json({ id }, 201);
+}
+// Sends a bare notification to every browser this person turned notifications on in.
+async function nudgeDevices(user, env) {
+  const { results } = await env.DB.prepare('SELECT * FROM push_subs WHERE user_id = ?').bind(user.id).all();
+  let sent = 0;
+  for (const sub of results) if ((await sendPush(env, sub, null)) < 300) sent++;
+  return sent;
+}
+// A device waiting for approval asks again: other devices show the request afresh and get a notification.
+async function askAgain(devId, user, env) {
+  const d = await env.DB.prepare(
+    `SELECT asked_at AS askedAt, EXISTS (SELECT 1 FROM keyring k WHERE k.device_id = devices.id) AS admitted
+      FROM devices WHERE id = ? AND user_id = ?`,
+  )
+    .bind(devId, user.id)
+    .first();
+  if (!d) throw new HttpError(404, 'Device not found');
+  if (d.admitted) return json({ admitted: true, sent: 0 });
+  const t = now();
+  // One ask every 20 seconds.
+  if (d.askedAt && t - d.askedAt < 20) throw new HttpError(429, 'Wait a few seconds before asking again');
+  await env.DB.prepare('UPDATE devices SET asked_at = ? WHERE id = ?').bind(t, devId).run();
+  const notified = await nudgeDevices(user, env);
+  return json({ admitted: false, notified, askedAt: t });
 }
 async function listDevices(user, env) {
   const { results } = await env.DB.prepare(
-    `SELECT id, pubkey, label, created_at AS createdAt,
+    `SELECT id, pubkey, label, created_at AS createdAt, asked_at AS askedAt,
       EXISTS (SELECT 1 FROM keyring k WHERE k.device_id = devices.id) AS admitted FROM devices WHERE user_id = ? ORDER BY created_at`,
   )
     .bind(user.id)
@@ -1254,7 +1287,7 @@ async function mychartAuth(url, env) {
 }
 
 // ---------- router ----------
-async function route(req, env) {
+async function route(req, env, ctx) {
   const url = new URL(req.url);
   const p = url.pathname.replace(/\/+$/, '').split('/').slice(2); // after /api
   const m = req.method;
@@ -1300,7 +1333,8 @@ async function route(req, env) {
   if (m === 'POST' && at('circles')) return createCircle(req, user, env);
   if (m === 'POST' && at('push', 'subscribe')) return subscribePush(req, user, env);
   if (m === 'DELETE' && at('push', 'subscribe', '*')) return unsubscribePush(p[2], user, env);
-  if (at('devices')) return m === 'POST' ? addDevice(req, user, env) : m === 'GET' ? listDevices(user, env) : null;
+  if (at('devices')) return m === 'POST' ? addDevice(req, user, env, ctx) : m === 'GET' ? listDevices(user, env) : null;
+  if (m === 'POST' && at('devices', '*', 'ask')) return askAgain(p[1], user, env);
   if (m === 'DELETE' && at('devices', '*')) return removeDevice(p[1], user, env);
   if (m === 'POST' && at('invites', '*', 'accept')) return acceptInvite(req, p[1], user, env);
   if (p[0] === 'circles' && p[1]) {
@@ -1342,7 +1376,7 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(sendDue(env));
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     // The app's earlier address, and www, move permanently to footbridgecare.com, keeping the page and query.
     // (One address keeps sign-ins and MyChart's return address simple.)
@@ -1369,7 +1403,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
       await ensureReady(env);
-      return (await route(req, env)) || json({ error: 'Not found' }, 404);
+      return (await route(req, env, ctx)) || json({ error: 'Not found' }, 404);
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message, ...e.extra }, e.status);
       console.error(e);

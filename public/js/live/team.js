@@ -2,7 +2,7 @@
 // removing people, and deleting your own account.
 // Part of the signed-in app: ../live.js passes in what it shares.
 import { DEFAULT_SECTIONS } from '../api.js';
-import { keyStore, newRecoveryKeys } from '../vault.js';
+import { deviceCode, keyStore, newRecoveryKeys } from '../vault.js';
 
 export const ROLE_LABEL = {
   owner: 'Owner',
@@ -175,6 +175,16 @@ export function createTeam(ctx) {
         PL.render();
         PL.toast(t('Device removed'), t("It can no longer open {person}'s care info.", { person: C.name }));
       }
+      if (b.dataset.l === 'myDevOk') {
+        const d = (myDevs || []).find(x => x.id === b.dataset.d);
+        if (!d) return;
+        b.disabled = true;
+        for (const en of entries.values()) await en.circle.approveDevice(d);
+        d.admitted = true;
+        document.getElementById('devBar')?.setAttribute('hidden', '');
+        PL.render();
+        PL.toast(t('Approved'), t('That device can now see your care info.'));
+      }
       if (b.dataset.l === 'myDevRm') {
         if (b.dataset.sure !== '1') {
           b.dataset.sure = '1';
@@ -292,6 +302,7 @@ export function createTeam(ctx) {
   }
   // ---------- your devices (for the whole account) ----------
   let myDevs = null,
+    devCodes = {},
     myDevsAt = 0;
   const devDate = sec => new Date(sec < 1e12 ? sec * 1000 : sec).toLocaleDateString(LOC(), { dateStyle: 'medium' }); // the server counts seconds
   function devicesCard() {
@@ -299,7 +310,9 @@ export function createTeam(ctx) {
       myDevsAt = Date.now();
       api
         .listDevices()
-        .then(list => {
+        .then(async list => {
+          // Devices waiting for approval show their code here too, so approval never depends on the pop-up.
+          for (const d of list) if (!d.admitted && !devCodes[d.id]) devCodes[d.id] = await deviceCode(d.pubkey);
           const changed = JSON.stringify(list) !== JSON.stringify(myDevs);
           myDevs = list;
           if (changed) PL.render();
@@ -313,8 +326,9 @@ export function createTeam(ctx) {
           ? list
               .map(d => {
                 const me = d.id === api.device?.id;
-                return `<div class="ctc"><span><b>${esc(d.label || t('Unnamed device'))}</b>${me ? ` <span class="tag">${esc(t('This device'))}</span>` : ''}<br><span class="muted" style="font-size:var(--fs-sm)">${esc(t('Added {date}', { date: devDate(d.createdAt) }))} · ${esc(d.admitted ? t('Approved') : t('Waiting for approval'))}</span></span>
-              <span class="acts" style="margin:0"><button class="ghost" data-l="myDevRm" data-d="${esc(d.id)}">${esc(me ? t('Remove and sign out') : t('Remove'))}</button></span></div>`;
+                const waiting = !d.admitted && !me && devCodes[d.id] && entries.size;
+                return `<div class="ctc"><span><b>${esc(d.label || t('Unnamed device'))}</b>${me ? ` <span class="tag">${esc(t('This device'))}</span>` : ''}<br><span class="muted" style="font-size:var(--fs-sm)">${esc(t('Added {date}', { date: devDate(d.createdAt) }))} · ${esc(d.admitted ? t('Approved') : t('Waiting for approval'))}</span>${waiting ? `<br><span style="font-size:var(--fs-sm)">${esc(t('Approve it only if it shows this code:'))} <b class="devcode" style="font-size:var(--fs-lg);margin:0">${esc(devCodes[d.id])}</b></span>` : ''}</span>
+              <span class="acts" style="margin:0">${waiting ? `<button class="pri" data-l="myDevOk" data-d="${esc(d.id)}">${esc(t('Approve'))}</button>` : ''}<button class="ghost" data-l="myDevRm" data-d="${esc(d.id)}">${esc(me ? t('Remove and sign out') : t('Remove'))}</button></span></div>`;
               })
               .join('')
           : `<p class="muted">${esc(t('Loading…'))}</p>`

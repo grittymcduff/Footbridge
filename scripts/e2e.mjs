@@ -226,9 +226,23 @@ const sarah3 = await newDevice(sarah);
 const myDevs = (await sarah.raw('GET', '/devices')).out.devices,
   pending = myDevs.find(d => d.id === sarah3.device.id);
 ok(pending && !pending.admitted, 'A new device shows up as waiting for approval');
+const asked = (await sarah3.raw('POST', `/devices/${sarah3.device.id}/ask`, {})).out;
+ok(asked.admitted === false && asked.askedAt >= pending.createdAt, 'A waiting device can send its request again');
+ok(
+  await expectError(sarah3.raw('POST', `/devices/${sarah3.device.id}/ask`, {}), 429),
+  'Asking again right away is held off for a few seconds',
+);
+ok(
+  await expectError(linda.raw('POST', `/devices/${sarah3.device.id}/ask`, {}), 404),
+  "Nobody can send a request for someone else's device",
+);
 await circle.approveDevice(pending);
 const s3 = await new (await import('../public/js/api.js')).Circle(sarah3, circle.id).load();
 ok(s3.data.meds.length === 3, 'A device approved from another one can read everything its owner can');
+ok(
+  (await sarah3.raw('POST', `/devices/${sarah3.device.id}/ask`, {})).out.admitted === true,
+  'An approved device has nothing left to ask for',
+);
 ok(
   await expectError(
     linda.raw('PUT', `/circles/${circle.id}/keys`, {
