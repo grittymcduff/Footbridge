@@ -404,7 +404,7 @@ with sync_playwright() as p:
     csp = (pp.request.get(BASE + "/privacy").headers.get("content-security-policy") or "")
     ok("default-src 'self'" in csp and "frame-ancestors 'none'" in csp, "Pages send a policy that blocks outside trackers")
     sarah.click("[data-l=deleteMe]"); sarah.click("[data-l=deleteMeOk]")
-    ok(wait_text(sarah, "Caring for someone") and sarah.is_visible("a[href='/demo']"), "Deleting the account signs Sarah out and returns to the home page")
+    ok(wait_text(sarah, "Support for families") and sarah.is_visible("a[href='/demo']"), "Deleting the account signs Sarah out and returns to the home page")
     james.click("[data-tab=info]"); time.sleep(9); james.reload(); james.wait_for_selector("[data-tab=info]"); james.click("[data-tab=info]")
     ok(wait_text(james, "Your role: Owner"), "Mom's care team passes to James as owner")
 
@@ -571,9 +571,9 @@ with sync_playwright() as p:
 
     # --- home page, accessibility and Spanish ---
     hp = page("home"); hp.goto(BASE + "/")
-    ok(wait_text(hp, "Caring for someone") and hp.is_visible("a[href='/demo']"), "Visitors get the home page at / with See how it works")
+    ok(wait_text(hp, "Support for families") and hp.is_visible("a[href='/demo']"), "Visitors get the home page at / with See how it works")
     ok(james.evaluate("fetch('/').then(r=>r.text()).then(t=>t.includes('id=\"cgMain\"'))"), "Signed-in people get the app at /")
-    hp.click("#lang"); ok(wait_text(hp, "Cuidar a alguien") and hp.evaluate("document.documentElement.lang") == "es", "Home page switches to Spanish")
+    hp.click("#lang"); ok(wait_text(hp, "Apoyo para familias") and hp.evaluate("document.documentElement.lang") == "es", "Home page switches to Spanish")
     hp.click("#lang")
     a11y = page("a11y"); a11y.goto(BASE + "/demo"); a11y.wait_for_selector("[data-a=newAppt]")
     a11y.focus("[data-a=newAppt]"); a11y.keyboard.press("Enter"); a11y.wait_for_selector("#modal.on")
