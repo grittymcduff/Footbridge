@@ -165,7 +165,11 @@ with sync_playwright() as p:
     time.sleep(9); mom.reload(); mom.wait_for_selector("#parent:visible", timeout=20000)
     ok(wait_text(mom, "The eye doctor moved to 2 pm."), "Margaret gets Sarah's typed message")
     mom.click("[data-a=upReplyOpen]"); mom.fill("textarea[id^=rp-]", "Thank you, I'll be ready at 1:30."); mom.click("[data-a=upReply]")
-    mom.fill("#upTxt", "Could someone bring milk tomorrow?"); mom.click("[data-a=upSend]")
+    mom.fill("#upTxt", "Could someone bring milk tomorrow?"); mom.focus("[data-a=zoom] >> nth=0")
+    sarah.click("[data-tab=calendar]"); sarah.click(".hd [data-a=newAppt]"); sarah.fill("#aT", "Haircut"); sarah.click("#fA .pri")
+    time.sleep(10)
+    ok(mom.input_value("#upTxt") == "Could someone bring milk tomorrow?", "A half-written message isn't wiped when an update arrives from someone else")
+    mom.click("[data-a=upSend]")
     ok(wait_text(mom, "Your reply") and wait_text(mom, "Could someone bring milk tomorrow?") and not mom.is_visible("text=The eye doctor moved to 2 pm."),
        "Margaret types a reply and a message of her own; the note she answered is cleared")
     time.sleep(9); sarah.reload(); sarah.wait_for_selector("[data-tab=overview]"); sarah.click("[data-tab=overview]")
@@ -177,13 +181,7 @@ with sync_playwright() as p:
     # --- patient portal link syncs to the other caregiver ---
     sarah.click("[data-tab=info]"); sarah.fill("#ptN", "Hartford HealthCare MyChart"); sarah.fill("#ptU", "mychart.hartfordhealthcare.org"); sarah.click("[data-a=addPortal]")
     james.click("[data-tab=overview]"); james.click("[data-tab=info]")
-    seen = wait_text(james, "Hartford HealthCare MyChart")
-    if not seen:  # say what each side has, to tell a sync problem from a slow page
-        print("  debug: Sarah has", sarah.evaluate("JSON.stringify(C.portals)"), "| James has", james.evaluate("JSON.stringify(C.portals)"),
-              "| James tab", james.evaluate("tab"), "| James focus", james.evaluate("document.activeElement && document.activeElement.tagName"))
-        james.reload(); james.wait_for_selector("[data-tab=info]", timeout=20000); james.click("[data-tab=info]")
-        print("  debug: after a reload James sees it:", wait_text(james, "Hartford HealthCare MyChart", 10000))
-    ok(seen, "A MyChart link Sarah adds shows up for James")
+    ok(wait_text(james, "Hartford HealthCare MyChart"), "A MyChart link Sarah adds shows up for James")
 
 
     # --- document vault, team plan, "since you last looked", sheets ---

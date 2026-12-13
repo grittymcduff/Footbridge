@@ -233,10 +233,23 @@ export async function start(PL) {
     for (const k of Object.keys(target)) if (!(k in src)) delete target[k];
     Object.assign(target, src);
   }
-  // Avoid redrawing under someone's cursor while they type
+  // Avoid redrawing under someone's cursor while they type, or over anything typed and not yet
+  // sent (a half-written message, a form filled in but not added yet), even once focus has moved
+  // on to its button. Fields that save as you type don't count: they're already saved.
+  const unsent = () =>
+    [...document.querySelectorAll('#cgMain input, #cgMain textarea, #parent input, #parent textarea')].some(
+      el =>
+        !['checkbox', 'radio', 'hidden', 'range'].includes(el.type) &&
+        !el.matches('[data-pf],[data-info],[data-set],[data-ach],[data-change],[data-a]') &&
+        el.value !== el.defaultValue,
+    );
   function softRender() {
     const a = document.activeElement;
-    if ((a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.getElementById('modal').classList.contains('on')) {
+    if (
+      (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) ||
+      document.getElementById('modal').classList.contains('on') ||
+      unsent()
+    ) {
       needRender = true;
       return;
     }
