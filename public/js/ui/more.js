@@ -5,7 +5,7 @@
 /* ---------- notifications ---------- */
 // Things the team should hear about right away, sent from the device where they happened.
 const TEAM_NEWS =
-  / is covering | can't cover | is taking "| let go of "| finished "| added the task "| logged an expense| added the document "| asked to move "| added "| marked .* as not taken/;
+  / is covering | can't cover | is taking "| let go of "| finished "| added the task "| logged an expense| added the document "| asked to move "| added "| marked .* as (not taken|refused|not sure)| isn't sure about /;
 function onAct(e) {
   if (!LIVE?.push || !TEAM_NEWS.test(e.text)) return;
   LIVE.push.notify(C, 'team', { title: C.full || C.name, body: e.text, tag: 'act:' + e.ts });

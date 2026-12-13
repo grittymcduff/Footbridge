@@ -96,9 +96,15 @@ try {
   zoom = +localStorage.getItem('fb-z') || 1;
 } catch (e) {}
 
+// A dose's record: log[date][key] is when it was taken (0 = not taken). logSt adds what kind:
+// 'refused' (with 0), 'unsure' (no record yet: someone isn't sure), 'late' (checked off over an hour
+// after it was due, so the time is when it was confirmed, not when it was taken). logNote is optional.
+const EARLY_MS = 3600e3; // more than an hour before it's due counts as early
 function doses(date, p = C) {
   const out = [],
     lg = p.log[date] || {},
+    sx = p.logSt?.[date] || {},
+    nt = p.logNote?.[date] || {},
     now = new Date();
   p.meds.forEach(m =>
     m.times.forEach(t => {
@@ -107,17 +113,39 @@ function doses(date, p = C) {
         due = parseD(date);
       due.setHours(h, mi);
       let st = 'up';
-      if (lg[k] === 0) st = 'skip';
+      if (lg[k] === 0) st = sx[k] === 'refused' ? 'refused' : 'skip';
       else if (lg[k]) st = 'ok';
+      else if (sx[k] === 'unsure') st = 'unsure';
       else if (now - due > 3600e3) st = 'bad';
       else if (now >= due - 1800e3) st = 'due';
-      out.push({ m, t, k, st, at: lg[k] || null, by: p.logBy?.[date]?.[k] });
+      out.push({
+        m,
+        t,
+        k,
+        st,
+        at: lg[k] || null,
+        by: p.logBy?.[date]?.[k],
+        how: sx[k] || '',
+        note: nt[k] || '',
+        dueAt: +due,
+        early: !lg[k] && due - now > EARLY_MS,
+      });
     }),
   );
   return out.sort((a, b) => a.t.localeCompare(b.t));
 }
-const stLbl = { ok: 'Taken', bad: 'Missed', due: 'Due now', up: 'Later', skip: 'Not taken' };
-const stIcon = { ok: '✓', bad: '✕', skip: '✕', due: '!', up: '·' };
+const stLbl = {
+  ok: 'Taken',
+  bad: 'Missed',
+  due: 'Due now',
+  up: 'Later',
+  skip: 'Not taken',
+  refused: 'Refused',
+  unsure: 'Not sure',
+};
+const stIcon = { ok: '✓', bad: '✕', skip: '✕', refused: '✕', unsure: '?', due: '!', up: '·' };
+// Doses someone should look at: missed, or someone wasn't sure.
+const needsLook = x => x.st === 'bad' || x.st === 'unsure';
 const daysLeft = m => Math.floor(m.left / m.perDay);
 const upcoming = () =>
   C.appts.filter(a => a.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));

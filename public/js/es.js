@@ -917,6 +917,56 @@ window.ES_DICT = {
     'Add portal': 'Agregar portal',
     'Web address': 'Dirección web',
     'Coming soon': 'Próximamente',
+    Refused: 'La rechazó',
+    'Record what happened': 'Anotar lo que pasó',
+    '{n} doses to check': '{n} dosis por revisar',
+    'not marked taken': 'no marcada como tomada',
+    '{who} isn’t sure': '{who} no está seguro',
+    '{med} at {time}: record what happened': '{med} a las {time}: anotar lo que pasó',
+    'Scheduled for {time}': 'Programada para las {time}',
+    "Did you take it? We haven't heard yet.": '¿La tomaste? Todavía no sabemos.',
+    'Yes, I took it': 'Sí, ya la tomé',
+    "I'm not sure": 'No estoy seguro',
+    'Your care team will check with you.': 'Tu equipo de cuidado te va a preguntar.',
+    'Marked not taken': 'Marcada como no tomada',
+    'Take at {time}': 'Tómala a las {time}',
+    'You checked it off at {time}': 'La marcaste a las {time}',
+    'Taken at {time}': 'Tomada a las {time}',
+    'You already did it!': '¡Ya lo lograste!',
+    'You reached "{title}", so that deal isn’t needed.': 'Ya lograste "{title}", así que ese trato ya no hace falta.',
+    "Who gets told what, and how. App notifications work today, on each device where they're turned on. Texts, phone calls and email are coming soon.":
+      'Quién recibe cada aviso y cómo. Las notificaciones de la app ya funcionan en cada dispositivo donde estén activadas. Los mensajes de texto, las llamadas y el correo llegan pronto.',
+    'let these people know': 'avisar a estas personas',
+    'If nobody is picked, everyone on the care team is told.':
+      'Si no eliges a nadie, se avisa a todo el equipo de cuidado.',
+    'App notification to {name}': 'Notificación de la app para {name}',
+    'No reminder (turned off)': 'Sin recordatorio (desactivado)',
+    '{med} is due': 'Toca {med}',
+    'App notification to {who}': 'Notificación de la app para {who}',
+    'everyone on the care team': 'todo el equipo de cuidado',
+    'If it still isn’t marked taken': 'Si todavía no está marcada como tomada',
+    'Text or phone call to {name}': 'Mensaje de texto o llamada para {name}',
+    'A second reminder before the team is told': 'Un segundo recordatorio antes de avisar al equipo',
+    'Missed, not taken or refused': 'Olvidada, no tomada o rechazada',
+    'Needs attention': 'Necesita atención',
+    '{n} of {total} taken': '{n} de {total} tomadas',
+    'Other updates': 'Otras novedades',
+    'Nothing needs your attention right now.': 'Nada necesita tu atención ahora.',
+    'What happened?': '¿Qué pasó?',
+    'Time taken': 'Hora en que se tomó',
+    'For example: took it with lunch instead': 'Por ejemplo: la tomó con el almuerzo',
+    "This day hasn't come yet, so it can't be marked taken.":
+      'Este día todavía no llega, así que no se puede marcar como tomada.',
+    'Save anyway': 'Guardar de todos modos',
+    "That time hasn't happened yet. Enter when it was actually taken.":
+      'Esa hora todavía no llega. Escribe cuándo se tomó en realidad.',
+    'This dose is scheduled for {due}, but you entered {at}, more than an hour early. Is that when it was really taken?':
+      'Esta dosis está programada para las {due}, pero escribiste las {at}, más de una hora antes. ¿De verdad se tomó a esa hora?',
+    '{who} already recorded this dose as taken. Save only if you are correcting it.':
+      '{who} ya marcó esta dosis como tomada. Guarda solo si la estás corrigiendo.',
+    'This dose is scheduled for {due}, and it is {now} now. Record it as taken now?':
+      'Esta dosis está programada para las {due}, y ahora son las {now}. ¿La marcas como tomada ahora?',
+    'checked off {when}': 'marcada {when}',
     'MyChart sync.': 'sincronización con MyChart.',
     'Who has proxy access, which doctors use it': 'Quién tiene acceso como apoderado, qué médicos lo usan',
     'Give this portal a name': 'Ponle un nombre a este portal',
@@ -1028,6 +1078,7 @@ window.ES_DICT = {
     'Only certain chores? (Leave all off to count every chore.)':
       '¿Solo ciertas tareas? (Deja todas sin marcar para contar todas.)',
     'Daily check-ins': 'Registros diarios',
+    'chores and check-ins': 'tareas y registros',
     'Check-ins': 'Registros',
     'Chores done': 'Tareas hechas',
     Both: 'Ambos',
@@ -1120,7 +1171,7 @@ window.ES_DICT = {
     '$10 allowance': '$10 de mesada',
     'Pick Friday dinner': 'Elegir la cena del viernes',
     '30 more minutes of tablet time': '30 minutos más de tableta',
-    'I do the dishes too, so 9 is fair!': '¡También lavo los platos, así que 9 es justo!',
+    'I do the dishes too, so 45 is fair!': '¡También lavo los platos, así que 45 es justo!',
     "I'll do them before dinner every day!": '¡Las haré antes de la cena todos los días!',
     'Dinner at 6! Homework first, then screens.': '¡Cena a las 6! Primero la tarea, luego pantallas.',
     'Dinner at 6!': '¡Cena a las 6!',
@@ -1307,6 +1358,7 @@ window.ES_DICT = {
     'XXXX-XXXX-XXXX-…': 'XXXX-XXXX-XXXX-…',
   },
   patterns: [
+    [/^(\d+) to check$/, '$1 por revisar'],
     [/^Reminder (\d+) min before$/, 'Recordatorio $1 min antes'],
     [/^Reminder (\d+) hr before$/, 'Recordatorio $1 h antes'],
     [/^Reminder (\d+) day before$/, (m, n) => `Recordatorio ${n} ${n === '1' ? 'día' : 'días'} antes`],
@@ -1322,7 +1374,10 @@ window.ES_DICT = {
     ],
     [
       /^Waiting for an answer on "(.+)": (\d+)\s*(?:to reach it)?\s*(?:for (.+))?\.$/,
-      (m, x, n, r) => `Esperando respuesta sobre "${x}": ${n}${r ? ' por ' + r : ''}.`,
+      (m, x, n, r) => {
+        const ex = window.ES_DICT.exact;
+        return `Esperando respuesta sobre "${ex[x] || x}": ${n}${r ? ' por ' + (ex[r] || r) : ''}.`;
+      },
     ],
     [
       /^(.+)'s own device gets medicine and appointment reminders\. (.+)$/,

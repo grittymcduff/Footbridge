@@ -42,7 +42,7 @@ function rParent() {
   <div class="pcard"${d.length && !simple ? '' : ' hidden'}><h2>Your medicines today</h2>${d
     .map(
       x => `<div class="dose"><div><b>${esc(x.m.name)}</b><span class="when">${fmtT(x.t)} · ${esc(x.m.note || x.m.dose)}</span></div>
-  ${x.st === 'ok' ? `<div class="done">✓ Taken at ${fmtT(pad(new Date(x.at).getHours()) + ':' + pad(new Date(x.at).getMinutes()))}<br><button class="ghost" data-a="untake" data-k="${x.k}">Undo</button></div>` : `<button class="big took" data-a="take" data-k="${x.k}">I took it</button>`}</div>`,
+  ${doseAction(x)}</div>`,
     )
     .join('')}</div>
   ${simple ? '' : `<div class="pcard"><h2>Today's plans</h2>${sched.length ? sched.map(a => `<div class="sch"><span class="t">${fmtT(a.time)}</span><span><b>${esc(a.title)}</b><br><span class="muted">${esc(a.place)}</span></span></div>`).join('') : '<p class="muted">Nothing planned. Enjoy your day.</p>'}</div>`}
@@ -56,6 +56,22 @@ function rParent() {
     )
     .join('')}</div></div>
   ${simple ? '' : recipientPlans()}${lockLine()}`;
+}
+
+// What the person can do with one dose. Nothing to tap until an hour before it's due, so a
+// stray tap can't record the evening pill in the morning. A dose past its time asks
+// whether they took it, without assuming either way.
+function doseAction(x) {
+  const at = x.at ? fmtT(pad(new Date(x.at).getHours()) + ':' + pad(new Date(x.at).getMinutes())) : '';
+  if (x.st === 'ok')
+    return `<div class="done">✓ ${esc(x.how === 'late' ? t('You checked it off at {time}', { time: at }) : t('Taken at {time}', { time: at }))}<br><button class="ghost" data-a="untake" data-k="${x.k}">${esc(t('Undo'))}</button></div>`;
+  if (x.st === 'skip' || x.st === 'refused') return `<div class="done muted">${esc(t('Marked not taken'))}</div>`;
+  if (x.early) return `<div class="done muted">${esc(t('Take at {time}', { time: fmtT(x.t) }))}</div>`;
+  if (x.st === 'unsure')
+    return `<div class="askdose"><p>${esc(t('Your care team will check with you.'))}</p><button class="big took" data-a="take" data-k="${x.k}">${esc(t('I took it'))}</button></div>`;
+  if (x.st === 'bad')
+    return `<div class="askdose"><p>${esc(t("Did you take it? We haven't heard yet."))}</p><button class="big took" data-a="take" data-k="${x.k}">${esc(t('Yes, I took it'))}</button><button class="big ghost" data-a="notSure" data-k="${x.k}">${esc(t("I'm not sure"))}</button></div>`;
+  return `<button class="big took" data-a="take" data-k="${x.k}">${esc(t('I took it'))}</button>`;
 }
 
 /* ---------- how much the person cared for sees: Simple, Standard, Advanced ---------- */
@@ -81,8 +97,8 @@ function simpleNext(nd, nx) {
     .filter(a => a.date === today && (!nd || a.time > nd.t))
     .sort((a, b) => a.time.localeCompare(b.time))[0];
   if (nd)
-    return `<div class="pcard nextone"><small>${esc(t('Next'))} · ${fmtT(nd.t)}</small><h2>${esc(nd.m.name)}</h2><div class="when">${esc(nd.m.note || nd.m.dose)}</div>
-    <button class="big took" data-a="take" data-k="${nd.k}">I took it</button>${later ? `<p class="muted" style="margin:12px 0 0">${esc(t('Then at {time}: {what}', { time: fmtT(later.time), what: later.title }))}</p>` : ''}</div>`;
+    return `<div class="pcard nextone"><small>${nd.st === 'bad' ? esc(t('Scheduled for {time}', { time: fmtT(nd.t) })) : `${esc(t('Next'))} · ${fmtT(nd.t)}`}</small><h2>${esc(nd.m.name)}</h2><div class="when">${esc(nd.m.note || nd.m.dose)}</div>
+    ${doseAction(nd)}${later ? `<p class="muted" style="margin:12px 0 0">${esc(t('Then at {time}: {what}', { time: fmtT(later.time), what: later.title }))}</p>` : ''}</div>`;
   if (nx)
     return `<div class="next"><small>Next appointment</small><h2>${esc(nx.title)}</h2><div>${esc(dayLbl(nx.date))} at ${fmtT(nx.time)}</div><div style="opacity:.9">${esc(nx.place)}</div></div>`;
   return `<div class="pcard"><p style="margin:0">${esc(t('All done for today.'))}</p></div>`;

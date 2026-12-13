@@ -1349,6 +1349,25 @@ label {
   min-height: 40px;
   margin-top: 4px;
 }
+.done.muted {
+  color: var(--mute);
+  font-weight: 600;
+}
+.askdose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  max-width: 320px;
+}
+.askdose p {
+  margin: 0;
+  font-weight: 700;
+}
+.nextone .askdose {
+  max-width: none;
+  margin-top: 12px;
+}
 .sch {
   display: grid;
   grid-template-columns: 5.2em minmax(0, 1fr);
@@ -1422,6 +1441,9 @@ label {
   }
   .dose .big {
     width: 100%;
+  }
+  .askdose {
+    max-width: none;
   }
 }
 .signout {
@@ -2198,6 +2220,22 @@ td button.stb {
   color: var(--coral);
   text-decoration: line-through;
 }
+.s-refused {
+  background: var(--badbg);
+  color: var(--coral);
+}
+.s-unsure {
+  background: #fdf0d2;
+  color: #7a5200;
+}
+.warnbox {
+  background: #fdf0d2;
+  color: #5c3d00;
+  border-left: 4px solid #b07a12;
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  margin: 10px 0 0;
+}
 .key {
   display: flex;
   flex-wrap: wrap;
@@ -2276,7 +2314,8 @@ td button.stb {
   --badbg: light-dark(#fff0e2, #3a2412);
 }
 :root[data-cvd='on'] .s-bad,
-:root[data-cvd='on'] .s-skip {
+:root[data-cvd='on'] .s-skip,
+:root[data-cvd='on'] .s-refused {
   background-image: repeating-linear-gradient(
     135deg,
     transparent 0 5px,
@@ -2629,7 +2668,8 @@ td button.stb {
   color: var(--ok);
 }
 .doseweek .dw.s-bad,
-.doseweek .dw.s-skip {
+.doseweek .dw.s-skip,
+.doseweek .dw.s-refused {
   background: var(--badbg);
   color: var(--coral);
 }
@@ -3614,4 +3654,64 @@ body:has(.gate.on) .tabs {
 }
 .whofree li.busy::before {
   background: var(--coral);
+}
+
+/* ---------- Overview: what needs attention comes first ---------- */
+.attn {
+  margin-bottom: 18px;
+}
+.attn > h2 {
+  font-size: var(--fs-lg);
+  margin: 0 0 10px;
+  color: var(--coral);
+}
+.attn > .alert,
+.attn > section,
+.attn > .card {
+  margin-bottom: 10px;
+}
+.allclear {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--okbg);
+  color: var(--ok);
+  font-weight: 700;
+}
+.h2sub {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  margin-inline-start: 6px;
+}
+.othh {
+  font-size: var(--fs-lg);
+  margin: 26px 0 10px;
+}
+.moneyline {
+  margin-top: 12px;
+}
+
+/* features on the way: shown, switched off */
+.chk.off {
+  border-style: dashed;
+  cursor: default;
+  font-weight: 600;
+  color: var(--mute);
+}
+.tag.soon {
+  background: light-dark(#e8eef3, #23384a);
+  color: var(--mute);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  border-radius: var(--r-pill);
+  padding: 1px 8px;
+}
+.chain li.soonstep > i {
+  border-style: dashed;
+  background: none;
+}
+.chain li > .tag.soon {
+  display: inline-block;
+  width: auto;
+  margin-inline-start: 6px;
 }

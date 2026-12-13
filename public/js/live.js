@@ -558,7 +558,7 @@ export async function start(PL) {
           text: 'continue_with',
           locale: LANG === 'es' ? 'es' : 'en', // Google draws this button itself, in this language
           shape: 'rectangular',
-          width: 320,
+          width: Math.max(200, Math.min(320, el.clientWidth || 320)), // fits narrow phones
         });
     } catch (e) {
       /* Google unavailable: email and Apple still work */

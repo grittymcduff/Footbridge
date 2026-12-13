@@ -265,6 +265,12 @@ function syncAwards(p) {
     const pr = goalProgress(g, p);
     if (pr.done && !p.goalHits[pr.key]) {
       p.goalHits[pr.key] = Date.now();
+      // A deal to change a goal that's now reached no longer needs an answer.
+      for (const d of p.proposals || [])
+        if (d.goalId === g.id && (d.status === 'pending' || d.status === 'countered')) {
+          d.status = 'closed';
+          d.decidedAt = Date.now();
+        }
       act2(p, `${p.name} reached the goal "${g.title}"`);
       if (!quiet && view === 'p') toast('Goal reached!', g.reward ? `${g.title}: ${g.reward}` : g.title);
     }
@@ -748,11 +754,11 @@ function sample() {
     proposals: [
       {
         id: 'd1',
-        goalId: 'g1',
-        title: 'Earn 1 hour of video game time',
-        target: 9,
-        reward: '1 hour of video games on Saturday',
-        note: 'I do the dishes too, so 9 is fair!',
+        goalId: 'g3', // a goal that's still in progress, so the deal stays open in the demo
+        title: 'New bike fund',
+        target: 45,
+        reward: '$20 toward the new bike',
+        note: 'I do the dishes too, so 45 is fair!',
         ts: Date.now() - h * 2,
         status: 'pending',
       },

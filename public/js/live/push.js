@@ -42,14 +42,20 @@ export function createPush(ctx) {
       until = now + 36 * 3600e3,
       items = [];
     const rec = pickTargets(ts, 'recipient'),
-      team = ts.filter(x => HELPERS.includes(x.role));
+      // The missed-dose alert goes to the people picked in Alerts (everyone if nobody is),
+      // minus anyone who turned it off for themselves.
+      picked = al.escTo?.length ? al.escTo : null,
+      team = ts.filter(
+        x =>
+          HELPERS.includes(x.role) && (!picked || picked.includes(x.name)) && P.prefs?.[x.name]?.missed?.push !== false,
+      );
     const add = (list, at, tag, payload) => {
       if (at > now && at < until) for (const x of list) items.push({ x, at, tag, payload: { ...payload, tag } });
     };
     for (let d = 0; d < 2; d++) {
       const date = PL.ds(PL.addD(new Date(), d));
       for (const x of PL.doses(date, P)) {
-        if (x.st === 'ok' || x.st === 'skip') continue;
+        if (x.st === 'ok' || x.st === 'skip' || x.st === 'refused' || x.st === 'unsure') continue;
         const [h, m] = x.t.split(':').map(Number),
           due = PL.parseD(date);
         due.setHours(h, m);

@@ -92,6 +92,8 @@ function kidDeals() {
       if (p.status === 'countered')
         return `<div class="kdl ask"><b>${esc(p.counter.by)} has a counter-offer!</b> "${esc(p.title)}": how about <b>${p.counter.target}</b>${p.counter.reward ? ' for ' + esc(p.counter.reward) : ''}?${p.counter.note ? `<br><i>"${esc(p.counter.note)}"</i>` : ''}
       <div class="kdlb"><button class="big took" data-a="dealYes" data-id="${esc(p.id)}">Deal!</button><button class="big callb" data-a="dealNo" data-id="${esc(p.id)}">No thanks</button></div></div>`;
+      if (p.status === 'closed')
+        return `<div class="kdl ok"><b>${esc(t('You already did it!'))}</b> ${esc(t('You reached "{title}", so that deal isn\u2019t needed.', { title: p.title }))}</div>`;
       if (p.status === 'accepted')
         return `<div class="kdl ok"><b>It's a deal!</b> "${esc(p.title)}" is now ${p.final.target}${p.final.reward ? ' for ' + esc(p.final.reward) : ''}.</div>`;
       return `<div class="kdl no"><b>Not this time</b> for "${esc(p.title)}".${p.parentNote ? ` <i>"${esc(p.parentNote)}"</i>` : ''}</div>`;

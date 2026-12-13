@@ -1,7 +1,7 @@
 # Browser end-to-end test: three people on three "devices" against a local server.
 # Run `npm run dev` first, then: python3 scripts/browser_test.py
 # Needs: pip install playwright && playwright install chromium
-import re, sys, time
+import re, sys, time, datetime
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:8787"
@@ -27,6 +27,8 @@ def wait_text(pg, text, timeout=20000):
     except Exception:
         return False
 
+# a dose due ten minutes ago, so "I took it" is on offer whatever time the tests run
+NOWISH = (datetime.datetime.now() - datetime.timedelta(minutes=10)).strftime("%H:%M")
 with sync_playwright() as p:
     b = p.chromium.launch()
     errors = []
@@ -52,7 +54,7 @@ with sync_playwright() as p:
 
     # add a medication
     sarah.click("[data-tab=meds]"); sarah.click(".hd [data-a=newMed]")
-    sarah.fill("#mN", "Lisinopril"); sarah.fill("#mD", "10 mg tablet"); sarah.fill("#mT", "08:00"); sarah.click("#fM .pri")
+    sarah.fill("#mN", "Lisinopril"); sarah.fill("#mD", "10 mg tablet"); sarah.fill("#mT", NOWISH); sarah.click("#fM .pri")
     time.sleep(2)
 
     # --- MyChart: back from Epic's sign-in, records read on this device, reviewed, then added ---
@@ -309,8 +311,14 @@ with sync_playwright() as p:
     ok(sarah2.is_visible("[data-l=ask]") and wait_text(sarah2, "Step-by-step guide"), "The new device offers to send the request again, with a link to the guide")
     sarah2.click("[data-l=ask]")
     ok(wait_text(sarah2, "Sent."), "Sending the request again says what happens next")
-    sarah.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); sarah.wait_for_selector("#devBar:not([hidden])", timeout=20000)
-    ok(True, "A request put aside comes back when the new device asks again")
+    sarah.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    try:
+        sarah.wait_for_selector("#devBar:not([hidden])", timeout=20000); back = True
+    except Exception:
+        back = False
+        print("DEBUG devices:", sarah.evaluate("fetch('/api/devices',{credentials:'include'}).then(r=>r.json()).then(j=>JSON.stringify(j.devices.map(d=>[d.id.slice(0,4),d.label,d.createdAt,d.askedAt,d.admitted])))"),
+              "hidden:", sarah.evaluate("document.hidden"), "bar:", sarah.evaluate("document.getElementById('devBar')?.outerHTML.slice(0,200)"), "note:", sarah2.inner_text("#askNote"))
+    ok(back, "A request put aside comes back when the new device asks again")
     sarah.click("[data-tab=overview]"); time.sleep(5.5); sarah.click("[data-tab=info]")
     sarah.wait_for_selector("#devCard [data-l=myDevOk]", timeout=20000)
     ok(code2 in sarah.inner_text("#devCard"), "Your devices lists the waiting device with its code and an Approve button")
@@ -438,11 +446,41 @@ with sync_playwright() as p:
 
     # --- feedback round: dose correction, undo, per-event claims, lock owner, colors ---
     fb = page("feedback"); fb.goto(BASE + "/demo"); fb.wait_for_selector("[data-tab=meds]")
-    fb.click("[data-tab=meds]"); fb.click("td button.stb >> nth=0"); fb.click("[data-a=medSet][data-v='1']")
+    fb.click("[data-tab=meds]"); fb.click("td button.stb >> nth=0"); fb.click("[data-a=medSave]")
+    if fb.is_visible("#mtWarn"): fb.click("[data-a=medSave]")
     ok(fb.evaluate("Object.values(PL.C.logBy||{}).some(d=>Object.values(d).includes('Sarah'))") and fb.is_visible(".key"), "A caregiver can mark a dose taken, and it records who did")
     n0 = fb.evaluate("PL.C.meds.length"); fb.click("[data-a=delMed] >> nth=0"); fb.click("[data-a=delMedOk]")
     ok(fb.evaluate("PL.C.meds.length") == n0 - 1 and fb.is_visible("#undoBar"), "Removing a medicine asks first, then offers Undo")
     fb.click("[data-a=undoNow]"); ok(fb.evaluate("PL.C.meds.length") == n0, "Undo puts the medicine back")
+
+    # --- medicine records you can trust (audit round) ---
+    md = page("medtrust"); md.goto(BASE + "/demo"); md.wait_for_selector("[data-tab=meds]")
+    # a dose due later today, recorded now, asks first and offers the real time
+    md.evaluate("""()=>{const now=new Date(),h=(now.getHours()+3)%24;if(h<now.getHours())return;PL.C.meds=[{...PL.C.meds[0],times:[String(h).padStart(2,'0')+':00']}];PL.C.log={};PL.render()}""")
+    hour = md.evaluate("new Date().getHours()")
+    if hour <= 20:
+        md.click("[data-tab=overview]"); md.click(".nextup [data-a=medSet]")
+        ok(md.is_visible("#mtWarn") and "scheduled for" in md.inner_text("#mtWarn"), "Marking a dose taken hours early asks first")
+        md.click("[data-a=medSave]"); md.wait_for_timeout(200)
+        ok(md.is_visible("#mtWarn") and "Save anyway" in md.inner_text("[data-a=medSave]"), "Saving it early takes a second, deliberate tap")
+        md.click("[data-a=close]")
+    md.click("[data-tab=meds]"); md.click("td button.stb >> nth=0")
+    ok(md.locator("#fMt [name=mtSt]").count() == 4 and md.is_visible("#mtNote"), "The dose dialog offers Taken, Not taken, Refused and Not sure, with a note")
+    md.check("#fMt [name=mtSt][value=refused]"); md.fill("#mtNote", "Said it upsets her stomach"); md.click("[data-a=medSave]")
+    ok(md.evaluate("Object.values(PL.C.logSt||{}).some(d=>Object.values(d).includes('refused'))") and md.evaluate("Object.values(PL.C.logNote||{}).some(d=>Object.values(d).includes('Said it upsets her stomach'))"),
+       "Refused is recorded with its note")
+    md.click("[data-tab=overview]")
+    ok(md.is_visible("#attnH") or md.is_visible(".allclear"), "The overview opens with what needs attention, or says nothing does")
+    # the person cared for: an overdue dose asks, an early one can't be tapped
+    md.evaluate("""()=>{const now=new Date(),past=new Date(now-3*3600e3),fut=new Date(+now+3*3600e3),f=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+      PL.C.meds=[{...PL.C.meds[0],id:'mPast',name:'PastPill',times:[f(past)]},{...PL.C.meds[0],id:'mFut',name:'LaterPill',times:[f(fut)]}];PL.C.log={};PL.C.logSt={};PL.render()}""")
+    if 3 <= hour <= 20:
+        md.click("#vP"); md.wait_for_timeout(300)
+        ok(wait_text(md, "We haven't heard yet") and md.is_visible("[data-a=notSure]"), "On her screen an overdue dose asks whether she took it, with an I'm not sure button")
+        ok(md.locator("[data-a=take][data-k^=mFut]").count() == 0 and wait_text(md, "Take at"), "A dose hours away has no button yet, just when to take it")
+        md.click("[data-a=notSure]"); md.click("#vC"); md.click("[data-tab=overview]")
+        ok(wait_text(md, "isn’t sure"), "Her 'not sure' shows up for the caregiver to check")
+    md.close()
     fb.click("[data-tab=team]"); fb.click(".covi [data-a=tmClaimItem] >> nth=0")
     ok(fb.evaluate("Object.values(PL.C.claims).some(v=>v.includes('Sarah'))"), "Each event in a day can be claimed on its own")
     fb.click(".covi [data-a=tmUnclaimItem] >> nth=0"); fb.fill("#ucN", "Work trip"); fb.click("#ucGo")

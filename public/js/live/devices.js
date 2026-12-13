@@ -19,7 +19,7 @@ export function startDeviceApprovals(ctx, pollMs) {
         d =>
           !d.admitted &&
           d.id !== api.device.id &&
-          !dismissed.has(d.id + ':' + asked(d)) &&
+          !dismissed.has(d.id + ':' + (d.askedAt || 'new')) &&
           asked(d) > Date.now() / 1000 - 14 * 86400,
       )
       .sort((a, b) => asked(b) - asked(a));
@@ -60,7 +60,7 @@ export function startDeviceApprovals(ctx, pollMs) {
       } catch (err) {
         PL.toast(t('That did not work'), err.message);
       }
-      dismissed.add(d.id + ':' + asked(d));
+      dismissed.add(d.id + ':' + (d.askedAt || 'new'));
       bar.hidden = true;
     };
   }

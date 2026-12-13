@@ -338,17 +338,34 @@ document.addEventListener('click', e => {
     take: () => {
       const k = b.dataset.k,
         [mid] = k.split('@'),
-        m = C.meds.find(x => x.id === mid);
+        m = C.meds.find(x => x.id === mid),
+        x = doses(today).find(y => y.k === k);
+      if (!m || !x || x.early || x.st === 'ok') return render();
+      const sx = ((C.logSt ??= {})[today] ??= {});
       (C.log[today] ??= {})[k] = Date.now();
       ((C.logBy ??= {})[today] ??= {})[k] = C.name;
+      // Checked off well after it was due: the time is when they said so, not when they took it.
+      if (Date.now() - x.dueAt > 3600e3) sx[k] = 'late';
+      else delete sx[k];
       m.left = Math.max(0, m.left - 1);
-      act(`${C.name} took ${m.name}`);
+      act(sx[k] === 'late' ? `${C.name} said they took ${m.name} (${fmtT(x.t)})` : `${C.name} took ${m.name}`);
+      render();
+    },
+    notSure: () => {
+      const k = b.dataset.k,
+        m = C.meds.find(x => x.id === k.split('@')[0]);
+      if (!m) return;
+      ((C.logSt ??= {})[today] ??= {})[k] = 'unsure';
+      ((C.logBy ??= {})[today] ??= {})[k] = C.name;
+      act(`${C.name} isn't sure about ${m.name} (${fmtT(k.split('@')[1])})`);
       render();
     },
     untake: () => {
       const k = b.dataset.k,
         m = C.meds.find(x => x.id === k.split('@')[0]);
+      if (!C.log[today]?.[k]) return;
       delete C.log[today][k];
+      if (C.logSt?.[today]) delete C.logSt[today][k];
       m.left++;
       act(`${C.name} undid ${m.name}`);
       render();
@@ -398,7 +415,7 @@ document.addEventListener('click', e => {
     },
     testAlert: () => {
       const a = C.alerts,
-        ch = Object.keys(a.med).filter(k => a.med[k]);
+        ch = Object.keys(a.med).filter(k => a.med[k] && k === 'push'); // texts and calls aren't sent yet
       if (!ch.length) {
         toast('Nothing sent', 'All medicine reminder channels are off.');
         return;

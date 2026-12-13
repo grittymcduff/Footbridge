@@ -11,7 +11,7 @@ function glance() {
     .map(p => {
       const d = doses(today, p),
         tk = d.filter(x => x.st === 'ok').length,
-        miss = d.filter(x => x.st === 'bad').length,
+        miss = d.filter(needsLook).length,
         low = p.meds.filter(m => daysLeft(m) <= 7).length,
         nx = p.appts.filter(a => a.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
       if (isKid(p)) {
@@ -20,7 +20,7 @@ function glance() {
           nu = p.msgs.filter(m => fromKid(m) && !m.ack).length;
         return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b class="gav">${avatar(p.look?.avatar, 24)}${esc(p.name)}</b><span>${dn} of ${ch.length} chores done</span><span>${nu ? `<span class="warn">${nu} new message${nu > 1 ? 's' : ''}</span>` : 'No new messages'}</span></button>`;
       }
-      return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b>${esc(p.name)}</b><span>${tk} of ${d.length} doses taken${miss ? ` · <span class="warn">${miss} missed</span>` : ''}</span><span>${low ? `<span class="warn">${low} refill${low > 1 ? 's' : ''} due</span> · ` : ''}${nx ? 'Next: ' + esc(dayLbl(nx.date)) : 'No appointments'}</span>${headsUps(p).length ? `<span>${headsUps(p).length} heads-up${headsUps(p).length > 1 ? 's' : ''}</span>` : ''}</button>`;
+      return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b>${esc(p.name)}</b><span>${tk} of ${d.length} doses taken${miss ? ` · <span class="warn">${miss} to check</span>` : ''}</span><span>${low ? `<span class="warn">${low} refill${low > 1 ? 's' : ''} due</span> · ` : ''}${nx ? 'Next: ' + esc(dayLbl(nx.date)) : 'No appointments'}</span>${headsUps(p).length ? `<span>${headsUps(p).length} heads-up${headsUps(p).length > 1 ? 's' : ''}</span>` : ''}</button>`;
     })
     .join('')}</div>`;
 }
@@ -205,13 +205,27 @@ ${C.chores.length ? `<p class="muted" style="font-size:var(--fs-sm);margin:12px 
 // day reads as three short lists instead of a wall of separate alerts.
 function missCard(miss) {
   if (!miss.length) return '';
+  const why = x => (x.st === 'unsure' ? t('{who} isn’t sure', { who: x.by || C.name }) : t('not marked taken'));
   if (miss.length === 1) {
     const x = miss[0];
-    return `<div class="alert"><b>${esc(x.m.name)} ${fmtT(x.t)} not marked taken.</b><div class="acts"><button class="ghost" data-a="nudge" data-k="${x.k}">Send ${esc(C.name)} a reminder</button></div></div>`;
+    return `<div class="alert"><b>${esc(x.m.name)} ${fmtT(x.t)}: ${esc(why(x))}.</b><div class="acts"><button data-a="medMark" data-d="${today}" data-k="${x.k}">${esc(t('Record what happened'))}</button>${x.st === 'bad' && !isSelf() ? `<button class="ghost" data-a="nudge" data-k="${x.k}">Send ${esc(C.name)} a reminder</button>` : ''}</div></div>`;
   }
-  return `<section class="alert grp" aria-labelledby="missH"><h2 id="missH">${t('{n} doses not marked taken', { n: miss.length })}</h2>
-  <ul class="glist">${miss.map(x => `<li><span>${esc(x.m.name)}</span><time>${fmtT(x.t)}</time></li>`).join('')}</ul>
-  <div class="acts"><button class="ghost" data-a="nudge" data-k="all">Send ${esc(C.name)} one reminder</button></div></section>`;
+  return `<section class="alert grp" aria-labelledby="missH"><h2 id="missH">${t('{n} doses to check', { n: miss.length })}</h2>
+  <ul class="glist">${miss.map(x => `<li><span>${esc(x.m.name)} <span class="muted">· ${esc(why(x))}</span></span><time><button class="linkb" data-a="medMark" data-d="${today}" data-k="${x.k}" aria-label="${esc(t('{med} at {time}: record what happened', { med: x.m.name, time: fmtT(x.t) }))}">${fmtT(x.t)}</button></time></li>`).join('')}</ul>
+  ${isSelf() ? '' : `<div class="acts"><button class="ghost" data-a="nudge" data-k="all">Send ${esc(C.name)} one reminder</button></div>`}</section>`;
+}
+// The first thing on the Overview answers "does anything need me?": doses to check,
+// requests, and gaps in coverage. When there's nothing, it says so.
+function attentionCard(miss) {
+  const flags = teamFlags(false),
+    body = missCard(miss) + requestsCard();
+  if (!body && !flags.length)
+    return `<p class="allclear" role="status"><span aria-hidden="true">✓</span> ${esc(t('Nothing needs your attention right now.'))}</p>`;
+  return `<section class="attn" aria-labelledby="attnH"><h2 id="attnH">${esc(t('Needs attention'))}</h2>${body}${
+    flags.length
+      ? `<div class="card since"><ul class="flags">${flags.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="acts" style="margin-top:10px"><button class="ghost" data-a="openTeam">Open Team plan</button></div></div>`
+      : ''
+  }</section>`;
 }
 function headsCard() {
   const hs = headsUps();
@@ -232,28 +246,34 @@ function rOverview() {
   if (isKid()) return rOverviewKid();
   const d = doses(today),
     tk = d.filter(x => x.st === 'ok').length,
-    miss = d.filter(x => x.st === 'bad');
+    miss = d.filter(needsLook);
   if (layout() === 'simple') return rOverviewSimple(d, miss);
   const low = C.meds.filter(m => daysLeft(m) <= 7),
     up = upcoming(),
     unread = C.msgs.filter(m => !fromKid(m) && !m.ack).length;
   return `${glance()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
   <div class="hdacts"><button class="evb" data-a="newEvent">Add event</button><button class="pri" data-a="newAppt">Add appointment</button></div></div>
-  ${nextCard(d)}${sinceCard()}${claimsCard()}
-  ${missCard(miss)}
-  ${headsCard()}${lowCard(low)}
-  <div class="grid">
-   <div class="card kpi"><b>${tk} of ${d.length}</b><span>doses taken today</span></div>
-   <div class="card kpi"><b>${up[0] ? esc(dayLbl(up[0].date)) : 'None'}</b><span>${up[0] ? esc(up[0].title) + ' · ' + fmtT(up[0].time) : 'no upcoming appointments'}</span></div>
-   <div class="card kpi"><b>${low.length}</b><span>refills due within 7 days</span></div>
-   ${isSelf() ? '' : `<div class="card kpi"><b>${unread}</b><span>messages ${esc(C.name)} hasn't seen yet</span></div>`}
-  </div>
-  <div class="cols"><div class="card"><h2>Today's medicines</h2>${d.length ? '' : `<p class="muted">No medications yet.</p><button data-a="newMed">Add a medication</button>`}
-   ${d.map(x => `<div class="row"><span class="t">${fmtT(x.t)}</span><span><b>${esc(x.m.name)}</b> <span class="muted">${esc(x.m.dose)}</span>${x.at || x.st === 'skip' ? `<br><span class="muted" style="font-size:var(--fs-sm)">${t('Marked by {who}', { who: esc(x.by || C.name) })}${x.at ? ` · ${fmtStamp(x.at)}` : ''}</span>` : ''}</span><button class="st s-${x.st} stb" data-a="medMark" data-d="${today}" data-k="${x.k}" aria-label="${esc(t('{med} at {time}: {status}. Change', { med: x.m.name, time: fmtT(x.t), status: t(stLbl[x.st]) }))}"><span aria-hidden="true">${stIcon[x.st]}</span> ${stLbl[x.st]}</button></div>`).join('')}
+  ${attentionCard(miss)}
+  ${nextCard(d)}${sinceCard(false)}
+  <div class="cols"><div class="card"><h2>Today's medicines${d.length ? ` <span class="muted h2sub">${esc(t('{n} of {total} taken', { n: tk, total: d.length }))}</span>` : ''}</h2>${d.length ? '' : `<p class="muted">No medications yet.</p><button data-a="newMed">Add a medication</button>`}
+   ${d.map(x => `<div class="row"><span class="t">${fmtT(x.t)}</span><span><b>${esc(x.m.name)}</b> <span class="muted">${esc(x.m.dose)}</span>${x.at || ['skip', 'refused', 'unsure'].includes(x.st) ? `<br><span class="muted" style="font-size:var(--fs-sm)">${t('Marked by {who}', { who: esc(x.by || C.name) })}${x.at ? ` · ${x.how === 'late' ? esc(t('checked off {when}', { when: fmtStamp(x.at) })) : fmtStamp(x.at)}` : ''}${x.note ? ` · “${esc(x.note)}”` : ''}</span>` : ''}</span><button class="st s-${x.st} stb" data-a="medMark" data-d="${today}" data-k="${x.k}" aria-label="${esc(t('{med} at {time}: {status}. Change', { med: x.m.name, time: fmtT(x.t), status: t(stLbl[x.st]) }))}"><span aria-hidden="true">${stIcon[x.st]}</span> ${stLbl[x.st]}</button></div>`).join('')}
   </div><div class="card"><h2>Recent activity</h2>${C.activity.length ? '' : '<p class="muted">Nothing yet.</p>'}<ul class="feed">${C.activity
     .slice(0, actCount())
     .map(a => `<li>${esc(a.text)}<time>${fmtStamp(a.ts)}</time></li>`)
-    .join('')}</ul></div></div>${layout() === 'advanced' ? doseWeek() : ''}`;
+    .join('')}</ul></div></div>
+  ${headsCard()}${lowCard(low)}${coverCard()}
+  <h2 class="othh">${esc(t('Other updates'))}</h2>
+  <div class="grid">
+   <div class="card kpi"><b>${up[0] ? esc(dayLbl(up[0].date)) : 'None'}</b><span>${up[0] ? esc(up[0].title) + ' · ' + fmtT(up[0].time) : 'no upcoming appointments'}</span></div>
+   <div class="card kpi"><b>${low.length}</b><span>refills due within 7 days</span></div>
+   ${isSelf() ? '' : `<div class="card kpi"><b>${unread}</b><span>messages ${esc(C.name)} hasn't seen yet</span></div>`}
+  </div>${
+    teamFlags('only').length
+      ? `<ul class="flags moneyline">${teamFlags('only')
+          .map(x => `<li>${esc(x)}</li>`)
+          .join('')}</ul>`
+      : ''
+  }${layout() === 'advanced' ? doseWeek() : ''}`;
 }
 // Simple layout: only what needs doing today, in one list, plus the single most
 // pressing thing the team needs help with.
@@ -394,7 +414,7 @@ function rMeds() {
         .join('')}</tr>`;
     })
     .join('')}</table></div>
-  <div class="key" aria-label="${esc(t('Key'))}"><span><span class="st s-ok" aria-hidden="true">✓</span> Taken</span><span><span class="st s-bad" aria-hidden="true">✕</span> Missed or not taken</span><span><span class="st s-due" aria-hidden="true">!</span> Due now</span><span><span class="st s-up" aria-hidden="true">·</span> Later</span></div>
+  <div class="key" aria-label="${esc(t('Key'))}"><span><span class="st s-ok" aria-hidden="true">✓</span> Taken</span><span><span class="st s-bad" aria-hidden="true">✕</span> Missed, not taken or refused</span><span><span class="st s-unsure" aria-hidden="true">?</span> Not sure</span><span><span class="st s-due" aria-hidden="true">!</span> Due now</span><span><span class="st s-up" aria-hidden="true">·</span> Later</span></div>
   <p class="muted" style="font-size:var(--fs-sm);margin-bottom:0">${isSelf() ? 'Tap any dose to mark it taken or not taken.' : `Tap any dose to mark it taken or not taken, for example if ${esc(C.name)} took it but forgot to tap the button.`}${LIVE ? '' : ' Earlier days in this sample have no records, so they show as missed.'}</p></div>
   <div style="margin-top:18px">${healthCard()}</div>`;
 }
@@ -515,8 +535,14 @@ const hostOf = u => {
   }
 };
 const CHL = { push: 'App notification', text: 'Text message', call: 'Phone call', email: 'Email' };
+// Text, phone and email alerts are on the way. They're shown, switched off, with a "Coming soon"
+// tag, so nobody counts on one that isn't sent yet. App notifications work today.
+const SOON = ['text', 'call', 'email', 'summary'];
+const soonTag = () => `<span class="tag soon">${esc(t('Coming soon'))}</span>`;
 const chk = (path, on, lbl) =>
-  `<label class="chk"><input type="checkbox" data-set="${path}" ${on ? 'checked' : ''}>${lbl}</label>`;
+  SOON.some(k => path.split('.').includes(k))
+    ? `<label class="chk off"><input type="checkbox" disabled>${lbl} ${soonTag()}</label>`
+    : `<label class="chk"><input type="checkbox" data-set="${path}" ${on ? 'checked' : ''}>${lbl}</label>`;
 const SEL_LBL = {
     'p.retry': 'Remind again after',
     'p.retryBy': 'Remind again by',
@@ -534,83 +560,49 @@ const mins = [
   [90, '1.5 hours'],
   [120, '2 hours'],
 ];
-function chainFor(x) {
+function chainFor() {
   const a = C.alerts,
     m = C.meds.filter(x => x.times.length).sort((p, q) => p.times[0].localeCompare(q.times[0]))[0],
-    t = m ? m.times[0] : '08:00',
-    [h, mi] = t.split(':').map(Number);
+    tm = m ? m.times[0] : '08:00',
+    [h, mi] = tm.split(':').map(Number),
+    retry = a.retry || 60;
   const at = n => {
     const d = new Date(2000, 0, 1, h, mi + n);
     return fmtT(pad(d.getHours()) + ':' + pad(d.getMinutes()));
   };
-  const first =
-    Object.keys(a.med)
-      .filter(k => a.med[k])
-      .map(k => CHL[k])
-      .join(' + ') || 'Nothing (reminders off)';
+  const who = a.escTo?.length ? a.escTo.join(', ') : t('everyone on the care team');
   const st = [
-    `<li><i></i><span class="t">${at(0)}</span>${esc(first)} to ${esc(C.name)}<span>${m ? esc(m.name) + ' is due' : 'Medicine is due'}</span></li>`,
+    `<li><i></i><span class="t">${at(0)}</span>${a.med.push ? esc(t('App notification to {name}', { name: C.name })) : esc(t('No reminder (turned off)'))}<span>${m ? esc(t('{med} is due', { med: m.name })) : esc(t('Medicine is due'))}</span></li>`,
+    `<li class="es"><i></i><span class="t">${at(retry)}</span>${esc(t('App notification to {who}', { who }))}<span>${esc(t('If it still isn’t marked taken'))}</span></li>`,
+    `<li class="soonstep"><i></i><span class="t"></span>${esc(t('Text or phone call to {name}', { name: C.name }))} ${soonTag()}<span>${esc(t('A second reminder before the team is told'))}</span></li>`,
   ];
-  if (a.retry)
-    st.push(
-      `<li><i></i><span class="t">${at(a.retry)}</span>${CHL[a.retryBy]} to ${esc(C.name)}<span>If not marked taken yet</span></li>`,
-    );
-  if (a.retry && a.second)
-    st.push(
-      `<li><i></i><span class="t">${at(a.retry + a.second)}</span>${CHL[a.secondBy]} to ${esc(C.name)}<span>${a.secondBy === 'call' ? '"Press 1 if you have taken it" also marks it taken' : 'Second reminder'}</span></li>`,
-    );
-  if (a.escTo.length)
-    st.push(
-      `<li class="es"><i></i><span class="t">${at(a.retry + (a.retry ? a.second : 0) + a.esc)}</span>Alert to ${esc(a.escTo.join(', '))}<span>Each gets it by the channels they chose below</span></li>`,
-    );
   return `<ol class="chain">${st.join('')}</ol>`;
 }
 function rAlerts() {
   const a = C.alerts,
-    me = (S.mine[S.me] ??= defMine()),
-    needPh =
-      a.med.text ||
-      a.med.call ||
-      a.appt.text ||
-      a.appt.call ||
-      a.msg.text ||
-      a.retryBy !== 'push' ||
-      a.secondBy !== 'push';
-  return `<div class="hd"><div><h1>Alerts</h1><p class="sub">Who gets told what, and how. Texts and calls are sent by the Footbridge server and never include medicine names.</p></div><button data-a="testAlert">Send a test</button></div>
+    me = (S.mine[S.me] ??= defMine());
+  return `<div class="hd"><div><h1>Alerts</h1><p class="sub">Who gets told what, and how. App notifications work today, on each device where they're turned on. Texts, phone calls and email are coming soon.</p></div><button data-a="testAlert">Send a test</button></div>
   <div class="cols"><div class="card"><h2>For ${esc(C.name)}</h2>
    <div class="arow"><b>Medicine reminders</b><div class="chs">${chk('p.med.push', a.med.push, 'App notification')}${chk('p.med.text', a.med.text, 'Text message')}${chk('p.med.call', a.med.call, 'Phone call')}</div></div>
-   <div class="arow"><b>If a dose isn't marked taken</b><div class="inl">After ${sel('p.retry', a.retry, [[0, 'never'], ...mins])} remind again by ${sel(
-     'p.retryBy',
-     a.retryBy,
-     [
-       ['push', 'app notification'],
-       ['text', 'text message'],
-       ['call', 'phone call'],
-     ],
-   )}</div>
-    <div class="inl" style="margin-top:8px">Then after ${sel('p.second', a.second, [[0, 'no second reminder'], ...mins])} by ${sel(
-      'p.secondBy',
-      a.secondBy,
-      [
-        ['push', 'app notification'],
-        ['text', 'text message'],
-        ['call', 'phone call'],
-      ],
-    )}</div>
-    <div class="inl" style="margin-top:8px">Then after ${sel('p.esc', a.esc, mins)} alert</div><div class="chs" style="margin-top:8px">${S.team.map(t => chk('esc.' + t.name, a.escTo.includes(t.name), esc(t.name))).join('')}</div></div>
+   <div class="arow"><b>If a dose isn't marked taken</b><div class="inl">${esc(t('After'))} ${sel('p.retry', a.retry || 60, mins)} ${esc(t('let these people know'))}</div><div class="chs" style="margin-top:8px">${S.team
+     .filter(x => x.name !== C.name)
+     .map(x => chk('esc.' + x.name, a.escTo.includes(x.name), esc(x.name)))
+     .join(
+       '',
+     )}</div><p class="muted" style="font-size:var(--fs-sm);margin:6px 0 0">${esc(t('If nobody is picked, everyone on the care team is told.'))}</p></div>
    <div class="arow"><b>Appointment and event reminders</b><div class="chs">${chk('p.appt.push', a.appt.push, 'App notification')}${chk('p.appt.text', a.appt.text, 'Text message')}${chk('p.appt.call', a.appt.call, 'Phone call')}</div></div>
    <div class="arow"><b>New messages from the care team</b><div class="chs">${chk('p.msg.push', a.msg.push, 'App notification')}${chk('p.msg.text', a.msg.text, 'Text message')}</div></div>
-   <div class="arow"${needPh ? '' : ' hidden'}><b>${esc(C.name)}'s phone for texts and calls</b><input data-set="p.phone" inputmode="tel" value="${esc(a.phone)}" placeholder="Mobile or landline">
+   <div class="arow" hidden><b>${esc(C.name)}'s phone for texts and calls</b><input data-set="p.phone" inputmode="tel" value="${esc(a.phone)}" placeholder="Mobile or landline">
     <label class="chk" style="margin-top:8px;border-radius:var(--r-md)"><input type="checkbox" data-set="p.consent" ${a.consent ? 'checked' : ''}>${esc(C.name)} agreed to automated texts and calls (they can reply STOP any time)</label>
     ${a.phone && !a.consent ? '<p style="color:var(--coral);font-size:var(--fs-sm);margin:6px 0 0">Texts and calls stay off until consent is recorded.</p>' : ''}</div>
   </div>
   <div><div class="card" style="margin-bottom:18px"><h2>How a missed dose plays out</h2>${chainFor()}</div>
   <div class="card"><h2>For you (${esc(S.me)})</h2>
    <div class="arow"><b>Missed medicine alerts</b><div class="chs">${chk('m.missed.push', me.missed.push, 'App notification')}${chk('m.missed.text', me.missed.text, 'Text message')}${chk('m.missed.email', me.missed.email, 'Email')}</div></div>
-   <div class="arow"><b>Event heads-ups (cards, trips, visits)</b><div class="chs">${chk('m.heads.push', me.heads.push, 'App notification')}${chk('m.heads.email', me.heads.email, 'Email')}</div></div>
-   <div class="arow"><b>When ${esc(C.name)} reads a message</b><div class="chs">${chk('m.msgSeen.push', me.msgSeen.push, 'App notification')}</div></div>
-   <div class="arow"><b>Daily summary email</b><div class="inl">${chk('m.summary.on', me.summary.on, 'Send it')} at <input type="time" aria-label="Summary time" data-set="m.summary.time" value="${esc(me.summary.time)}" style="width:auto"></div></div>
-   <div class="arow"${me.missed.text ? '' : ' hidden'}><b>Your mobile number</b><input data-set="m.phone" inputmode="tel" value="${esc(me.phone)}" placeholder="For text alerts"></div>
+   <div class="arow"><b>Event heads-ups (cards, trips, visits)</b><div class="chs"><label class="chk off"><input type="checkbox" disabled>App notification ${soonTag()}</label>${chk('m.heads.email', me.heads.email, 'Email')}</div></div>
+   <div class="arow"><b>When ${esc(C.name)} reads a message</b><div class="chs"><label class="chk off"><input type="checkbox" disabled>App notification ${soonTag()}</label></div></div>
+   <div class="arow"><b>Daily summary email</b><div class="chs">${chk('m.summary.on', false, 'Send it')}</div></div>
+   <div class="arow" hidden><b>Your mobile number</b><input data-set="m.phone" inputmode="tel" value="${esc(me.phone)}" placeholder="For text alerts"></div>
   </div></div></div>`;
 }
 // Each tab's screen. Some live in later files (Team plan in together.js; notifications and

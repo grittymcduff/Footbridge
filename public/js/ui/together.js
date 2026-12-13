@@ -163,26 +163,28 @@ function sinceItems() {
   const b = sinceBase();
   return b == null ? [] : C.activity.filter(a => a.ts > b && who(a) !== S.me);
 }
-function teamFlags() {
+// What the team needs a hand with. money: true (default) includes who owes whom; 'only' gives just that.
+function teamFlags(money = true) {
   const f = [],
     soon = ds(addD(T, 3));
-  C.tasks
-    .filter(t => !t.done && !t.claimedBy && t.due && t.due <= soon)
-    .forEach(x => f.push(t('"{title}" is due {day} and nobody has it yet', { title: x.title, day: dayIn(x.due) })));
-  if (Object.keys(C.cover).length || Object.keys(C.claims || {}).length)
+  if (money !== 'only')
+    C.tasks
+      .filter(t => !t.done && !t.claimedBy && t.due && t.due <= soon)
+      .forEach(x => f.push(t('"{title}" is due {day} and nobody has it yet', { title: x.title, day: dayIn(x.due) })));
+  if (money !== 'only' && (Object.keys(C.cover).length || Object.keys(C.claims || {}).length))
     [0, 1, 2]
       .map(i => ds(addD(T, i)))
       .filter(k => !dayCovered(k) && dayItems(k).length)
       .forEach(k => f.push(t('Nobody is covering {day} yet', { day: dayIn(k) })));
-  if (canSee('money'))
+  if (money && canSee('money'))
     balances()
       .filter(x => x.from === S.me)
       .forEach(x => f.push(oweTxt(x, s => s)));
   return f;
 }
-function sinceCard() {
+function sinceCard(withFlags = true) {
   const items = sinceItems(),
-    flags = teamFlags();
+    flags = withFlags ? teamFlags() : [];
   if (!items.length && !flags.length) return '';
   const b = sinceBase();
   return `<section class="card since" aria-labelledby="sinceH"><div class="sinceh"><h2 id="sinceH">${items.length ? 'Since you last looked' : 'Needs a hand'}</h2>${items.length ? `<span class="muted">${fmtStamp(b)}</span>` : ''}</div>
@@ -375,7 +377,9 @@ function coverCard() {
     )
     .join('')}</ul>${
     /* the "Needs a hand" card above already has this button; don't show it twice */
-    teamFlags().length ? '' : '<div class="acts"><button class="ghost" data-a="openTeam">Open Team plan</button></div>'
+    teamFlags(false).length
+      ? ''
+      : '<div class="acts"><button class="ghost" data-a="openTeam">Open Team plan</button></div>'
   }</section>`;
 }
 // "Today"/"Tomorrow" read better in lower case inside a sentence.
@@ -601,6 +605,10 @@ async function viewDoc(d) {
 }
 document.addEventListener('submit', async e => {
   const f = e.target;
+  if (f.id === 'fMt') {
+    e.preventDefault();
+    return medSave(f.querySelector('[data-a=medSave]'));
+  }
   if (f.id === 'fTask') {
     e.preventDefault();
     const title = document.getElementById('tkT').value.trim();
@@ -721,39 +729,145 @@ function removeWithUndo(arrName, match, label, after) {
 addEventListener('pagehide', finishUndo);
 
 /* ---------- caregivers correct doses ---------- */
-function medMarkForm(d, k) {
+// One dialog for every dose: what happened, when it was taken, and an optional note.
+// A dose recorded more than an hour before it's due, or one someone else already
+// recorded, asks for a second tap first.
+const hhmm = ms => {
+  const x = new Date(ms);
+  return pad(x.getHours()) + ':' + pad(x.getMinutes());
+};
+function medMarkForm(d, k, warn = '') {
   const [mid, tm] = k.split('@'),
     m = C.meds.find(x => x.id === mid);
   if (!m) return;
-  const x = doses(d).find(y => y.k === k) || { st: 'up' };
+  const x = doses(d).find(y => y.k === k) || { st: 'up', how: '', note: '' },
+    future = d > today,
+    cur =
+      x.st === 'ok'
+        ? 'ok'
+        : x.st === 'skip'
+          ? 'skip'
+          : x.st === 'refused'
+            ? 'refused'
+            : x.st === 'unsure'
+              ? 'unsure'
+              : 'ok',
+    defAt = x.at ? hhmm(x.at) : d === today && Date.now() >= x.dueAt - EARLY_MS ? hhmm(Date.now()) : tm,
+    opt = (v, l) =>
+      `<label class="chk"><input type="radio" name="mtSt" value="${v}"${cur === v ? ' checked' : ''}${future && v === 'ok' ? ' disabled' : ''}> ${esc(t(l))}</label>`;
+  const recorded =
+    x.at || ['skip', 'refused', 'unsure'].includes(x.st)
+      ? `<p class="muted" style="margin:0 0 10px">${esc(t(stLbl[x.st]))} · ${t('Marked by {who}', { who: esc(x.by || C.name) })}${x.at ? ` · ${x.how === 'late' ? esc(t('checked off {when}', { when: fmtStamp(x.at) })) : fmtStamp(x.at)}` : ''}${x.note ? `<br>“${esc(x.note)}”` : ''}</p>`
+      : '';
   openM(`<h2>${esc(m.name)}, ${fmtT(tm)}</h2><p>${esc(parseD(d).toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' }))} · ${esc(m.dose)}</p>
-  <p><span class="st s-${x.st}"><span aria-hidden="true">${stIcon[x.st]}</span> ${stLbl[x.st]}</span>${x.at || x.st === 'skip' ? ` <span class="muted">${t('Marked by {who}', { who: esc(x.by || C.name) })}${x.at ? ` · ${fmtStamp(x.at)}` : ''}</span>` : ''}</p>
-  <div class="acts"><button type="button" data-a="close">Cancel</button>${x.st === 'ok' || x.st === 'skip' ? `<button data-a="medSet" data-d="${d}" data-k="${k}" data-v="clear">Clear</button>` : ''}<button data-a="medSet" data-d="${d}" data-k="${k}" data-v="0">Not taken</button><button class="pri" data-a="medSet" data-d="${d}" data-k="${k}" data-v="1">Taken</button></div>`);
+  ${recorded}<form id="fMt" data-d="${d}" data-k="${k}">
+  <fieldset class="split"><legend>${esc(t('What happened?'))}</legend><div class="chs">${opt('ok', 'Taken')}${opt('skip', 'Not taken')}${opt('refused', 'Refused')}${opt('unsure', 'Not sure')}</div></fieldset>
+  <div id="mtAtRow"><label for="mtAt">${esc(t('Time taken'))}</label><input id="mtAt" type="time" value="${defAt}"></div>
+  <label for="mtNote">${esc(t('Note (optional)'))}</label><input id="mtNote" maxlength="200" value="${esc(x.note || '')}" placeholder="${esc(t('For example: took it with lunch instead'))}">
+  ${future ? `<p class="muted">${esc(t("This day hasn't come yet, so it can't be marked taken."))}</p>` : ''}
+  <p class="warnbox" id="mtWarn" role="alert"${warn ? '' : ' hidden'}>${esc(warn)}</p>
+  <div class="acts"><button type="button" data-a="close">Cancel</button>${x.at || ['skip', 'refused', 'unsure'].includes(x.st) ? `<button type="button" data-a="medSet" data-d="${d}" data-k="${k}" data-v="clear">Clear</button>` : ''}<button type="button" class="pri" data-a="medSave"${warn ? ' data-sure="1"' : ''}>${esc(warn ? t('Save anyway') : t('Save'))}</button></div></form>`);
+  const sync = () => {
+    const v = document.querySelector('#fMt [name=mtSt]:checked')?.value;
+    document.getElementById('mtAtRow').hidden = v !== 'ok';
+  };
+  document.querySelectorAll('#fMt [name=mtSt]').forEach(r => r.addEventListener('change', sync));
+  sync();
 }
-function medSet(d, k, v) {
+function medSave(b) {
+  const f = document.getElementById('fMt');
+  if (!f) return;
+  const d = f.dataset.d,
+    k = f.dataset.k,
+    v = f.querySelector('[name=mtSt]:checked')?.value || 'ok',
+    note = document.getElementById('mtNote').value.trim().slice(0, 200),
+    x = doses(d).find(y => y.k === k);
+  if (!x) return closeM();
+  let at = 0;
+  if (v === 'ok') {
+    const [h, mi] = (document.getElementById('mtAt').value || x.t).split(':').map(Number),
+      when = parseD(d);
+    when.setHours(h, mi, 0, 0);
+    at = +when;
+    if (at > Date.now() + 60e3)
+      return medMarkForm(d, k, t("That time hasn't happened yet. Enter when it was actually taken."));
+    if (b.dataset.sure !== '1') {
+      if (x.dueAt - at > EARLY_MS)
+        return medMarkForm(
+          d,
+          k,
+          t(
+            'This dose is scheduled for {due}, but you entered {at}, more than an hour early. Is that when it was really taken?',
+            {
+              due: fmtT(x.t),
+              at: fmtT(hhmm(at)),
+            },
+          ),
+        );
+      if (x.st === 'ok' && x.by && x.by !== S.me)
+        return medMarkForm(
+          d,
+          k,
+          t('{who} already recorded this dose as taken. Save only if you are correcting it.', { who: x.by }),
+        );
+    }
+  }
+  medSet(d, k, v, { at, note });
+}
+// v: 'ok' (or '1') taken, 'skip' (or '0') not taken, 'refused', 'unsure', 'clear'.
+function medSet(d, k, v, o = {}) {
   const m = C.meds.find(x => x.id === k.split('@')[0]);
   if (!m) return;
+  if (v === '1') v = 'ok';
+  if (v === '0') v = 'skip';
+  // The one-tap "Mark taken" goes through the dialog when it's early.
+  const x0 = doses(d).find(y => y.k === k);
+  if (v === 'ok' && !o.at && x0 && x0.dueAt - Date.now() > EARLY_MS)
+    return medMarkForm(
+      d,
+      k,
+      t('This dose is scheduled for {due}, and it is {now} now. Record it as taken now?', {
+        due: fmtT(x0.t),
+        now: fmtT(hhmm(Date.now())),
+      }),
+    );
   const lg = (C.log[d] ??= {}),
     by = ((C.logBy ??= {})[d] ??= {}),
+    sx = ((C.logSt ??= {})[d] ??= {}),
+    nt = ((C.logNote ??= {})[d] ??= {}),
     was = !!lg[k];
+  delete sx[k];
   if (v === 'clear') {
     delete lg[k];
     delete by[k];
-  } else if (v === '1') {
-    lg[k] = lg[k] || Date.now();
-    by[k] = S.me;
+    delete nt[k];
   } else {
-    lg[k] = 0;
     by[k] = S.me;
+    if (o.note) nt[k] = o.note;
+    else delete nt[k];
+    if (v === 'ok') lg[k] = o.at || lg[k] || Date.now();
+    else if (v === 'unsure') {
+      delete lg[k];
+      sx[k] = 'unsure';
+    } else {
+      lg[k] = 0;
+      if (v === 'refused') sx[k] = 'refused';
+    }
   }
   const now = !!lg[k];
   if (was && !now) m.left++;
   if (!was && now) m.left = Math.max(0, m.left - 1);
-  const when = `${fmtT(k.split('@')[1])}${d === today ? '' : ' on ' + dayEn(d)}`;
+  const when = `${fmtT(k.split('@')[1])}${d === today ? '' : ' on ' + dayEn(d)}`,
+    what = {
+      ok: `as taken${lg[k] ? ' at ' + fmtT(hhmm(lg[k])) : ''}`,
+      skip: 'as not taken',
+      refused: 'as refused',
+      unsure: 'as not sure',
+    }[v];
   act(
     v === 'clear'
       ? `${S.me} cleared ${m.name} (${when})`
-      : `${S.me} marked ${m.name} (${when}) as ${v === '1' ? 'taken' : 'not taken'}`,
+      : `${S.me} marked ${m.name} (${when}) ${what}${o.note ? ` · “${o.note}”` : ''}`,
   );
   closeM();
   render();
@@ -824,6 +938,7 @@ const TX = {
   },
   medMark: b => medMarkForm(b.dataset.d, b.dataset.k),
   medSet: b => medSet(b.dataset.d, b.dataset.k, b.dataset.v),
+  medSave: b => medSave(b),
   seenOk: () => {
     seenBase[S.me + '|' + C.id] = Date.now();
     render();
