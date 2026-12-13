@@ -172,6 +172,7 @@ with sync_playwright() as p:
     ok(wait_text(sarah, "Could someone bring milk tomorrow?") and wait_text(sarah, "ready at 1:30"), "Sarah sees both of Margaret's messages on her Overview")
     sarah.click("[data-tab=msgs]")
     ok(wait_text(sarah, "Conversation") and wait_text(sarah, 'reply to "The eye doctor moved to 2 pm."'), "Messages shows them as a conversation")
+    sarah.click("[data-tab=overview]"); james.reload(); james.wait_for_selector("[data-tab=overview]", timeout=20000)
 
     # --- patient portal link syncs to the other caregiver ---
     sarah.click("[data-tab=info]"); sarah.fill("#ptN", "Hartford HealthCare MyChart"); sarah.fill("#ptU", "mychart.hartfordhealthcare.org"); sarah.click("[data-a=addPortal]")
