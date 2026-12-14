@@ -1456,8 +1456,54 @@ window.ES_DICT = {
     '1 chore left today': 'Falta 1 tarea hoy',
     '{n} chores left today': 'Faltan {n} tareas hoy',
     'Nothing planned today': 'Nada planeado hoy',
+    // --- self-care: your own profile
+    'Set up your own profile': 'Crea tu propio perfil',
+    'Who are you keeping track of? You can add more people any time.':
+      '¿De quién quieres llevar el control? Puedes agregar más personas cuando quieras.',
+    'Just me': 'Solo yo',
+    'My own medicines, appointments and MyChart, with reminders on my phone.':
+      'Mis propios medicamentos, citas y MyChart, con recordatorios en mi teléfono.',
+    'Someone I care for': 'Alguien a quien cuido',
+    'A parent, spouse or friend, with a big, simple screen of their own.':
+      'Un padre, una madre, tu pareja o un amigo, con su propia pantalla grande y sencilla.',
+    'My kids': 'Mis hijos',
+    'Schedules, chores and a locked-down screen for each child.':
+      'Horarios, tareas y una pantalla bloqueada para cada hijo.',
+    'Your day': 'Tu día',
+    '{name} today': '{name} hoy',
+    'Reminders for your own medicines and appointments, on each phone or computer where notifications are turned on.':
+      'Recordatorios de tus propios medicamentos y citas, en cada teléfono o computadora donde estén activadas las notificaciones.',
+    'Your reminders': 'Tus recordatorios',
+    "If you haven't marked a dose": 'Si no has marcado una dosis',
+    'remind me again': 'recuérdamelo de nuevo',
+    'A backup person (optional)': 'Una persona de respaldo (opcional)',
+    "If you haven't marked a dose, these people are told at the same time you're reminded again.":
+      'Si no has marcado una dosis, se les avisa a estas personas al mismo tiempo que a ti se te recuerda de nuevo.',
+    'If nobody is picked, everyone you invited is told.':
+      'Si no eliges a nadie, se les avisa a todas las personas que invitaste.',
+    "Want someone to know if you miss a dose? Invite a family member or friend. They're told only when a dose isn't marked, and see only what you choose.":
+      '¿Quieres que alguien sepa si olvidas una dosis? Invita a un familiar o a un amigo. Solo se le avisa cuando una dosis no está marcada, y solo ve lo que tú elijas.',
+    'Invite a backup person': 'Invitar a una persona de respaldo',
+    'Get your reminders on this phone': 'Recibe tus recordatorios en este teléfono',
+    "Turn on notifications and Footbridge reminds you when it's time for each medicine and appointment.":
+      'Activa las notificaciones y Footbridge te avisará cuando sea hora de cada medicamento y cita.',
+    'Turn on reminders': 'Activar recordatorios',
+    'Want someone to know if you miss a dose?': '¿Quieres que alguien sepa si olvidas una dosis?',
+    "Invite a family member or friend as a backup. They're told only when a dose isn't marked, and see only what you choose.":
+      'Invita a un familiar o a un amigo como respaldo. Solo se le avisa cuando una dosis no está marcada, y solo ve lo que tú elijas.',
+    'Invites work once you sign in': 'Las invitaciones funcionan cuando inicias sesión',
+    'In the demo, nothing is sent.': 'En la demostración no se envía nada.',
+    'Your care info': 'Tu información de cuidado',
+    "Blood pressure, blood sugar and weight, for you and your doctor. Footbridge doesn't judge readings: ask your doctor which numbers to watch for.":
+      'Presión arterial, azúcar en la sangre y peso, para ti y tu médico. Footbridge no juzga las lecturas: pregúntale a tu médico qué cifras vigilar.',
   },
   patterns: [
+    [
+      /^Tap any dose to mark it taken or not taken\.( Earlier days in this sample have no records, so they show as missed\.)?$/,
+      (m, d) =>
+        `Toca cualquier dosis para marcarla como tomada o no tomada.${d ? ' Los días anteriores de este ejemplo no tienen registros, así que aparecen como omitidos.' : ''}`,
+    ],
+    [/^(.+) set up their own profile$/, '$1 creó su propio perfil'],
     [/^(.+) turned on typed messages for (.+)$/, '$1 activó los mensajes escritos para $2'],
     [/^(.+) turned off typed messages for (.+)$/, '$1 desactivó los mensajes escritos para $2'],
     [/^(.+) handed off to (.+)$/, '$1 le pasó el relevo a $2'],

@@ -349,7 +349,14 @@ export async function start(PL) {
       ${locked.length ? `<div class="lock" style="display:block"><b>${esc(t('This phone or tablet needs to be approved'))}</b><p style="margin:4px 0 0">${esc(t('If you use Footbridge on another phone or tablet, open it there and it will ask to approve this one. Check that it shows this code:'))}</p><p class="devcode" aria-label="${esc(t('Approval code'))}">${esc(myCode)}</p><p style="margin:0">${esc(t('Or ask someone who helps care for you to send a new invite link.'))}</p><div class="sso" style="margin-top:10px"><button class="ghost" data-l="ask">${esc(t('Send the request again'))}</button></div><p class="muted" id="askNote" role="status" style="margin:6px 0 0;font-size:var(--fs-sm)">${esc(t('Not seeing it? Open Footbridge on the other device and wait a few seconds. The request appears at the bottom of the screen. You also get a notification there if notifications are turned on.'))} <a href="/help#new-device">${esc(t('Step-by-step guide'))}</a></p></div>` : ''}
       <div class="sso" style="margin-top:14px"><button class="ghost" data-l="signout">Sign out</button></div>`;
     return `${logo}<h1 id="gH">Welcome, ${esc(user.displayName)}</h1>${noteHtml()}
-      ${people.length ? `<p class="lead">Who would you like to open?</p><div class="sso">${people.map(p => `<button data-l="open" data-id="${esc(p.id)}">${esc(p.full)}</button>`).join('')}</div>` : locked.length ? `<p class="lead">${esc(t('You already use Footbridge. Unlock your care info on this device below.'))}</p>` : `<p class="lead">Start by adding the person you help care for. You can invite the rest of the team next.</p>`}
+      ${
+        people.length
+          ? `<p class="lead">Who would you like to open?</p><div class="sso">${people.map(p => `<button data-l="open" data-id="${esc(p.id)}">${esc(p.full)}</button>`).join('')}</div>`
+          : locked.length
+            ? `<p class="lead">${esc(t('You already use Footbridge. Unlock your care info on this device below.'))}</p>`
+            : `<p class="lead">${esc(t('Who are you keeping track of? You can add more people any time.'))}</p>
+      <div class="starts"><button class="start" data-l="new" data-k="self"><b>${esc(t('Just me'))}</b><span>${esc(t('My own medicines, appointments and MyChart, with reminders on my phone.'))}</span></button><button class="start" data-l="new" data-k="adult"><b>${esc(t('Someone I care for'))}</b><span>${esc(t('A parent, spouse or friend, with a big, simple screen of their own.'))}</span></button><button class="start" data-l="new" data-k="child"><b>${esc(t('My kids'))}</b><span>${esc(t('Schedules, chores and a locked-down screen for each child.'))}</span></button></div>`
+      }
       ${
         locked.length
           ? `<div class="lock" style="display:block"><b>${esc(locked.length === 1 ? t('Care info for 1 person is locked on this new device') : t('Care info for {n} people is locked on this new device', { n: locked.length }))}</b>
@@ -361,7 +368,7 @@ export async function start(PL) {
       <p class="muted" style="font-size:var(--fs-sm)">${esc(t("Don't have either? Ask someone on the care team to send you a new invite link."))}</p>`
           : ''
       }
-      <div class="sso" style="margin-top:14px"><button class="${people.length || locked.length ? 'ghost' : 'pri'}" data-l="new">+ Add someone you care for</button><button class="ghost" data-l="signout">Sign out</button></div>`;
+      <div class="sso" style="margin-top:14px">${people.length || locked.length ? `<button class="ghost" data-l="new">+ ${esc(t('Add someone'))}</button>` : ''}<button class="ghost" data-l="signout">Sign out</button></div>`;
   }
   // Each locked person, with what the server can say about them (the name itself is encrypted):
   // when you joined, who else is on the team, and which devices can still unlock it.
@@ -570,7 +577,7 @@ export async function start(PL) {
     }
     if (a === 'new') {
       if (caredOnly()) return;
-      PL.openPersonForm();
+      PL.openPersonForm(b.dataset.k);
       return;
     }
     if (a === 'open') {
@@ -738,9 +745,7 @@ export async function start(PL) {
     location.href = '/';
   }
 
-  PL.openPersonForm = () => {
-    document.querySelector('[data-a="newPerson"]')?.click();
-  };
+  PL.openPersonForm = (kind = 'adult') => personForm(kind);
 
   const docs = createDocs(ctx);
   startDeviceApprovals(ctx, POLL_MS);

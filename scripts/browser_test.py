@@ -44,7 +44,11 @@ with sync_playwright() as p:
     sarah.wait_for_selector("#lDev")
     ok(sarah.eval_on_selector(".fbhero", "e => !!e.querySelector('svg.fbs[data-tod]')"), "The sign-in screen shows the Footbridge scene")
     dev_sign_in(sarah, "Sarah " + RUN, check=True)
-    sarah.wait_for_selector("[data-l=new]"); sarah.click("[data-l=new]")
+    sarah.wait_for_selector("[data-l=new]")
+    ok(sarah.locator(".starts [data-l=new]").count() == 3 and sarah.inner_text(".starts .start >> nth=0").startswith("Just me"),
+       "A new account starts with three choices, Just me first")
+    sarah.click("[data-l=new][data-k=adult]")
+    ok(sarah.is_checked("#fP [name=nK][value=adult]"), "Someone I care for opens the form set to adult care")
     sarah.fill("#nN", "Mom"); sarah.fill("#nF", "Margaret Doyle"); sarah.fill("#nR", "Mother"); sarah.click("#fP .pri")
     sarah.wait_for_selector("#recCode")
     code = sarah.input_value("#recCode")
@@ -306,6 +310,28 @@ with sync_playwright() as p:
     sarah.wait_for_selector("#recCode", timeout=20000); sarah.click("#mBox .pri"); time.sleep(1.5)
     ok(sarah.evaluate("document.querySelector('#selP option').textContent").startswith("Me (") and not sarah.is_visible("#vP"),
        "Your own profile is listed first as Me, with no simple screen to switch to")
+    # self-care: written for you, with no Messages or Team plan until someone else joins
+    sarah.click("[data-tab=overview]")
+    ok(wait_text(sarah, "Your day") and not sarah.is_visible("#vC") and not sarah.is_visible(".nav [data-tab=msgs]") and not sarah.is_visible(".nav [data-tab=team]"),
+       "Your own profile says Your day, with no view switch, Messages or Team plan")
+    sarah.click("[data-tab=alerts]")
+    ok(wait_text(sarah, "Your reminders") and wait_text(sarah, "A backup person (optional)"), "Alerts on your own profile is about your reminders and an optional backup")
+    sarah.click("#cgMain [data-a=backupInvite]"); sarah.wait_for_selector("#tRole")
+    ok(sarah.input_value("#tRole") == "caregiver" and "recipient" not in sarah.eval_on_selector_all("#tRole option", "os => os.map(o => o.value)"),
+       "Invite a backup person opens the team invite, with no 'their own screen' option")
+    # your own reminders come to your own device: on time, then a gentle 'Did you take…?'
+    sarah.evaluate("""async()=>{const k=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+      const b=x=>btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+      const r=await fetch('/api/push/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:'http://127.0.0.1:8799/p/sarah',p256dh:b(await crypto.subtle.exportKey('raw',k.publicKey)),auth:b(crypto.getRandomValues(new Uint8Array(16)))})});
+      window._mySub=(await r.json()).id;}""")
+    mine = []
+    sarah.on("request", lambda r: mine.append(r.post_data_json) if r.method == "POST" and r.url.endswith("/push") and "cancel" in (r.post_data or "") else None)
+    sarah.evaluate("""async () => { C.meds.push({ id: 'sm1', name: 'Atorvastatin', dose: '20 mg', times: ['21:00'], days: [0,1,2,3,4,5,6], left: 30, perDay: 1, note: '' });
+      save(); await new Promise(r => setTimeout(r, 1500)); await LIVE.push.syncReminders(C, true); }"""); sarah.wait_for_timeout(1500)
+    tags = [i["tag"] for i in (mine[-1]["items"] if mine else [])]
+    ok(any(t.startswith("r:") for t in tags) and any(t.startswith("miss:self:") for t in tags) and not any(t.startswith("miss:2") for t in tags),
+       "On your own profile, reminders and a 'Did you take…?' follow-up go to your own device")
+    sarah.evaluate("async () => { await fetch('/api/push/subscribe/' + window._mySub, { method: 'DELETE' }); }")
     sarah.evaluate("() => { C.appts.push({ id: uid(), title: 'My dentist', date: ds(addD(new Date(), 2)), time: '09:00', place: '', notes: '', questions: '', remind: 60 }); save(); render(); }")
     time.sleep(1)
     sarah.select_option("#selP", momId); time.sleep(1)
@@ -389,7 +415,7 @@ with sync_playwright() as p:
 
     # --- a locked person nobody can unlock any more can be removed from a new device ---
     ow = page("orphan A"); ow.goto(BASE + "/signin"); ow.wait_for_selector("#lDev"); dev_sign_in(ow, "Orphan " + RUN)
-    ow.wait_for_selector("[data-l=new]"); ow.click("[data-l=new]"); ow.fill("#nN", "Gran"); ow.fill("#nF", "Gran Test"); ow.fill("#nR", "Grandmother"); ow.click("#fP .pri")
+    ow.wait_for_selector("[data-l=new]"); ow.click("[data-l=new][data-k=adult]"); ow.fill("#nN", "Gran"); ow.fill("#nF", "Gran Test"); ow.fill("#nR", "Grandmother"); ow.click("#fP .pri")
     ow.wait_for_selector("#recCode"); ow.click("#mBox .pri"); time.sleep(1)
     ob = page("orphan B"); ob.goto(BASE + "/signin"); ob.wait_for_selector("#lDev"); dev_sign_in(ob, "Orphan " + RUN)
     ob.wait_for_selector(".locklist li", timeout=20000)
@@ -653,7 +679,7 @@ with sync_playwright() as p:
 
     # --- a child's own account: invited as a child by default; a wrong role can be fixed; never in the expense split ---
     dad = page("Tim"); dad.goto(BASE + "/signin"); dad.wait_for_selector("#lDev"); dev_sign_in(dad, "Tim " + RUN)
-    dad.click("[data-l=new]"); dad.check("#fP [name=nK][value=child]"); dad.fill("#nN", "Brady"); dad.fill("#nF", "Brady Cronin")
+    dad.click("[data-l=new][data-k=child]"); dad.check("#fP [name=nK][value=child]"); dad.fill("#nN", "Brady"); dad.fill("#nF", "Brady Cronin")
     if dad.is_visible("#nGc"): dad.check("#nGc")
     dad.click("#fP .pri"); time.sleep(1)
     if dad.is_visible("#fP .pri"): dad.click("#fP .pri")

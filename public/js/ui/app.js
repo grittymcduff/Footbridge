@@ -40,7 +40,8 @@ function render() {
     if (!LIVE) sw.style.display = '';
   }
   const kid = isKid(),
-    show = { chores: kid, goals: kid, meds: !kid || !!C.useMeds, alerts: !kid };
+    solo = isSelf() && !S.team.some(x => x.name !== S.me && !/view|cared|recipient/i.test(x.role || '')),
+    show = { chores: kid, goals: kid, meds: !kid || !!C.useMeds, alerts: !kid, msgs: !isSelf(), team: !solo };
   if (kid) {
     kidDefaults(C);
     syncAwards(C);
@@ -60,6 +61,7 @@ function render() {
     )
     .join('');
   document.getElementById('vP').hidden = isSelf();
+  document.getElementById('vC').hidden = isSelf(); // your own profile has one view, so no switch
   document.getElementById('selMe').innerHTML = S.team
     .map(t => `<option ${t.name === S.me ? 'selected' : ''}>${esc(t.name)}</option>`)
     .join('');
@@ -506,6 +508,22 @@ document.addEventListener('click', e => {
       render();
     },
     kidTypeOn: () => kidTypeForm(),
+    // From your own profile: go to Care info's team card, set up to invite a backup person.
+    backupInvite: () => {
+      tab = 'info';
+      render();
+      const r = document.getElementById('tRole');
+      if (r) {
+        r.value = 'caregiver';
+        r.dispatchEvent(new Event('change', { bubbles: true }));
+        r.scrollIntoView({ block: 'center' });
+        r.focus();
+      } else toast(t('Invites work once you sign in'), t('In the demo, nothing is sent.'));
+    },
+    soloBackupNo: () => {
+      C.soloBackupSeen = true;
+      render();
+    },
     kidTypeOff: () => {
       delete C.kidTyping;
       act(`${S.me} turned off typed messages for ${C.name}`);

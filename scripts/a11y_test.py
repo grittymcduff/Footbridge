@@ -32,6 +32,7 @@ with sync_playwright() as p:
             ctx = b.new_context(viewport=vp, color_scheme=scheme)
             pg = ctx.new_page()
             pg.goto(BASE + "/demo"); pg.wait_for_timeout(1500)
+            pg.evaluate("""() => { const p = blankPerson(S.me, S.me, 'Me'); p.kind = 'self'; p.meds.push({ id: 'sm1', name: 'Atorvastatin', dose: '20 mg', times: ['21:00'], days: [0,1,2,3,4,5,6], left: 30, perDay: 1, note: '' }); S.people.push(p); render(); }""")  # a Myself profile, for the self-care screens
             tag = f"{scheme} {size}"
             for pid in pg.eval_on_selector_all("#selP option", "os => os.map(o => o.value)"):
                 pg.evaluate(f"() => {{ S.cur = '{pid}'; view = 'c'; render(); }}")

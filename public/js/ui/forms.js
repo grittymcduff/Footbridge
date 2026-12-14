@@ -233,11 +233,14 @@ async function pinHash(pin) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('footbridge-lock:' + pin));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-function personForm() {
-  openM(`<h2>Add someone</h2><form id="fP">
+// kind: which choice starts selected ('adult', 'child' or 'self'), e.g. from the first-run screen.
+function personForm(kind = 'adult') {
+  if (kind === 'self' && selfProfile()) kind = 'adult';
+  const ck = k => (k === kind ? ' checked' : '');
+  openM(`<h2>${kind === 'self' ? esc(t('Set up your own profile')) : 'Add someone'}</h2><form id="fP">
 <fieldset class="kind"><legend class="muted" style="font-size:var(--fs-sm);margin-bottom:6px">Who is this for?</legend>
-<label class="chk"><input type="radio" name="nK" value="adult" checked>Adult care</label>
-<label class="chk"><input type="radio" name="nK" value="child">Child care</label>${selfProfile() ? '' : '<label class="chk"><input type="radio" name="nK" value="self">Myself</label>'}</fieldset>
+${selfProfile() ? '' : `<label class="chk"><input type="radio" name="nK" value="self"${ck('self')}>Myself</label>`}<label class="chk"><input type="radio" name="nK" value="adult"${ck('adult')}>Adult care</label>
+<label class="chk"><input type="radio" name="nK" value="child"${ck('child')}>Child care</label></fieldset>
 <p class="muted" id="nKd" style="font-size:var(--fs-sm);margin:8px 0 0">A parent, spouse, relative, friend or client. They get their own simple screen.</p>
 <div class="two"><div><label for="nN">Name shown on their screen</label><input id="nN" required placeholder="Dad, Aunt Rose, Mr. Lee"></div><div><label for="nF">Full name</label><input id="nF"></div></div>
 <label for="nR">How you're connected (optional)</label><input id="nR" placeholder="Parent, spouse, client, neighbor…">
@@ -269,6 +272,7 @@ function personForm() {
         document.getElementById('nGc').required = k;
       }),
   );
+  document.querySelector('#fP [name=nK]:checked').onchange();
   document.getElementById('fP').onsubmit = e => {
     e.preventDefault();
     const v = id => document.getElementById(id).value.trim();
@@ -287,7 +291,7 @@ function personForm() {
     S.people.push(p);
     S.cur = p.id;
     C = p;
-    act(`${S.me} added ${p.name} to Footbridge`);
+    act(me() ? `${S.me} set up their own profile` : `${S.me} added ${p.name} to Footbridge`);
     tab = 'info';
     closeM();
     render();

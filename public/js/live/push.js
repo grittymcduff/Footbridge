@@ -66,13 +66,20 @@ export function createPush(ctx) {
     ]);
     const last = lastSync.get(C.id);
     if (!force && last && last.key === key && now - last.at < RESYNC_MS) return;
-    const rec = pickTargets(ts, 'recipient'),
+    // On your own profile ("Myself"), you are the one reminded: your own devices get "Time for
+    // your ..." and, if it isn't marked, a gentle "Did you take ...?" Anyone you added as a
+    // backup gets the missed-dose alert instead of you.
+    const self = P.kind === 'self',
+      rec = self ? ts.filter(x => x.role === 'owner') : pickTargets(ts, 'recipient'),
       // The missed-dose alert goes to the people picked in Alerts (everyone if nobody is),
       // minus anyone who turned it off for themselves.
       picked = al.escTo?.length ? al.escTo : null,
       team = ts.filter(
         x =>
-          HELPERS.includes(x.role) && (!picked || picked.includes(x.name)) && P.prefs?.[x.name]?.missed?.push !== false,
+          HELPERS.includes(x.role) &&
+          !(self && x.role === 'owner') &&
+          (!picked || picked.includes(x.name)) &&
+          P.prefs?.[x.name]?.missed?.push !== false,
       );
     const add = (list, at, tag, payload) => {
       if (at > now && at < until) for (const x of list) items.push({ x, at, tag, payload: { ...payload, tag } });
@@ -93,6 +100,11 @@ export function createPush(ctx) {
           title: `${P.name}: ${x.m.name} not taken yet`,
           body: `The ${PL.fmtT(x.t)} dose isn't marked taken. Open Footbridge to check in or mark it.`,
         });
+        if (self && al.med?.push !== false)
+          add(rec, +due + (al.retry || 60) * 60e3, `miss:self:${date}:${x.k}`, {
+            title: `Did you take your ${x.m.name}?`,
+            body: `Your ${PL.fmtT(x.t)} dose isn't marked taken yet. Tap to open Footbridge and mark it.`,
+          });
       }
     }
     if (al.appt?.push !== false)
@@ -111,8 +123,10 @@ export function createPush(ctx) {
       const helpers = ts.filter(x => HELPERS.includes(x.role)),
         endDay = new Date(until).toLocaleDateString('en-US', { weekday: 'long' });
       add(helpers, until - 864e5, 'keep:', {
-        title: `${P.name}: reminders end ${endDay}`,
-        body: `Medicine and appointment reminders are set through ${endDay}. Open Footbridge on any team device to keep them going.`,
+        title: self ? `Your reminders end ${endDay}` : `${P.name}: reminders end ${endDay}`,
+        body: self
+          ? `Your medicine and appointment reminders are set through ${endDay}. Open Footbridge to keep them going.`
+          : `Medicine and appointment reminders are set through ${endDay}. Open Footbridge on any team device to keep them going.`,
       });
     }
     const out = [];

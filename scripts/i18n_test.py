@@ -50,6 +50,7 @@ def crawl(p, hour):
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(BASE + "/demo"); pg.wait_for_timeout(1500)
+    pg.evaluate("""() => { const p = blankPerson(S.me, S.me, 'Me'); p.kind = 'self'; p.meds.push({ id: 'sm1', name: 'Atorvastatin', dose: '20 mg', times: ['21:00'], days: [0,1,2,3,4,5,6], left: 30, perDay: 1, note: '' }); S.people.push(p); render(); }""")  # a Myself profile, for the self-care screens
 
     def grab(where):
         pg.wait_for_timeout(250)
@@ -83,6 +84,7 @@ def crawl(p, hour):
         if pg.evaluate("() => (C.handoffs || []).length > 0"):  # each caregiver handoff, opened
             for hid in pg.evaluate("() => C.handoffs.map(h => h.id)"):
                 pg.evaluate(f"() => hoView('{hid}')"); grab(f"{name} · handoff {hid}"); close_modal()
+        if not pg.is_visible("#vP"): continue  # your own profile has no separate view
         pg.click("#vP"); pg.wait_for_timeout(400); grab(f"{name} · their view")
         if pg.query_selector("#parent .kcustb"):  # a child: the Customize sheet and each big theme
             pg.click("#parent .kcustb"); grab(f"{name} · customize"); close_modal()

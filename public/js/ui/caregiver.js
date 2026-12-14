@@ -110,7 +110,7 @@ function rOverviewKid() {
     .map(e => ({ e, n: nextOcc(e, ds(addD(T, 1))) }))
     .filter(x => x.n)
     .sort((a, b) => a.n.localeCompare(b.n))[0];
-  return `${glance()}${LIVE && !C.guardianConsent ? `<div class="alert" style="background:var(--warnbg);color:var(--ink)"><b>${esc(t('Please confirm you’re {name}’s parent or guardian.', { name: C.name }))}</b> ${esc(t('Footbridge keeps information about children only with a parent or guardian’s consent.'))} <button class="pri" data-a="guardian">${esc(t('Confirm'))}</button></div>` : ''}${handoffWaiting()}${sinceCard()}${claimsCard()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
+  return `${glance()}${LIVE && !C.guardianConsent ? `<div class="alert" style="background:var(--warnbg);color:var(--ink)"><b>${esc(t('Please confirm you’re {name}’s parent or guardian.', { name: C.name }))}</b> ${esc(t('Footbridge keeps information about children only with a parent or guardian’s consent.'))} <button class="pri" data-a="guardian">${esc(t('Confirm'))}</button></div>` : ''}${handoffWaiting()}${sinceCard()}${claimsCard()}<div class="hd"><div><h1>${esc(isSelf() ? t('Your day') : t('{name} today', { name: C.name }))}</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
   <div class="hdacts"><button class="evb" data-a="newEvent">Add event</button><button class="pri" data-a="newChore">Add chore</button></div></div>
   ${upMsgCards()}
   ${dealCards()}
@@ -313,9 +313,9 @@ function rOverview() {
   const low = C.meds.filter(m => daysLeft(m) <= 7),
     up = upcoming(),
     unread = C.msgs.filter(m => !fromKid(m) && !m.ack).length;
-  return `${glance()}<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
+  return `${glance()}<div class="hd"><div><h1>${esc(isSelf() ? t('Your day') : t('{name} today', { name: C.name }))}</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
   <div class="hdacts"><button class="evb" data-a="newEvent">Add event</button><button class="pri" data-a="newAppt">Add appointment</button></div></div>
-  ${handoffWaiting()}${upMsgCards()}${attentionCard(miss)}
+  ${handoffWaiting()}${upMsgCards()}${soloCards()}${attentionCard(miss)}
   ${nextCard(d)}${sinceCard(false)}
   <div class="cols"><div class="card"><h2>Today's medicines${d.length ? ` <span class="muted h2sub">${esc(t('{n} of {total} taken', { n: tk, total: d.length }))}</span>` : ''}</h2>${d.length ? '' : `<p class="muted">No medications yet.</p><button data-a="newMed">Add a medication</button>`}
    ${d.map(x => `<div class="row"><span class="t">${fmtT(x.t)}</span><span><b>${esc(x.m.name)}</b> <span class="muted">${esc(x.m.dose)}</span>${x.at || ['skip', 'refused', 'unsure'].includes(x.st) ? `<br><span class="muted" style="font-size:var(--fs-sm)">${t('Marked by {who}', { who: esc(x.by || C.name) })}${x.at ? ` · ${x.how === 'late' ? esc(t('checked off {when}', { when: fmtStamp(x.at) })) : fmtStamp(x.at)}` : ''}${x.note ? ` · “${esc(x.note)}”` : ''}</span>` : ''}</span><button class="st s-${x.st} stb" data-a="medMark" data-d="${today}" data-k="${x.k}" aria-label="${esc(t('{med} at {time}: {status}. Change', { med: x.m.name, time: fmtT(x.t), status: t(stLbl[x.st]) }))}"><span aria-hidden="true">${stIcon[x.st]}</span> ${stLbl[x.st]}</button></div>`).join('')}
@@ -345,8 +345,8 @@ function rOverviewSimple(d, miss) {
     ...C.appts.filter(a => a.date === today).map(a => ({ time: a.time, a })),
   ].sort((p, q) => p.time.localeCompare(q.time));
   const ask = teamFlags()[0];
-  return `<div class="hd"><div><h1>${esc(C.name)} today</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div></div>
-  ${handoffWaiting()}${upMsgCards()}${nextCard(d)}${requestsCard()}
+  return `<div class="hd"><div><h1>${esc(isSelf() ? t('Your day') : t('{name} today', { name: C.name }))}</h1><p class="sub">${T.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div></div>
+  ${handoffWaiting()}${upMsgCards()}${soloCards()}${nextCard(d)}${requestsCard()}
   ${missCard(miss)}
   <section class="card" aria-labelledby="tdH" style="margin-bottom:18px"><h2 id="tdH">Today</h2>${items.length ? '' : `<p class="muted">${esc(t('Nothing planned today.'))}</p>`}
   ${items
@@ -521,7 +521,7 @@ function rMsgs() {
 }
 function rInfo() {
   const kid = isKid();
-  return `<div class="hd"><div><h1>${kid ? 'Info' : 'Care info'} for ${esc(C.full)}</h1><p class="sub">${kid ? `School, health and family details in one place, plus who ${esc(C.name)} can call. Saves as you type.` : 'Everything the care team or a new helper needs in one place. Saves as you type.'}</p></div>${canSee('care') ? `<div class="hdacts"><button data-a="shER">Emergency sheet</button>${kid ? '' : '<button data-a="shVisit">Doctor visit summary</button>'}</div>` : ''}</div>
+  return `<div class="hd"><div><h1>${isSelf() ? esc(t('Your care info')) : `${kid ? 'Info' : 'Care info'} for ${esc(C.full)}`}</h1><p class="sub">${kid ? `School, health and family details in one place, plus who ${esc(C.name)} can call. Saves as you type.` : 'Everything the care team or a new helper needs in one place. Saves as you type.'}</p></div>${canSee('care') ? `<div class="hdacts"><button data-a="shER">Emergency sheet</button>${kid ? '' : '<button data-a="shVisit">Doctor visit summary</button>'}</div>` : ''}</div>
   <div class="cols"><div class="card"><div class="two"><div><label for="pN">${isSelf() ? 'Your name' : 'Name shown on their screen'}</label><input id="pN" data-pf="name" value="${esc(C.name)}"></div><div><label for="pF">Full name</label><input id="pF" data-pf="full" value="${esc(C.full)}"></div></div>
   ${isSelf() ? '' : `<label for="pR">How you're connected (optional)</label><input id="pR" data-pf="rel" value="${esc(C.rel)}" placeholder="${kid ? 'Son, daughter, grandchild…' : 'Parent, spouse, client, neighbor…'}">`}
   ${kid ? '' : `<label for="pT">Town (optional)</label><input id="pT" data-pf="town" value="${esc(C.town || '')}" placeholder="Canton, CT" autocomplete="off"><p class="muted" style="font-size:var(--fs-xs);margin:4px 0 0">${isSelf() ? "Shows your town's weather in the Footbridge picture. Only the town name is used, never a phone's location." : `Shows the weather where ${esc(C.name)} lives in the picture on their screen. Only the town name is used, never a phone's location.`}</p>`}
@@ -672,6 +672,38 @@ function rAlerts() {
    <div class="arow" hidden><b>Your mobile number</b><input data-set="m.phone" inputmode="tel" value="${esc(me.phone)}" placeholder="For text alerts"></div>
   </div></div></div>`;
 }
+// Alerts on your own profile: you're the one reminded, and a backup person is optional.
+function rAlertsSelf() {
+  const a = C.alerts,
+    others = S.team.filter(x => x.name !== S.me && !/view|cared|recipient/i.test(x.role || ''));
+  return `<div class="hd"><div><h1>Alerts</h1><p class="sub">${esc(t('Reminders for your own medicines and appointments, on each phone or computer where notifications are turned on.'))}</p></div><button data-a="testAlert">Send a test</button></div>
+  <div class="cols"><div class="card"><h2>${esc(t('Your reminders'))}</h2>
+   <div class="arow"><b>Medicine reminders</b><div class="chs">${chk('p.med.push', a.med.push, 'App notification')}</div></div>
+   <div class="arow"><b>${esc(t("If you haven't marked a dose"))}</b><div class="inl">${esc(t('After'))} ${sel('p.retry', a.retry || 60, mins)} ${esc(t('remind me again'))}</div></div>
+   <div class="arow"><b>Appointment and event reminders</b><div class="chs">${chk('p.appt.push', a.appt.push, 'App notification')}</div></div>
+  </div>
+  <div class="card"><h2>${esc(t('A backup person (optional)'))}</h2>${
+    others.length
+      ? `<p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">${esc(t("If you haven't marked a dose, these people are told at the same time you're reminded again."))}</p><div class="chs">${others.map(x => chk('esc.' + x.name, a.escTo.includes(x.name), esc(x.name))).join('')}</div><p class="muted" style="font-size:var(--fs-sm);margin:6px 0 0">${esc(t('If nobody is picked, everyone you invited is told.'))}</p>`
+      : `<p class="muted" style="margin-top:-6px">${esc(t("Want someone to know if you miss a dose? Invite a family member or friend. They're told only when a dose isn't marked, and see only what you choose."))}</p><div class="acts"><button data-a="backupInvite">${esc(t('Invite a backup person'))}</button></div>`
+  }</div></div>`;
+}
+// On your own Overview: get reminders on this phone, and (once you have medicines) a backup person.
+function soloCards() {
+  if (!isSelf()) return '';
+  const push = LIVE?.push,
+    needPush = push?.supported?.() && !push.on() && !push.blocked(),
+    others = S.team.some(x => x.name !== S.me && !/view|cared|recipient/i.test(x.role || ''));
+  return `${
+    needPush
+      ? `<section class="card since" aria-labelledby="soloP"><h2 id="soloP">${esc(t('Get your reminders on this phone'))}</h2><p style="margin:4px 0 10px">${esc(t("Turn on notifications and Footbridge reminds you when it's time for each medicine and appointment."))}</p><div class="acts"><button class="pri" data-a="pushOn">${esc(t('Turn on reminders'))}</button></div></section>`
+      : ''
+  }${
+    C.meds.length && !others && !C.soloBackupSeen
+      ? `<section class="card" aria-labelledby="soloB" style="margin-bottom:18px"><h2 id="soloB">${esc(t('Want someone to know if you miss a dose?'))}</h2><p style="margin:4px 0 10px">${esc(t("Invite a family member or friend as a backup. They're told only when a dose isn't marked, and see only what you choose."))}</p><div class="acts"><button data-a="backupInvite">${esc(t('Invite a backup person'))}</button><button class="ghost" data-a="soloBackupNo">${esc(t('Not now'))}</button></div></section>`
+      : ''
+  }`;
+}
 // Each tab's screen. Some live in later files (Team plan in together.js; notifications and
 // everyone's calendar in more.js); arrows look them up when the tab is opened.
 const R = {
@@ -681,7 +713,7 @@ const R = {
   goals: rGoals,
   meds: rMeds,
   msgs: rMsgs,
-  alerts: () => notifCard() + rAlerts(),
+  alerts: () => notifCard() + (isSelf() ? rAlertsSelf() : rAlerts()),
   info: rInfo,
   team: () => rTeam(),
 };

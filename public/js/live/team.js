@@ -39,14 +39,17 @@ export function createTeam(ctx) {
         .join('')}
       ${
         canInvite
-          ? `<label for="tRole">Invite someone as</label><select id="tRole">${INVITE_ROLES.map(([v, l]) => [
-              v,
-              v === 'recipient' && C.kind === 'child'
-                ? `${C.name} (their own screen)`
-                : v === 'caregiver' && C.kind === 'child'
-                  ? 'Parent or guardian: can change everything'
-                  : l,
-            ])
+          ? `<label for="tRole">Invite someone as</label><select id="tRole">${INVITE_ROLES.filter(
+              ([v]) => !(C.kind === 'self' && v === 'recipient'), // on your own profile, you're the one cared for
+            )
+              .map(([v, l]) => [
+                v,
+                v === 'recipient' && C.kind === 'child'
+                  ? `${C.name} (their own screen)`
+                  : v === 'caregiver' && C.kind === 'child'
+                    ? 'Parent or guardian: can change everything'
+                    : l,
+              ])
               .map(([v, l]) => `<option value="${v}" ${v === firstRole ? 'selected' : ''}>${esc(l)}</option>`)
               .join('')}</select>
       <fieldset class="split"><legend>They can see</legend><div class="chs" id="tSecs">${secBoxes(DEFAULT_SECTIONS[firstRole])}</div></fieldset>
