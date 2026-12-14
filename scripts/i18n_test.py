@@ -72,7 +72,7 @@ def crawl(p, hour):
                 for k in ["sugar", "weight"]:
                     pg.select_option("#vK", k); grab(f"{name} · health log ({k})")
                 pg.evaluate("() => { HS.kind = 'bp'; render(); }")
-        for a in ["newAppt", "newEvent", "newMed", "newChore", "newGoal", "display", "tabMore", "tabOrder", "shMeds", "hoNew"]:
+        for a in ["newAppt", "newEvent", "newMed", "newChore", "newGoal", "display", "tabMore", "tabOrder", "shMeds", "hoNew", "kidTypeOn"]:
             if pg.evaluate(f"() => typeof TX !== 'undefined' && !!TX['{a}'] || typeof HX !== 'undefined' && !!HX['{a}'] || !!document.querySelector('[data-a={a}]')"):
                 btn = pg.query_selector(f'[data-a="{a}"]')
                 try:

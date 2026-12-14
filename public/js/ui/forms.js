@@ -362,6 +362,22 @@ function displayForm() {
   addLayoutChoice();
 }
 
+// Letting a child type their own messages: a parent turns it on and agrees to the children's
+// notice that covers it. Recorded like the consent for adding a child (who, which wording, when).
+function kidTypeForm() {
+  openM(`<h2>${esc(t('Let {name} type their own messages?', { name: C.name }))}</h2><form id="fKt">
+  <p>${esc(t('{name} will be able to type messages and replies to the care team, as well as using quick messages. Messages go only to the care team, never to anyone outside it, and are removed automatically after 90 days.', { name: C.name }))}</p>
+  <div class="agree"><label class="chk"><input type="checkbox" id="kTc" required><span>${esc(t("I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Footbridge keeping the messages my child types, as it describes."))} <a href="/privacy#children" target="_blank" rel="noopener">${esc(t("Children's privacy notice"))}</a></span></label></div>
+  <div class="acts"><button type="button" data-a="close">Cancel</button><button class="pri">Turn on typing</button></div></form>`);
+  document.getElementById('fKt').onsubmit = e => {
+    e.preventDefault();
+    C.kidTyping = { by: S.me, at: Date.now(), version: CHILD_CONSENT_VERSION };
+    LIVE?.childConsent?.();
+    act(`${S.me} turned on typed messages for ${C.name}`);
+    closeM();
+    render();
+  };
+}
 // A parent or guardian confirms consent for a child profile made before consent was asked.
 function guardianForm() {
   openM(`<h2>${esc(t('A quick check about {name}', { name: C.name }))}</h2><form id="fGc">

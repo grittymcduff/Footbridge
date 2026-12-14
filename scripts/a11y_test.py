@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 BASE = "http://127.0.0.1:8787"
 AXE = (pathlib.Path(__file__).parent.parent / "node_modules/axe-core/axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
-FORMS = ["newAppt", "newEvent", "newMed", "newChore", "newGoal", "display", "hoNew"]
+FORMS = ["newAppt", "newEvent", "newMed", "newChore", "newGoal", "display", "hoNew", "kidTypeOn"]
 SIZES = {"phone": {"width": 390, "height": 844}, "desktop": {"width": 1280, "height": 900}}
 
 found = {}  # rule + target -> where first seen

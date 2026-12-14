@@ -195,7 +195,11 @@ function sentList() {
 }
 // Typing a message of their own, on the kid's and the person cared for's screens.
 const UP_MAX = 500;
+// A child can type messages only once a parent turns it on (Messages tab), agreeing to the
+// children's notice wording that covers it. Off by default: quick messages and quick replies only.
+const canType = (p = C) => !isKid(p) || !!p.kidTyping;
 function upBox() {
+  if (!canType()) return '';
   const kid = isKid();
   return `<label for="upTxt" class="uplbl">${kid ? 'Or type your own' : 'Your message'}</label><textarea id="upTxt" class="uptxt" rows="3" maxlength="${UP_MAX}" placeholder="${kid ? 'Type a message' : 'Type your message here'}"></textarea>
   <div class="nacts" style="margin-top:10px"><button class="big pri" data-a="upSend">${kid ? 'Send' : 'Send message'}</button></div>`;
@@ -203,6 +207,7 @@ function upBox() {
 // A reply box opens only when they ask for it, so a screen with several notes stays simple.
 const replyOpen = new Set();
 function replyBox(m) {
+  if (!canType()) return '';
   if (!replyOpen.has(m.id))
     return `<div class="nacts" style="margin-top:8px"><button class="big" data-a="upReplyOpen" data-id="${esc(m.id)}">${esc(t('Write back to {name}', { name: m.from }))}</button></div>`;
   return `<label for="rp-${esc(m.id)}" class="uplbl">${esc(t('Write back to {name}', { name: m.from }))}</label><textarea id="rp-${esc(m.id)}" class="uptxt" rows="2" maxlength="${UP_MAX}"></textarea>

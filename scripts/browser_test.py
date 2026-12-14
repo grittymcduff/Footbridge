@@ -434,6 +434,19 @@ with sync_playwright() as p:
     ok(wait_text(fam, "Can you pick me up?") and wait_text(fam, "2 of"), "The child's quick message and finished chore show up for the parent")
     fam.click("#cgMain [data-a=ackUp] >> nth=0"); fam.click("#vP")
     ok("Seen by" in fam.inner_text(".sentlist"), "Once a grown-up reads it, the child sees Seen by (name)")
+    # typing their own messages: off until a parent turns it on and agrees to the children's notice
+    ok(not fam.is_visible("#upTxt") and not fam.is_visible("[data-a=upReplyOpen]"), "A child can't type messages until a parent turns it on")
+    fam.click("#vC"); fam.click("[data-tab=msgs]"); fam.click("[data-a=kidTypeOn]"); fam.wait_for_selector("#fKt")
+    fam.click("#fKt .pri"); fam.wait_for_timeout(200)
+    ok(fam.is_visible("#fKt"), "Turning on typing needs the parent's consent")
+    fam.check("#kTc"); fam.click("#fKt .pri"); fam.wait_for_timeout(300)
+    ok(fam.evaluate("() => C.kidTyping?.version === CHILD_CONSENT_VERSION && !!C.kidTyping.by") and wait_text(fam, "Turned on by"),
+       "The parent's consent is recorded, and Messages says who turned typing on")
+    fam.click("#vP"); fam.fill("#upTxt", "Can I go to Maya's after school?"); fam.click("[data-a=upSend]")
+    fam.click("#vC"); fam.click("[data-tab=overview]")
+    ok(wait_text(fam, "Can I go to Maya's after school?"), "With typing on, the child's own message reaches the parent")
+    fam.click("[data-tab=msgs]"); fam.click("[data-a=kidTypeOff]"); fam.click("#vP")
+    ok(not fam.is_visible("#upTxt"), "A parent can turn typing off again")
     fam.click("#vC"); fam.click("[data-tab=overview]")
     # adding a child needs a parent's consent
     fam.click("#vC"); fam.evaluate("() => personForm()"); fam.check("#fP [name=nK][value=child]"); fam.fill("#nN", "Max")

@@ -5,23 +5,84 @@ const calDayLabel = (d, n, ne) =>
   d.toLocaleDateString(LOC(), { weekday: 'long', month: 'long', day: 'numeric' }) +
   (n ? ', ' + t(n === 1 ? '1 appointment' : '{n} appointments', { n }) : '') +
   (ne ? ', ' + t(ne === 1 ? '1 event' : '{n} events', { n: ne }) : '');
+// The one thing most worth knowing about someone right now, for their card at the top:
+// a dose to check, then what's later today, tomorrow and this week, then medicines and chores.
+function glanceNext(p) {
+  const now = new Date(),
+    hm = pad(now.getHours()) + ':' + pad(now.getMinutes()),
+    d = doses(today, p),
+    miss = d.filter(needsLook).length;
+  if (miss) return { warn: true, text: t(miss === 1 ? '1 dose to check' : '{n} doses to check', { n: miss }) };
+  const on = k => [
+    ...p.appts.filter(a => a.date === k).map(a => ({ title: t(a.title), time: a.time || '' })),
+    ...eventsOn(k, p).map(e => ({ title: t(e.title), time: e.time || '' })),
+  ];
+  const later = on(today)
+    .filter(x => !x.time || x.time >= hm)
+    .sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))[0];
+  if (later)
+    return {
+      text: later.time
+        ? t('{title} at {time}', { title: later.title, time: fmtT(later.time) })
+        : t('{title} today', { title: later.title }),
+    };
+  const tmr = on(ds(addD(T, 1)))[0];
+  if (tmr) return { text: t('{title} tomorrow', { title: tmr.title }) };
+  const wk = ds(addD(T, 7)),
+    soon = [
+      ...p.appts
+        .filter(a => a.date > today && a.date <= wk)
+        .map(a => ({ title: t(a.title), date: a.date, due: false })),
+      ...p.events
+        .map(e => ({ e, n: nextOcc(e, ds(addD(T, 2))) }))
+        .filter(x => x.n && x.n <= wk)
+        .map(x => ({ title: t(x.e.title), date: x.n, due: x.e.type === 'school' })),
+    ].sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (soon) {
+    const day = parseD(soon.date).toLocaleDateString(LOC(), { weekday: 'long' });
+    return { text: t(soon.due ? '{title} due {day}' : '{title} on {day}', { title: soon.title, day }) };
+  }
+  if (d.length) {
+    const tk = d.filter(x => x.st === 'ok');
+    if (tk.length === d.length) return { text: t('All medicines taken today') };
+    const last = tk.at(-1);
+    if (last) {
+      const h = +last.t.slice(0, 2);
+      return {
+        text: t(h < 12 ? 'Morning medicine taken' : h < 17 ? 'Afternoon medicine taken' : 'Evening medicine taken'),
+      };
+    }
+    const nx = d.find(x => x.st === 'up' || x.st === 'due');
+    if (nx) return { text: t('Next medicine at {time}', { time: fmtT(nx.t) }) };
+  }
+  if (isKid(p)) {
+    const left = choresOn(today, p).filter(c => !choreDone(today, c.id, p)).length;
+    if (left) return { text: t(left === 1 ? '1 chore left today' : '{n} chores left today', { n: left }) };
+  }
+  return { text: t('Nothing planned today') };
+}
 function glance() {
   if (S.people.length < 2) return '';
   return `<div class="glance" aria-label="Everyone you care for">${S.people
     .map(p => {
       const d = doses(today, p),
         tk = d.filter(x => x.st === 'ok').length,
-        miss = d.filter(needsLook).length,
-        low = p.meds.filter(m => daysLeft(m) <= 7).length,
-        nx = p.appts.filter(a => a.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+        low = p.meds.filter(m => daysLeft(m) <= 7).length;
       if (isKid(p)) {
         const ch = choresOn(today, p),
           dn = ch.filter(c => choreDone(today, c.id, p)).length,
           nu = p.msgs.filter(m => fromKid(m) && !m.ack).length;
-        return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b class="gav">${avatar(p.look?.avatar, 24)}${esc(p.name)}</b><span>${dn} of ${ch.length} chores done</span><span>${nu ? `<span class="warn">${nu} new message${nu > 1 ? 's' : ''}</span>` : 'No new messages'}</span></button>`;
+        const nx = glanceNext(p);
+        return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b class="gav">${avatar(p.look?.avatar, 24)}${esc(p.name)}</b><span class="gnext${nx.warn ? ' warn' : ''}">${esc(nx.text)}</span><span>${dn} of ${ch.length} chores done${nu ? ` · <span class="warn">${nu} new message${nu > 1 ? 's' : ''}</span>` : ''}</span></button>`;
       }
-      const nm = p.msgs.filter(m => fromKid(m) && !m.ack).length;
-      return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b>${esc(p.name)}</b>${nm ? `<span class="warn">${nm} new message${nm > 1 ? 's' : ''}</span>` : ''}<span>${tk} of ${d.length} doses taken${miss ? ` · <span class="warn">${miss} to check</span>` : ''}</span><span>${low ? `<span class="warn">${low} refill${low > 1 ? 's' : ''} due</span> · ` : ''}${nx ? 'Next: ' + esc(dayLbl(nx.date)) : 'No appointments'}</span>${headsUps(p).length ? `<span>${headsUps(p).length} heads-up${headsUps(p).length > 1 ? 's' : ''}</span>` : ''}</button>`;
+      const nm = p.msgs.filter(m => fromKid(m) && !m.ack).length,
+        gn = glanceNext(p),
+        bits = [
+          d.length ? esc(t('{n} of {total} doses taken', { n: tk, total: d.length })) : '',
+          low ? `<span class="warn">${low} refill${low > 1 ? 's' : ''} due</span>` : '',
+          nm ? `<span class="warn">${nm} new message${nm > 1 ? 's' : ''}</span>` : '',
+        ].filter(Boolean);
+      return `<button data-a="pickP" data-id="${p.id}" aria-current="${p.id === C.id}"><b>${esc(isSelf(p) ? t('Me') : p.name)}</b><span class="gnext${gn.warn ? ' warn' : ''}">${esc(gn.text)}</span>${bits.length ? `<span>${bits.join(' · ')}</span>` : ''}</button>`;
     })
     .join('')}</div>`;
 }
@@ -442,7 +503,12 @@ function rMsgs() {
     kid
       ? `<div class="card" style="margin-top:18px"><h2>${esc(C.name)}'s quick messages</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">One-tap messages ${esc(C.name)} can send you from their screen.</p>
     ${C.canned.map((q, i) => `<div class="ctc"><span>${esc(q)}</span><button class="ghost" data-a="delCanned" data-i="${i}">Remove</button></div>`).join('')}
-    <label for="cnN">Add one</label><input id="cnN" maxlength="60" placeholder="I'm at Jake's house"><div class="acts" style="margin-top:10px"><button data-a="addCanned">Add</button></div></div>`
+    <label for="cnN">Add one</label><input id="cnN" maxlength="60" placeholder="I'm at Jake's house"><div class="acts" style="margin-top:10px"><button data-a="addCanned">Add</button></div>
+    <h3 class="sinceh3">${esc(t('Typing their own messages'))}</h3>${
+      C.kidTyping
+        ? `<p class="muted" style="margin:0 0 8px;font-size:var(--fs-sm)">${esc(t('On. {name} can type messages and replies to the care team. Turned on by {who}, {when}.', { name: C.name, who: C.kidTyping.by, when: fmtStamp(C.kidTyping.at) }))}</p><button class="ghost" data-a="kidTypeOff">${esc(t('Turn off'))}</button>`
+        : `<p class="muted" style="margin:0 0 8px;font-size:var(--fs-sm)">${esc(t('Off. {name} can send only the quick messages above and quick replies. Turn this on to let them type their own messages to the care team.', { name: C.name }))}</p><button data-a="kidTypeOn">${esc(t('Turn on typing'))}</button>`
+    }</div>`
       : ''
   }</div>
   <div class="card"><h2>Conversation</h2>${C.msgs.length ? '' : '<p class="muted">No messages yet.</p>'}${C.msgs

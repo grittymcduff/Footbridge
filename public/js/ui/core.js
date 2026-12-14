@@ -39,7 +39,7 @@ const isKid = p => (p || C)?.kind === 'child';
 const isSelf = p => (p || C)?.kind === 'self';
 const selfProfile = () => S?.people?.find(p => p.kind === 'self');
 // Which children's privacy wording a parent agreed to (matches CHILD_CONSENT_VERSION in src/worker.js).
-const CHILD_CONSENT_VERSION = '2026-12-08';
+const CHILD_CONSENT_VERSION = '2026-12-13';
 const kidInfo = () => ({ School: '', Teacher: '', Allergies: '', Doctor: '', Notes: '' });
 const CANNED = [
   'Just got home from school',

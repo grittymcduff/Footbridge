@@ -303,9 +303,10 @@ a:focus-visible {
   padding-bottom: 4px;
 }
 .glance button {
-  flex: none;
+  flex: 1 1 0;
   text-align: start;
-  min-width: 200px;
+  min-width: 190px;
+  max-width: 300px;
   padding: 12px 14px;
   border-radius: var(--r-md);
   display: flex;
@@ -322,6 +323,11 @@ a:focus-visible {
 .glance span {
   font-size: var(--fs-sm);
   color: var(--mute);
+}
+.glance .gnext {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--fs-md);
 }
 .glance .warn {
   color: var(--coral);

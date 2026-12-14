@@ -935,7 +935,6 @@ window.ES_DICT = {
     'It won’t ask to be unlocked anymore.': 'Ya no va a pedir que lo desbloquees.',
     Refused: 'La rechazó',
     'Record what happened': 'Anotar lo que pasó',
-    '{n} doses to check': '{n} dosis por revisar',
     'not marked taken': 'no marcada como tomada',
     '{who} isn’t sure': '{who} no está seguro',
     '{med} at {time}: record what happened': '{med} a las {time}: anotar lo que pasó',
@@ -1428,8 +1427,39 @@ window.ES_DICT = {
     'Replied to {name}': 'Respuesta enviada a {name}',
     '{name} can write back or send you a message from their screen.':
       '{name} puede responder o enviarte un mensaje desde su pantalla.',
+    // --- a child typing their own messages (a parent turns it on)
+    'Typing their own messages': 'Escribir sus propios mensajes',
+    'On. {name} can type messages and replies to the care team. Turned on by {who}, {when}.':
+      'Activado. {name} puede escribir mensajes y respuestas al equipo de cuidado. Lo activó {who}, {when}.',
+    'Off. {name} can send only the quick messages above and quick replies. Turn this on to let them type their own messages to the care team.':
+      'Desactivado. {name} solo puede enviar los mensajes rápidos de arriba y respuestas rápidas. Actívalo para que pueda escribir sus propios mensajes al equipo de cuidado.',
+    'Turn on typing': 'Activar la escritura',
+    'Let {name} type their own messages?': '¿Dejar que {name} escriba sus propios mensajes?',
+    '{name} will be able to type messages and replies to the care team, as well as using quick messages. Messages go only to the care team, never to anyone outside it, and are removed automatically after 90 days.':
+      '{name} podrá escribir mensajes y respuestas al equipo de cuidado, además de usar los mensajes rápidos. Los mensajes van solo al equipo de cuidado, nunca a nadie fuera de él, y se borran solos a los 90 días.',
+    "I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Footbridge keeping the messages my child types, as it describes.":
+      'Soy el padre, la madre o el tutor legal de este niño. Leí el aviso de privacidad infantil y acepto que Footbridge guarde los mensajes que mi hijo escribe, como allí se describe.',
+    'Turn off': 'Desactivar',
+    // --- each person's card at the top: the one thing worth knowing now
+    '1 dose to check': '1 dosis por revisar',
+    '{n} doses to check': '{n} dosis por revisar',
+    '{title} at {time}': '{title} a las {time}',
+    '{title} today': '{title} hoy',
+    '{title} tomorrow': '{title} mañana',
+    '{title} due {day}': '{title} para el {day}',
+    '{title} on {day}': '{title} el {day}',
+    'All medicines taken today': 'Todas las medicinas de hoy tomadas',
+    'Morning medicine taken': 'Medicina de la mañana tomada',
+    'Afternoon medicine taken': 'Medicina de la tarde tomada',
+    'Evening medicine taken': 'Medicina de la noche tomada',
+    'Next medicine at {time}': 'Próxima medicina a las {time}',
+    '1 chore left today': 'Falta 1 tarea hoy',
+    '{n} chores left today': 'Faltan {n} tareas hoy',
+    'Nothing planned today': 'Nada planeado hoy',
   },
   patterns: [
+    [/^(.+) turned on typed messages for (.+)$/, '$1 activó los mensajes escritos para $2'],
+    [/^(.+) turned off typed messages for (.+)$/, '$1 desactivó los mensajes escritos para $2'],
     [/^(.+) handed off to (.+)$/, '$1 le pasó el relevo a $2'],
     [/^(.+) took over from (.+)$/, '$1 tomó el relevo de $2'],
     [/^(.+) called back the handoff to (.+)$/, '$1 retiró el relevo para $2'],

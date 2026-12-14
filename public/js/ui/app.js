@@ -460,6 +460,7 @@ document.addEventListener('click', e => {
       nb?.classList.add('pop');
     },
     upSend: () => {
+      if (!canType()) return;
       const box = document.getElementById('upTxt'),
         v = box?.value.trim();
       if (!v) return box?.focus();
@@ -478,6 +479,7 @@ document.addEventListener('click', e => {
       render();
     },
     upReply: () => {
+      if (!canType()) return;
       const m = C.msgs.find(x => x.id === id),
         box = document.getElementById('rp-' + id),
         v = box?.value.trim();
@@ -501,6 +503,12 @@ document.addEventListener('click', e => {
         m.ack = true;
         m.seenBy = S.me; // the child sees "Seen by (name)"
       }
+      render();
+    },
+    kidTypeOn: () => kidTypeForm(),
+    kidTypeOff: () => {
+      delete C.kidTyping;
+      act(`${S.me} turned off typed messages for ${C.name}`);
       render();
     },
     addCanned: () => {

@@ -34,7 +34,7 @@ const COOKIE = 'pl_session';
 const CONSENT_VERSION = '2026-12-04'; // bump when the consent wording changes
 // A parent or guardian's consent for a child's profile (COPPA). Recorded per adult: who agreed,
 // to which wording, and when. Nothing about the child is stored here.
-const CHILD_CONSENT_VERSION = '2026-12-08';
+const CHILD_CONSENT_VERSION = '2026-12-13';
 
 // ---------- small helpers ----------
 class HttpError extends Error {
