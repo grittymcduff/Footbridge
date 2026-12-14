@@ -34,9 +34,15 @@ export function createPush(ctx) {
       items.push({ subId: x.subId, body: await encryptPush(x.p256dh, x.auth, { url: '/', ...payload }) });
     await api.raw('POST', `/circles/${C.id}/push`, { items });
   }
-  // Reminders for the next day and a half, encrypted now and sent by the server at the right time.
-  // Any team member's device that can write keeps them up to date; each one replaces the whole set.
-  async function syncReminders(C) {
+  // Reminders for the next week, encrypted now and sent by the server at the right time (the
+  // server can't read the medicine list, so it can't schedule them itself). Any team member's
+  // device that can write keeps them up to date; each one replaces the whole set. A week means
+  // reminders keep coming even if nobody opens Footbridge for days, and a day before they'd
+  // run out the team gets a nudge to open it.
+  const HORIZON_DAYS = 7,
+    RESYNC_MS = 6 * 3600e3, // resend at least this often, even with nothing changed
+    lastSync = new Map(); // circle id -> { key, at }
+  async function syncReminders(C, force = false) {
     const e = entries.get(C.id);
     if (!e || e.circle.role === 'viewer' || !e.circle.can('core')) return;
     const ts = await targetsFor(C);
@@ -44,8 +50,22 @@ export function createPush(ctx) {
     const P = e.local,
       al = P.alerts || {},
       now = Date.now(),
-      until = now + 36 * 3600e3,
+      until = now + HORIZON_DAYS * 864e5,
       items = [];
+    // Skip the work when nothing that affects reminders changed since the last send.
+    const key = JSON.stringify([
+      PL.ds(new Date()),
+      P.name,
+      P.meds,
+      P.log,
+      P.logSt,
+      P.appts,
+      P.alerts,
+      P.prefs,
+      ts.map(x => x.subId + x.role + x.name),
+    ]);
+    const last = lastSync.get(C.id);
+    if (!force && last && last.key === key && now - last.at < RESYNC_MS) return;
     const rec = pickTargets(ts, 'recipient'),
       // The missed-dose alert goes to the people picked in Alerts (everyone if nobody is),
       // minus anyone who turned it off for themselves.
@@ -57,7 +77,7 @@ export function createPush(ctx) {
     const add = (list, at, tag, payload) => {
       if (at > now && at < until) for (const x of list) items.push({ x, at, tag, payload: { ...payload, tag } });
     };
-    for (let d = 0; d < 2; d++) {
+    for (let d = 0; d <= HORIZON_DAYS; d++) {
       const date = PL.ds(PL.addD(new Date(), d));
       for (const x of PL.doses(date, P)) {
         if (x.st === 'ok' || x.st === 'skip' || x.st === 'refused' || x.st === 'unsure') continue;
@@ -86,6 +106,15 @@ export function createPush(ctx) {
           body: `${PL.fmtT(a.time)}${a.place ? ' · ' + a.place : ''}`,
         });
       }
+    // The nudge before they run out, to the whole team.
+    if (items.length) {
+      const helpers = ts.filter(x => HELPERS.includes(x.role)),
+        endDay = new Date(until).toLocaleDateString('en-US', { weekday: 'long' });
+      add(helpers, until - 864e5, 'keep:', {
+        title: `${P.name}: reminders end ${endDay}`,
+        body: `Medicine and appointment reminders are set through ${endDay}. Open Footbridge on any team device to keep them going.`,
+      });
+    }
     const out = [];
     for (const it of items)
       out.push({
@@ -94,7 +123,8 @@ export function createPush(ctx) {
         tag: it.tag,
         body: await encryptPush(it.x.p256dh, it.x.auth, { url: '/', ...it.payload }),
       });
-    await api.raw('POST', `/circles/${C.id}/push`, { items: out, cancel: ['r:', 'miss:', 'a:'] });
+    await api.raw('POST', `/circles/${C.id}/push`, { items: out, cancel: ['r:', 'miss:', 'a:', 'keep:'] });
+    lastSync.set(C.id, { key, at: now });
   }
   setInterval(() => {
     for (const e of entries.values()) syncReminders(e.local).catch(() => {});
@@ -147,7 +177,7 @@ export function createPush(ctx) {
       targetsCache.clear();
     },
     notify: (C, to, payload) => notify(C, to, payload).catch(() => {}),
-    syncReminders: C => syncReminders(C).catch(() => {}),
+    syncReminders: (C, force) => syncReminders(C, force).catch(() => {}),
   };
   return push;
 }

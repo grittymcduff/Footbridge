@@ -397,6 +397,19 @@ ok(
   });
   const q = (await sarah.raw('POST', `/circles/${circle.id}/push`, { items: [], cancel: ['miss:2026-12-08'] })).out;
   ok(got.length === 1 && q.sent === 0, 'Reminders can be scheduled and cancelled without being sent');
+  // A week of reminders for a bigger family is well over the old 300-item cap
+  const week = Array.from({ length: 900 }, (_, i) => ({
+    subId: sub.id,
+    body,
+    fireAt: later + i * 60,
+    tag: `r:wk:${i}`,
+  }));
+  const wq = (await sarah.raw('POST', `/circles/${circle.id}/push`, { items: week })).out;
+  const wc = (await sarah.raw('POST', `/circles/${circle.id}/push`, { items: [], cancel: ['r:wk:'] })).out;
+  ok(
+    wq.queued === 900 && wq.sent === 0 && wc.sent === 0 && got.length === 1,
+    'A week of reminders (900 here) is queued in one go, and cancelled by tag',
+  );
   ok(
     await expectError(
       sarah.raw('POST', '/push/subscribe', { endpoint: 'http://evil.example/x', p256dh: 'a', auth: 'b' }),

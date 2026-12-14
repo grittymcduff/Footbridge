@@ -719,8 +719,9 @@ async function pushTargets(id, user, env) {
 async function pushNotify(req, id, user, env) {
   const me = await memberRow(env, id, user.id);
   if (me.role === 'viewer') throw new HttpError(403, 'View-only members cannot send notifications');
+  // A week of reminders for a bigger family can run to a few thousand items.
   const b = await body(req),
-    items = Array.isArray(b.items) ? b.items.slice(0, 300) : [],
+    items = Array.isArray(b.items) ? b.items.slice(0, 4000) : [],
     t = now(),
     stmts = [];
   if (Array.isArray(b.cancel))
@@ -732,12 +733,15 @@ async function pushNotify(req, id, user, env) {
         ),
       );
   let sent = 0;
-  for (const it of items) {
-    const sub = await env.DB.prepare(
-      'SELECT s.* FROM push_subs s JOIN members m ON m.user_id = s.user_id AND m.circle_id = ? WHERE s.id = ?',
+  // The team's devices, looked up once rather than per item.
+  const { results: subs } = await env.DB.prepare(
+      'SELECT s.* FROM push_subs s JOIN members m ON m.user_id = s.user_id AND m.circle_id = ?',
     )
-      .bind(id, String(it.subId))
-      .first();
+      .bind(id)
+      .all(),
+    byId = new Map(subs.map(s => [s.id, s]));
+  for (const it of items) {
+    const sub = byId.get(String(it.subId));
     if (!sub) continue;
     const bodyB64 = str(it.body, 6000, 'body'),
       at = Number(it.fireAt) || 0;
@@ -749,7 +753,7 @@ async function pushNotify(req, id, user, env) {
       );
     else if ((await sendPush(env, sub, bodyB64)) < 300) sent++;
   }
-  if (stmts.length) await env.DB.batch(stmts);
+  for (let i = 0; i < stmts.length; i += 500) await env.DB.batch(stmts.slice(i, i + 500));
   return json({ sent, queued: items.length - sent });
 }
 // Every minute: send reminders that are due.

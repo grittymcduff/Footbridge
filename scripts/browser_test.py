@@ -332,6 +332,19 @@ with sync_playwright() as p:
         if got: break
         time.sleep(0.25)
     ok(len(got) > 0 and got[0][0].get("Content-Encoding") == "aes128gcm" and b"covering" not in got[0][1], "Claiming a day sends James an encrypted notification")
+    # reminders are scheduled a week ahead, with a nudge to the team the day before they run out
+    sent = []
+    sarah.on("request", lambda r: sent.append(r.post_data_json) if r.method == "POST" and r.url.endswith("/push") and "cancel" in (r.post_data or "") else None)
+    # (missed-dose alerts go to everyone for this check; an earlier step pointed them elsewhere)
+    sarah.evaluate("async () => { const was = C.alerts; C.alerts = { ...(was || {}), escTo: null }; try { await LIVE.push.syncReminders(C, true); } finally { C.alerts = was; } }"); sarah.wait_for_timeout(1500)
+    body = sent[-1] if sent else {"items": []}
+    nowS = sarah.evaluate("Date.now() / 1000")
+    keepAt = [i["fireAt"] for i in body["items"] if i["tag"] == "keep:"]
+    later = [i for i in body["items"] if i["tag"] != "keep:" and i["fireAt"] - nowS > 2 * 86400]
+    ok(len(keepAt) > 0 and 5.9 < (keepAt[0] - nowS) / 86400 < 6.1 and len(later) > 0 and all(b"Lisinopril" not in str(i).encode() for i in body["items"]),
+       "Reminders are scheduled a week ahead (well past the old day and a half), with a heads-up a day before they run out, all encrypted")
+    n = len(sent); sarah.evaluate("async () => { const was = C.alerts; C.alerts = { ...(was || {}), escTo: null }; try { await LIVE.push.syncReminders(C); } finally { C.alerts = was; } }"); sarah.wait_for_timeout(800)
+    ok(len(sent) == n, "Nothing is resent when nothing about the reminders changed")
     srv.shutdown()
     sarah.click("[data-tab=alerts]"); ok(sarah.is_visible("#ntH"), "Alerts has a card to turn on notifications for this device")
 
