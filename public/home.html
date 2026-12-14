@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Footbridge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Footbridge: support for families caring for someone they love</title>
-<meta name="description" content="Support for families caring for someone they love: one safe, private place for their medicines, appointments, messages and important papers, with a big, simple screen made for them. Encrypted on your device, with no ads or tracking.">
+<title>Footbridge: look after the people you love, together</title>
+<meta name="description" content="One safe, private place for your family's calendars, medicines, messages and important papers, from kids with a busy week to a parent who needs more help, with a simple screen made for each of them. Encrypted on your device, with no ads or tracking.">
 <link rel="preload" href="/fonts/lexend-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/css/scene.css">
@@ -36,9 +36,18 @@ a{color:var(--ind)}
 .sky a{color:var(--ink)}
 .bar{display:flex;align-items:center;gap:14px;padding-block:18px;position:relative;z-index:2}
 .sky a.logo,.logo{display:flex;align-items:center;gap:10px;font:700 26px 'Source Serif 4',Georgia,serif;color:light-dark(var(--rye),#f3ebdd);text-decoration:none;margin-right:auto}
-.bar nav{display:flex;gap:20px}
+.bar nav{display:flex;gap:20px;align-items:center}
+.bar nav a,.who>button{line-height:1.4}
 .bar nav a{text-decoration:none;font-weight:700;font-size:16px;opacity:.88}
 .bar nav a:hover{opacity:1;text-decoration:underline}
+.who{position:relative}
+.who>button{background:none;border:0;padding:0;font:inherit;font-weight:700;font-size:16px;color:inherit;opacity:.88;cursor:pointer}
+.who>button::after{content:" ▾";font-size:.8em}
+.who>button:hover,.who>button[aria-expanded=true]{opacity:1;text-decoration:underline}
+.who ul{position:absolute;top:calc(100% + 10px);left:-14px;min-width:250px;margin:0;padding:8px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(27,52,71,.16);z-index:5}
+.who ul a{display:block;padding:9px 12px;border-radius:8px;opacity:1}
+.who ul a:hover{background:light-dark(#e4eef4,#1f3a50);text-decoration:none}
+.card[id]{scroll-margin-top:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:12px;font:600 17px Lexend,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap}
 .btn.gold{background:var(--btn);color:var(--on-btn);box-shadow:0 10px 24px rgba(27, 52, 71,.22)}
 .btn.gold:hover{background:light-dark(#24425a,#f8cb6e)}
@@ -46,18 +55,25 @@ a{color:var(--ind)}
 .btn.line:hover{background:light-dark(#e4eef4,#1f3a50)}
 .btn.sm{min-height:42px;padding:0 16px;font-size:15px}
 .lang{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:42px;padding:0 12px;font:600 15px Lexend,sans-serif;cursor:pointer}
-.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,6vw,72px) clamp(56px,8vw,96px);position:relative;z-index:1}
+.hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,6vw,72px) clamp(56px,8vw,96px);position:relative;z-index:1}
 .hero h1{font-size:clamp(40px,5.4vw,62px);letter-spacing:-.01em}
 .hero .nb{white-space:nowrap}
 .hero p.lead{font-size:clamp(19px,2vw,22px);color:var(--mute);margin:18px 0 28px;max-width:34em}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin:26px 0 0;padding:0;list-style:none;color:var(--mute);font-size:16px}
 .trust li::before{content:"✓ ";color:var(--ind);font-weight:700}
+.hero h1{font-size:clamp(34px,3.4vw,44px)}
+.hero h1 .nb{white-space:normal}
+.hero h1 .h1b{display:block;color:var(--ind);margin-top:.12em}
+.trustline{margin:14px 0 0;font-size:15px;color:var(--mute)}
+.tagline{margin:18px 0 0;font:italic 600 18px/1.4 'Source Serif 4',Georgia,serif;color:var(--mute)}
 .openclip{width:104px;height:104px;border-radius:23px;overflow:hidden;margin:0 0 22px;box-shadow:0 12px 28px rgba(27, 52, 71,.22)}
 .shots{position:relative;min-height:340px}
 .frame{position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 70px rgba(27, 52, 71,.25),0 0 0 1px light-dark(rgba(27, 52, 71,.08),rgba(255,255,255,.1))}
 .frame img{display:block;width:100%;height:auto}
 .shots .desk{width:100%}
+/* The phone sits low and inside the margin, so the family cards along the top stay visible. */
+@media (min-width:1100px){.hero .shots .phone{width:26%;right:0;bottom:-22%}}
 .shots .phone{position:absolute;width:34%;right:-4%;bottom:-14%;border-radius:22px;border:6px solid var(--rye)}
 
 section.band{padding-block:clamp(56px,8vw,96px)}
@@ -114,26 +130,25 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
 <div class="sky">
   <header class="wrap bar">
     <a class="logo" href="/" aria-label="Footbridge home"><img src="/img/icon.svg" width="40" height="40" alt="" style="border-radius:10px">Footbridge</a>
-    <nav aria-label="Page sections"><a href="#features" data-t="navFeatures">What it does</a><a href="#private" data-t="navPrivate">Privacy</a><a href="#family" data-t="navFamily">For families with kids</a></nav>
+    <nav aria-label="Page sections"><a href="#features" data-t="navFeatures">Features</a><a href="#private" data-t="navPrivate">Privacy &amp; Security</a><div class="who"><button type="button" id="whoB" aria-expanded="false" aria-controls="whoM" data-t="navWho">Who It's For</button><ul id="whoM" hidden><li><a href="#for-parents" data-t="wParents">Parents</a></li><li><a href="#for-caregivers" data-t="wCare">Caregivers</a></li><li><a href="#for-you" data-t="wYou">Individuals</a></li><li><a href="#for-generations" data-t="wGen">Multigenerational families</a></li></ul></div></nav>
     <button class="lang" id="lang" type="button" lang="es">Español</button>
     <a class="btn line sm signin" href="/signin" data-t="signIn">Sign in</a>
   </header>
   <section class="wrap hero" id="main" aria-labelledby="hH" tabindex="-1">
     <div>
       <div class="openclip" data-fbscene></div>
-      <h1 id="hH" data-t="h1"><span class="nb">Support for families</span> <span class="nb">caring for loved ones</span> <span class="nb">through hard times.</span></h1>
-      <p class="lead" data-t="lead">Footbridge gives you one safe, private place for their medicines, appointments, messages and important papers, shared with everyone who helps, and a big, simple screen just for them.</p>
+      <h1 id="hH" data-t="h1"><span class="nb">Caring for each other</span> <span class="nb">comes naturally.</span> <span class="h1b"><span class="nb">Keeping track</span> <span class="nb">of it all doesn't.</span></span></h1>
+      <p class="lead" data-t="lead">Footbridge brings medications, appointments, health records, documents, and conversations together in one private place — for you, your children, and everyone you care for.</p>
       <div class="ctas">
-        <a class="btn gold" href="/demo" data-t="see">Try the interactive demo</a>
-        <a class="btn line" href="/signin" data-t="start">Sign in or get started</a>
+        <a class="btn gold" href="/signin" data-t="start">Get started free</a>
+        <a class="btn line" href="/demo" data-t="see">See how it works</a>
       </div>
-      <ul class="trust">
-        <li data-t="t1">Encrypted on your device</li><li data-t="t2">No ads or tracking</li><li data-t="t3">Works on any phone, tablet or computer</li>
-      </ul>
+      <p class="trustline" data-t="trustline">No ads. No selling your data. You're in control.</p>
+      <p class="tagline" data-t="tagline">Private by design. Shared by choice.</p>
     </div>
     <div class="shots">
-      <div class="frame desk"><img src="/img/shot-cg.webp" width="2480" height="1640" data-alt="altCg" alt="The caregiver overview for Margaret: doses taken today, an upcoming birthday with a mail-by date, a refill reminder, and a summary of the people being cared for."></div>
-      <div class="frame phone"><img src="/img/shot-rec.webp" width="780" height="1560" data-alt="altRec" alt="Margaret's own screen on a phone: a large greeting, the time, and a message from Sarah with a big Got it button."></div>
+      <div class="frame desk"><img src="/img/shot-cg.webp" width="2480" height="1640" data-alt="altCg" alt="The family overview: Me, annual physical tomorrow. Emma, school health forms due Friday. Brady, dentist appointment at 3:00 pm. Mom, morning medicine taken, with her medicines for today below."></div>
+      <div class="frame phone"><img src="/img/shot-rec.webp" width="780" height="1560" data-alt="altRec" alt="Mom's own screen on a phone: Good morning, Mom, the date and time, and a message from Jordan with big Got it and Write back buttons."></div>
     </div>
   </section>
 </div>
@@ -142,7 +157,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
 <section class="band" id="features" aria-labelledby="fH">
   <div class="wrap">
     <p class="kicker" data-t="k1">For you, and anyone helping</p>
-    <h2 id="fH" data-t="fH">Everything about their care, all together</h2>
+    <h2 id="fH" data-t="fH">Everything your family needs, all together</h2>
     <p class="sub" data-t="fSub">Footbridge is complete when it's just you. And when a sibling, spouse, neighbor or home aide can pitch in, everyone sees the same up-to-date plan, and the person you care for isn't left out.</p>
     <div class="grid4">
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3 data-t="c1h">A shared calendar</h3><p data-t="c1p">Appointments, birthdays, holidays and visits, with heads-ups a few days ahead, like when to mail a birthday card so it arrives on time.</p></div>
@@ -157,7 +172,21 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
   </div>
 </section>
 
-<section class="band alt" aria-labelledby="tH">
+<section class="band alt" id="who" aria-labelledby="wH">
+  <div class="wrap">
+    <p class="kicker" data-t="k6">Who it's for</p>
+    <h2 id="wH" data-t="wH">Made for every kind of family</h2>
+    <p class="sub" data-t="wSub">Start with just yourself, or bring in everyone under your roof and anyone you look after from afar.</p>
+    <div class="grid4">
+      <div class="card" id="for-parents"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 20c.5-3.5 2.5-5.5 5-5.5s4.5 2 5 5.5M14 20c.3-2.4 1.5-3.8 3-3.8s2.7 1.4 3 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 data-t="w1h">Parents</h3><p data-t="w1p">Practices, school forms and chores on one calendar, plus a fun, locked-down screen for each child. Everyone knows what this week looks like.</p></div>
+      <div class="card" id="for-caregivers"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 data-t="w2h">Caregivers</h3><p data-t="w2p">Medicines, appointments and a big, simple screen for the person you look after, with siblings and aides on the same page.</p></div>
+      <div class="card" id="for-you"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 data-t="w3h">Individuals</h3><p data-t="w3p">Your own appointments, prescriptions and important papers, kept private and ready when you need them.</p></div>
+      <div class="card" id="for-generations"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 data-t="w4h">Multigenerational families</h3><p data-t="w4p">Kids, parents and grandparents in one place, so whoever is helping today can see what everyone needs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="tH">
   <div class="wrap split">
     <div>
       <p class="kicker" data-t="k2">For the person you care for</p>
@@ -170,18 +199,18 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
         <li data-t="tt4">Works on the tablet or phone they already have</li>
       </ul>
     </div>
-    <div class="frame phoneshot"><img src="/img/shot-rec.webp" width="780" height="1560" loading="lazy" data-alt="altRec2" alt="Margaret's screen: Good morning, Margaret, the date and time, text size buttons, and a message card."></div>
+    <div class="frame phoneshot"><img src="/img/shot-rec.webp" width="780" height="1560" loading="lazy" data-alt="altRec2" alt="Mom's screen: Good morning, Mom, the date and time, text size buttons, and a message from Jordan she can answer."></div>
   </div>
 </section>
 
 <section class="band private" id="private" aria-labelledby="pH">
   <div class="wrap">
     <p class="kicker" data-t="k3">Private by design</p>
-    <h2 id="pH" data-t="pH">Health details stay in the family</h2>
+    <h2 id="pH" data-t="pH">What's private stays in the family</h2>
     <p class="sub" data-t="pSub">Care information is personal. Footbridge is built so that only the people you invite can ever read it, not even us.</p>
     <div class="grid4">
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><h3 data-t="p1h">Encrypted on your device</h3><p data-t="p1p">Everything is scrambled before it leaves your phone or computer. Our server stores it but can't read it.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18L18 6" stroke="currentColor" stroke-width="2"/></svg></div><h3 data-t="p2h">No ads, no tracking</h3><p data-t="p2p">We never sell or share your information, show ads, or use tracking or analytics tools.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><h3 data-t="p1h">Encrypted on your device</h3><p data-t="p1p">Your care information is scrambled before it leaves your phone or computer. Our server stores it but can't read it.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18L18 6" stroke="currentColor" stroke-width="2"/></svg></div><h3 data-t="p2h">No ads, no tracking</h3><p data-t="p2p">We never sell or rent your information, show ads, or use tracking or analytics tools.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 data-t="p3h">Your permission first</h3><p data-t="p3p">We ask before you store any health information, and you can delete your account and data at any time.</p></div>
     </div>
     <p style="margin-top:24px"><a href="/privacy" data-t="pLink">Read the privacy policy</a></p>
@@ -236,23 +265,24 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
 
 <script>
 // Spanish text for this page. English is written in the HTML above.
-const ES={skip:'Saltar al contenido principal',navFeatures:'Qué hace',navPrivate:'Privacidad',navFamily:'Para familias con niños',signIn:'Iniciar sesión',
-h1:'<span class="nb">Apoyo para familias</span> <span class="nb">que cuidan a sus</span> <span class="nb">seres queridos</span> <span class="nb">en tiempos difíciles.</span>',
-lead:'Footbridge te da un lugar seguro y privado para sus medicinas, citas, mensajes y documentos importantes, compartido con todos los que ayudan, y una pantalla grande y sencilla solo para esa persona.',
-see:'Probar la demostración interactiva',start:'Iniciar sesión o empezar',t1:'Cifrado en tu dispositivo',t2:'Sin anuncios ni rastreo',t3:'Funciona en cualquier teléfono, tableta o computadora',
-altCg:'Resumen del cuidador para Margaret: dosis tomadas hoy, un cumpleaños próximo con fecha para enviar la tarjeta, un aviso de resurtido y un resumen de las personas que se cuidan.',
-altRec:'La pantalla de Margaret en un teléfono: un saludo grande, la hora y un mensaje de Sarah con un botón grande de Entendido.',
-k1:'Para ti y para quien te ayude',fH:'Todo sobre su cuidado, en un solo lugar',fSub:'Footbridge está completo aunque lo uses tú solo. Y cuando un hermano, la pareja, un vecino o un asistente puede ayudar, todos ven el mismo plan al día, y la persona que cuidas no se queda fuera.',
+const ES={skip:'Saltar al contenido principal',navFeatures:'Funciones',navPrivate:'Privacidad y seguridad',navWho:'Para quién es',wParents:'Padres y madres',wCare:'Cuidadores',wYou:'Personas individuales',wGen:'Familias multigeneracionales',signIn:'Iniciar sesión',
+h1:'<span class="nb">Cuidarnos unos a otros</span> <span class="nb">es natural.</span> <span class="h1b"><span class="nb">Estar al tanto de todo,</span> <span class="nb">no tanto.</span></span>',
+lead:'Footbridge reúne tus medicamentos, citas, información médica, documentos y conversaciones en un solo lugar privado. Para ti, tus hijos y las personas que cuidas.',trustline:'Sin anuncios. No vendemos tus datos. Tú tienes el control.',tagline:'Privado desde el diseño. Compartido si tú quieres.',
+see:'Mira cómo funciona',start:'Empieza gratis',t1:'Cifrado en tu dispositivo',t2:'Sin anuncios ni rastreo',t3:'Funciona en cualquier teléfono, tableta o computadora',
+altCg:'El resumen de la familia: Yo, examen físico anual mañana. Emma, formularios de salud de la escuela para el viernes. Brady, cita con el dentista a las 3:00 p. m. Mamá, medicina de la mañana tomada, con sus medicinas de hoy debajo.',
+altRec:'La pantalla de mamá en un teléfono: Buenos días, la fecha y la hora, y un mensaje de Jordan con botones grandes de Entendido y Responder.',
+k6:'Para quién es',wH:'Hecho para todo tipo de familia',wSub:'Empieza solo contigo, o suma a todos los que viven contigo y a quien cuidas a la distancia.',w1h:'Padres y madres',w1p:'Prácticas, formularios de la escuela y tareas en un solo calendario, y una pantalla divertida y bloqueada para cada hijo. Todos saben cómo viene la semana.',w2h:'Cuidadores',w2p:'Medicinas, citas y una pantalla grande y sencilla para la persona que cuidas, con hermanos y asistentes al tanto de todo.',w3h:'Personas individuales',w3p:'Tus propias citas, recetas y documentos importantes, privados y listos cuando los necesites.',w4h:'Familias multigeneracionales',w4p:'Niños, padres y abuelos en un solo lugar, para que quien ayude hoy vea lo que cada uno necesita.',
+k1:'Para ti y para quien te ayude',fH:'Todo lo que tu familia necesita, en un solo lugar',fSub:'Footbridge está completo aunque lo uses tú solo. Y cuando un hermano, la pareja, un vecino o un asistente puede ayudar, todos ven el mismo plan al día, y la persona que cuidas no se queda fuera.',
 c1h:'Un calendario compartido',c1p:'Citas, cumpleaños, días festivos y visitas, con avisos unos días antes, como cuándo enviar una tarjeta de cumpleaños para que llegue a tiempo.',
 c2h:'Medicinas y resurtidos',c2p:'Cada dosis con su hora, lo que se ha tomado y lo que no, y un aviso cuando una receta se está acabando.',
 c3h:'Mensajes que sí se ven',c3p:'Envía una nota a su pantalla y ve cuando toca "Entendido". Puede responderte o enviarte una nota propia, y en un teléfono, llamarte o escribirte con un solo toque.',
 c4h:'Un papel para cada quien',c5h:'Repartan la carga',c5p:'Aparta un día ("Yo me encargo del martes"), toma mandados de una lista compartida y dividan los gastos para que los hermanos sepan quién le debe a quién.',c6h:'Listos para urgencias',c6p:'Imprime una hoja de emergencia de una página para el refrigerador o la guantera, y un resumen con preguntas para llevar al médico.',c7h:'Papeles importantes, a salvo',c7p:'Guarda fotos de la tarjeta del seguro, el poder notarial y las voluntades anticipadas, cifradas para que solo tu equipo pueda abrirlas.',c8h:'Ponte al día en segundos',c8p:'"Desde tu última visita" muestra qué cambió, quién lo cambió y lo que necesita ayuda.',c4p:'Cuidadores, asistentes y familiares que solo miran tienen el acceso adecuado. Invita a cualquiera con un solo enlace.',
 k2:'Para la persona que cuidas',tH:'Una pantalla hecha para esa persona',tSub:'Sin menús que aprender. Su pantalla muestra solo lo importante de hoy, con letra grande y de alto contraste que puede agrandar aún más.',
 tt1:'Las medicinas de hoy, con un botón grande para marcar cada una como tomada',tt2:'Mensajes de la familia, con un claro "Entendido"',tt3:'Lo que viene, desde una cita médica hasta el cumpleaños de un nieto',tt4:'Funciona en la tableta o el teléfono que ya tiene',
-altRec2:'La pantalla de Margaret: Buenos días, Margaret, la fecha y la hora, botones de tamaño de letra y una tarjeta de mensaje.',
-k3:'Privado desde el diseño',pH:'Los datos de salud se quedan en la familia',pSub:'La información de cuidado es personal. Footbridge está hecho para que solo las personas que invitas puedan leerla, ni siquiera nosotros.',
-p1h:'Cifrado en tu dispositivo',p1p:'Todo se codifica antes de salir de tu teléfono o computadora. Nuestro servidor lo guarda, pero no puede leerlo.',
-p2h:'Sin anuncios ni rastreo',p2p:'Nunca vendemos ni compartimos tu información, no mostramos anuncios y no usamos herramientas de rastreo ni de análisis.',
+altRec2:'La pantalla de mamá: Buenos días, la fecha y la hora, botones de tamaño de letra y un mensaje de Jordan que puede responder.',
+k3:'Privado desde el diseño',pH:'Lo privado se queda en la familia',pSub:'La información de cuidado es personal. Footbridge está hecho para que solo las personas que invitas puedan leerla, ni siquiera nosotros.',
+p1h:'Cifrado en tu dispositivo',p1p:'Tu información de cuidado se codifica antes de salir de tu teléfono o computadora. Nuestro servidor la guarda, pero no puede leerla.',
+p2h:'Sin anuncios ni rastreo',p2p:'Nunca vendemos ni alquilamos tu información, no mostramos anuncios y no usamos herramientas de rastreo ni de análisis.',
 p3h:'Primero, tu permiso',p3p:'Te pedimos permiso antes de guardar cualquier información de salud, y puedes borrar tu cuenta y tus datos en cualquier momento.',
 pLink:'Lee la política de privacidad',
 k4:'Modo familia',kH:'¿Tienes hijos? También funciona para ellos.',kSub:'Agrega a un niño y Footbridge cambia a herramientas para la familia: prácticas y partidos en el calendario, tareas, y una pantalla divertida y bloqueada solo para ellos.',
@@ -262,7 +292,7 @@ k5:'Para empezar',sH:'Listo en unos minutos',s1b:'Agrega a la persona que cuidas
 s2b:'Invita al equipo',s2p:'Envía un enlace a familiares, amigos o un asistente, y elige lo que puede hacer cada uno.',s3b:'Prepara su pantalla',s3p:'Abre Footbridge en su tableta o teléfono para que vea su día de un vistazo.',
 soon:'<b>Ya disponible:</b> recordatorios y avisos como notificaciones en teléfonos, tabletas y computadoras. <b>Próximamente:</b> recordatorios por mensaje de texto y llamada, resúmenes por correo y sincronización con Google Calendar, para que los planes aparezcan en calendarios de pared como Skylight.',
 eH:'Compruébalo tú mismo',eSub:'Prueba la demostración con personas y datos de ejemplo. Nada de lo que hagas ahí se guarda, y no necesitas iniciar sesión.',see2:'Probar la demostración interactiva',signIn2:'Iniciar sesión',
-fHelp:'Cómo usar Footbridge',fPriv:'Política de privacidad',fKids:'Privacidad infantil',fContact:'Contacto',title:'Footbridge: apoyo para familias que cuidan a un ser querido'};
+fHelp:'Cómo usar Footbridge',fPriv:'Política de privacidad',fKids:'Privacidad infantil',fContact:'Contacto',title:'Footbridge: cuidemos juntos a quienes queremos'};
 const EN={},btn=document.getElementById('lang');
 document.querySelectorAll('[data-t]').forEach(e=>EN[e.dataset.t]=e.innerHTML);
 document.querySelectorAll('[data-alt]').forEach(e=>EN[e.dataset.alt]=e.alt);
@@ -279,6 +309,13 @@ function setLang(l){
 let lang='en';try{lang=localStorage.getItem('fb-lang')||(navigator.language||'').slice(0,2)}catch(e){}
 if(lang==='es')setLang('es');else btn.setAttribute('aria-label','Cambiar a español');
 btn.onclick=()=>setLang(document.documentElement.lang==='es'?'en':'es');
+// "Who It's For" menu: opens on click, closes on Escape, a click elsewhere, or picking a link.
+const whoB=document.getElementById('whoB'),whoM=document.getElementById('whoM');
+const whoSet=o=>{whoB.setAttribute('aria-expanded',o);whoM.hidden=!o};
+whoB.onclick=e=>{e.stopPropagation();whoSet(whoM.hidden)};
+whoM.onclick=e=>{if(e.target.closest('a'))whoSet(false)};
+document.addEventListener('click',e=>{if(!e.target.closest('.who'))whoSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!whoM.hidden){whoSet(false);whoB.focus()}});
 </script>
 </body>
 </html>

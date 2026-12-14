@@ -1,7 +1,7 @@
 {
   "name": "Footbridge",
   "short_name": "Footbridge",
-  "description": "Support for families caring for someone they love: medicines, appointments, messages and important papers in one safe place.",
+  "description": "Look after the people you love, together: calendars, medicines, messages and important papers in one safe place.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
