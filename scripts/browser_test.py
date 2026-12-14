@@ -534,9 +534,13 @@ with sync_playwright() as p:
     if hour <= 20:
         md.click("[data-tab=overview]"); md.click(".nextup [data-a=medSet]")
         ok(md.is_visible("#mtWarn") and "scheduled for" in md.inner_text("#mtWarn"), "Marking a dose taken hours early asks first")
-        md.click("[data-a=medSave]"); md.wait_for_timeout(200)
-        ok(md.is_visible("#mtWarn") and "Save anyway" in md.inner_text("[data-a=medSave]"), "Saving it early takes a second, deliberate tap")
-        md.click("[data-a=close]")
+        ok("Save anyway" in md.inner_text("[data-a=medSave]") and abs(md.evaluate("(() => { const [h, m] = document.getElementById('mtAt').value.split(':').map(Number), n = new Date(); return h * 60 + m - (n.getHours() * 60 + n.getMinutes()); })()")) <= 1,
+           "Saving it early takes a second, deliberate tap, with the time filled in as now")
+        md.click("[data-a=medSave]"); md.wait_for_timeout(300)
+        ok(not md.is_visible("#fMt") and md.evaluate("Object.values(PL.C.log||{}).some(d => Object.values(d).some(v => v && Math.abs(Date.now() - v) < 120e3))"),
+           "Save anyway records it as taken now")
+        # undo, so the checks below start from the same place
+        md.evaluate("() => { PL.C.log = {}; PL.render(); }")
     md.click("[data-tab=meds]"); md.click("td button.stb >> nth=0")
     ok(md.locator("#fMt [name=mtSt]").count() == 4 and md.is_visible("#mtNote"), "The dose dialog offers Taken, Not taken, Refused and Not sure, with a note")
     md.check("#fMt [name=mtSt][value=refused]"); md.fill("#mtNote", "Said it upsets her stomach"); md.click("[data-a=medSave]")

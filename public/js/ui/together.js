@@ -739,7 +739,8 @@ const hhmm = ms => {
   const x = new Date(ms);
   return pad(x.getHours()) + ':' + pad(x.getMinutes());
 };
-function medMarkForm(d, k, warn = '') {
+// hard: a problem that can't be saved past (a time that hasn't happened), so no "Save anyway".
+function medMarkForm(d, k, warn = '', hard = false) {
   const [mid, tm] = k.split('@'),
     m = C.meds.find(x => x.id === mid);
   if (!m) return;
@@ -755,7 +756,9 @@ function medMarkForm(d, k, warn = '') {
             : x.st === 'unsure'
               ? 'unsure'
               : 'ok',
-    defAt = x.at ? hhmm(x.at) : d === today && Date.now() >= x.dueAt - EARLY_MS ? hhmm(Date.now()) : tm,
+    // today: now (a time already past), so marking a later dose early asks about it rather than
+    // offering a time that hasn't happened yet; another day: its scheduled time
+    defAt = x.at ? hhmm(x.at) : d === today ? hhmm(Date.now()) : tm,
     opt = (v, l) =>
       `<label class="chk"><input type="radio" name="mtSt" value="${v}"${cur === v ? ' checked' : ''}${future && v === 'ok' ? ' disabled' : ''}> ${esc(t(l))}</label>`;
   const recorded =
@@ -769,7 +772,7 @@ function medMarkForm(d, k, warn = '') {
   <label for="mtNote">${esc(t('Note (optional)'))}</label><input id="mtNote" maxlength="200" value="${esc(x.note || '')}" placeholder="${esc(t('For example: took it with lunch instead'))}">
   ${future ? `<p class="muted">${esc(t("This day hasn't come yet, so it can't be marked taken."))}</p>` : ''}
   <p class="warnbox" id="mtWarn" role="alert"${warn ? '' : ' hidden'}>${esc(warn)}</p>
-  <div class="acts"><button type="button" data-a="close">Cancel</button>${x.at || ['skip', 'refused', 'unsure'].includes(x.st) ? `<button type="button" data-a="medSet" data-d="${d}" data-k="${k}" data-v="clear">Clear</button>` : ''}<button type="button" class="pri" data-a="medSave"${warn ? ' data-sure="1"' : ''}>${esc(warn ? t('Save anyway') : t('Save'))}</button></div></form>`);
+  <div class="acts"><button type="button" data-a="close">Cancel</button>${x.at || ['skip', 'refused', 'unsure'].includes(x.st) ? `<button type="button" data-a="medSet" data-d="${d}" data-k="${k}" data-v="clear">Clear</button>` : ''}<button type="button" class="pri" data-a="medSave"${warn && !hard ? ' data-sure="1"' : ''}>${esc(warn && !hard ? t('Save anyway') : t('Save'))}</button></div></form>`);
   const sync = () => {
     const v = document.querySelector('#fMt [name=mtSt]:checked')?.value;
     document.getElementById('mtAtRow').hidden = v !== 'ok';
@@ -793,7 +796,7 @@ function medSave(b) {
     when.setHours(h, mi, 0, 0);
     at = +when;
     if (at > Date.now() + 60e3)
-      return medMarkForm(d, k, t("That time hasn't happened yet. Enter when it was actually taken."));
+      return medMarkForm(d, k, t("That time hasn't happened yet. Enter when it was actually taken."), true);
     if (b.dataset.sure !== '1') {
       if (x.dueAt - at > EARLY_MS)
         return medMarkForm(
