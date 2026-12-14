@@ -1,7 +1,7 @@
 {
   "name": "Footbridge",
   "short_name": "Footbridge",
-  "description": "Look after the people you love, together: calendars, medicines, messages and important papers in one safe place.",
+  "description": "Medications, appointments, health records, documents and conversations in one private place, for you and everyone you care for.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

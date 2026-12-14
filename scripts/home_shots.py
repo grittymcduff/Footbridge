@@ -1,5 +1,5 @@
 # The home page previews: the family overview and Mom's own screen, same household, same morning,
-# taken from the real demo with a sample family. # Marketing shot of the caregiver overview for a multi-generation family, taken from the real demo.
+# taken from the real demo with a sample family.
 import datetime, sys
 from playwright.sync_api import sync_playwright
 # Run `npm run dev` first, then: python3 scripts/home_shots.py  (writes public/img/shot-cg.webp and shot-rec.webp)
