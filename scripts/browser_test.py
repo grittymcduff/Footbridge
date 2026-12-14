@@ -517,7 +517,10 @@ with sync_playwright() as p:
     # --- feedback round: dose correction, undo, per-event claims, lock owner, colors ---
     fb = page("feedback"); fb.goto(BASE + "/demo"); fb.wait_for_selector("[data-tab=meds]")
     fb.click("[data-tab=meds]"); fb.click("td button.stb >> nth=0"); fb.click("[data-a=medSave]")
+    # saving either closes the dialog or shows a warning to confirm; wait for one, not a fixed moment
+    fb.wait_for_function("() => !document.getElementById('modal').classList.contains('on') || !document.getElementById('mtWarn')?.hidden")
     if fb.is_visible("#mtWarn"): fb.click("[data-a=medSave]")
+    fb.wait_for_function("() => !document.getElementById('modal').classList.contains('on')")
     ok(fb.evaluate("Object.values(PL.C.logBy||{}).some(d=>Object.values(d).includes('Sarah'))") and fb.is_visible(".key"), "A caregiver can mark a dose taken, and it records who did")
     n0 = fb.evaluate("PL.C.meds.length"); fb.click("[data-a=delMed] >> nth=0"); fb.click("[data-a=delMedOk]")
     ok(fb.evaluate("PL.C.meds.length") == n0 - 1 and fb.is_visible("#undoBar"), "Removing a medicine asks first, then offers Undo")
