@@ -110,6 +110,31 @@ export function createApi({ base = '', fetchFn = globalThis.fetch.bind(globalThi
       return c;
     },
 
+    // A family conversation between two people this person cares for. It has one key (core) and
+    // no recovery code: anyone in it on a new device gets it by approving that device as usual.
+    async createLink(initialData) {
+      const { out } = await call('POST', '/circles', { kind: 'link' });
+      const c = new Circle(api, out.id);
+      c.role = 'owner';
+      c.sections = [...SECTIONS];
+      c.version = out.version;
+      c.data = {};
+      c.kind = 'link';
+      c.setKey('core', 1, await newSectionKey());
+      await c.putKeys([{ deviceId: api.device.id, pub: api.device.pub, section: 'core' }]);
+      await c.save(() => initialData);
+      return c;
+    },
+    // Add one of the two people, then hand the conversation's key to the devices they already
+    // use in their own care circle (the ones that circle has let in).
+    async addLinkMember(link, userId, viaCircle) {
+      await call('POST', `/circles/${link.id}/link-members`, { userId, via: viaCircle.id });
+      await link.load();
+      const devs = (viaCircle.members.find(m => m.userId === userId)?.devices || []).filter(d => d.admitted);
+      if (devs.length) await link.putKeys(devs.map(d => ({ deviceId: d.id, pub: d.pubkey, section: 'core' })));
+      await link.load();
+    },
+
     // An invite link carries the keys for the sections the new person may see,
     // sealed with a secret that stays after the # in the link.
     async invite(circle, role, origin, sections = DEFAULT_SECTIONS[role] || ['core'], ttlDays = 7) {
@@ -227,6 +252,7 @@ export class Circle {
     this.sections = out.sections || ['core'];
     this.recoveryPub = out.recoveryPub;
     this.rotatePending = !!out.rotatePending;
+    this.kind = out.kind || null;
     const dev = this.api.device;
     for (const r of out.keys || []) {
       if (!dev || r.deviceId !== dev.id || this.all[`${r.section}:${r.epoch}`]) continue;

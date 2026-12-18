@@ -18,11 +18,13 @@ export function createPush(ctx) {
   // to: 'team' (every helper but me), 'recipient', or one helper as { userId } or { name }.
   const pickTargets = (list, to) =>
     list.filter(x =>
-      to === 'recipient'
-        ? x.role === 'recipient'
-        : x.userId !== ctx.user.id &&
-          HELPERS.includes(x.role) &&
-          (to?.userId ? x.userId === to.userId : to?.name ? x.name === to.name : true),
+      to === 'other' // in a family conversation: the other person in it
+        ? x.role === 'recipient' && x.userId !== ctx.user.id
+        : to === 'recipient'
+          ? x.role === 'recipient'
+          : x.userId !== ctx.user.id &&
+            HELPERS.includes(x.role) &&
+            (to?.userId ? x.userId === to.userId : to?.name ? x.name === to.name : true),
     );
   async function notify(C, to, payload) {
     const e = entries.get(C.id);
@@ -43,6 +45,7 @@ export function createPush(ctx) {
     RESYNC_MS = 6 * 3600e3, // resend at least this often, even with nothing changed
     lastSync = new Map(); // circle id -> { key, at }
   async function syncReminders(C, force = false) {
+    if (C.kind === 'link') return; // a family conversation has no reminders
     const e = entries.get(C.id);
     if (!e || e.circle.role === 'viewer' || !e.circle.can('core')) return;
     const ts = await targetsFor(C);

@@ -16,6 +16,7 @@ function custRefresh(b) {
 function render() {
   if (!S && !LIVE) return;
   if (C) pruneKidMsgs(C); // still starting: nothing to show until the demo or the signed-in app is ready
+  if (S?.links) pruneLinkMsgs();
   const sk = document.getElementById('skipL');
   if (sk) sk.href = view === 'p' ? '#parent' : '#cgMain';
   rGate();
@@ -490,6 +491,71 @@ document.addEventListener('click', e => {
       if (m) m.ack = true;
       replyOpen.delete(id);
       toast(t('Sent'), t('Replied to {name}', { name: m?.from || '' }));
+      render();
+    },
+    famRead: () => {
+      tab = 'msgs';
+      render();
+    },
+    famOn: () => {
+      const P = S.people.find(p => p.id === document.getElementById('famWho')?.value);
+      if (!P) return;
+      // A child in the conversation: the parent confirms first, as for typed messages.
+      if (isKid(C) || isKid(P)) return famKidForm(P);
+      famConnect(P, b);
+    },
+    famOff: async () => {
+      if (b.dataset.sure !== '1') {
+        b.dataset.sure = '1';
+        b.textContent = t('Tap again to turn off and delete their messages');
+        return;
+      }
+      const l = (S.links || []).find(x => x.id === b.dataset.l);
+      if (!l) return;
+      b.disabled = true;
+      try {
+        if (LIVE) await LIVE.disconnect(l.id);
+        else S.links = S.links.filter(x => x.id !== l.id);
+        act(`${S.me} turned off messages between ${l.a.name} and ${l.b.name}`);
+      } catch (e) {
+        toast(t('That did not work'), e.message);
+      }
+      save();
+      render();
+    },
+    famOpen: () => {
+      famOpen.add(b.dataset.l);
+      render();
+      document.getElementById('fm-' + b.dataset.l)?.focus();
+    },
+    famClose: () => {
+      famOpen.delete(b.dataset.l);
+      render();
+    },
+    famSend: () => {
+      const l = (S.links || []).find(x => x.id === b.dataset.l),
+        box = document.getElementById('fm-' + b.dataset.l),
+        v = box?.value.trim();
+      if (!l || !canType()) return;
+      if (!v) return box?.focus();
+      famSend(l, v.slice(0, UP_MAX));
+      famOpen.delete(l.id);
+      toast(t('Sent'), t('{name} will see it.', { name: otherIn(l).name }));
+      render();
+    },
+    famQuick: () => {
+      const l = (S.links || []).find(x => x.id === b.dataset.l);
+      if (!l) return;
+      famSend(l, t(b.dataset.t));
+      toast(t('Sent'), t('{name} will see it.', { name: otherIn(l).name }));
+      render();
+    },
+    famSeen: () => {
+      const l = (S.links || []).find(x => x.id === b.dataset.l);
+      if (!l) return;
+      const me = sideIn(l);
+      l.msgs.forEach(m => m.side !== me && (m.seen = true));
+      save();
       render();
     },
     kidReply: () => {

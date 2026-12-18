@@ -517,7 +517,55 @@ function rMsgs() {
         ? `<div class="msg kidline"><b>${esc(m.from)}:</b> ${esc(m.text)}${m.re ? ` <span class="muted">(reply to "${esc(m.re)}")</span>` : ''}<br><span class="muted" style="font-size:var(--fs-sm)">${fmtStamp(m.ts)} · </span>${m.ack ? '<span class="st s-ok">Seen by you</span>' : `<button class="ghost" data-a="ackUp" data-id="${esc(m.id)}" style="min-height:32px;padding:2px 10px">Mark seen</button>`}</div>`
         : `<div class="msg">${esc(m.text)}<br><span class="muted" style="font-size:var(--fs-sm)">${esc(m.from)} · ${fmtStamp(m.ts)} · </span><span class="st ${m.ack ? 's-ok' : 's-due'}">${m.ack ? 'Seen' : 'Not seen yet'}</span></div>`,
     )
-    .join('')}</div></div>`;
+    .join('')}</div>${famReadCards()}</div>`;
+}
+// Caregivers can read a family conversation that someone they care for is in.
+function famReadCards() {
+  return linksFor()
+    .map(l => {
+      const me = sideIn(l),
+        o = otherIn(l);
+      return `<div class="card"><h2>${esc(t('{a} and {b}', { a: C.name, b: o.name }))}</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">${esc(t('Messages between them. You can read these because you help care for {name}.', { name: C.name }))}</p>
+      ${(l.msgs || []).length ? '' : `<p class="muted">${esc(t('No messages yet.'))}</p>`}${(l.msgs || [])
+        .slice(0, 30)
+        .map(
+          m =>
+            `<div class="msg${m.side === me ? '' : ' kidline'}"><b>${esc(m.from)}:</b> ${esc(m.text)}<br><span class="muted" style="font-size:var(--fs-sm)">${fmtStamp(m.ts)}${m.seen ? ` · ${esc(t('Seen'))}` : ''}</span></div>`,
+        )
+        .join('')}</div>`;
+    })
+    .join('');
+}
+// Care info: let this person and another person you care for message each other.
+let famPick = '';
+function famSetupCard() {
+  const mine = linksFor(),
+    live = LIVE?.linkable ? LIVE.linkable(C) : null,
+    others = live
+      ? live.others || []
+      : S.people.filter(p => p.id !== C.id && !mine.some(l => otherIn(l).circle === p.id) && !isSelf(p));
+  const list = mine
+    .map(l => {
+      const o = otherIn(l);
+      return `<div class="ctc"><span><b>${esc(t('{a} and {b}', { a: C.name, b: o.name }))}</b><br><span class="muted" style="font-size:var(--fs-sm)">${esc(t('Set up by {who}, {when}', { who: l.by || '', when: fmtStamp(l.at) }))}</span></span>
+      <span class="acts" style="margin:0"><button class="ghost" data-a="famRead">${esc(t('Read'))}</button><button class="ghost" data-a="famOff" data-l="${esc(l.id)}">${esc(t('Turn off'))}</button></span></div>`;
+    })
+    .join('');
+  let add = '';
+  if (live && !live.ok)
+    add = `<p class="muted" style="font-size:var(--fs-sm)">${esc(
+      live.why === 'screen'
+        ? t('{name} needs their own Footbridge screen first. Invite them in Care team as the person cared for.', {
+            name: C.name,
+          })
+        : t('Only an owner or caregiver can set this up.'),
+    )}</p>`;
+  else if (others.length)
+    add = `<div class="two"><div><label for="famWho">${esc(t('Let {name} message', { name: C.name }))}</label><select id="famWho">${others.map(p => `<option value="${esc(p.id)}"${famPick === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
+    <div class="acts" style="margin-top:10px"><button class="pri" data-a="famOn">${esc(t('Connect them'))}</button></div>`;
+  else if (!mine.length)
+    add = `<p class="muted" style="font-size:var(--fs-sm)">${esc(t('Add someone else you care for, with their own Footbridge screen, to connect them.'))}</p>`;
+  return `<div class="card"><h2>${esc(t('Family messages'))}</h2><p class="muted" style="margin-top:-6px;font-size:var(--fs-sm)">${esc(t('Two people you care for, like a grandparent and a grandchild, can send each other messages in Footbridge. Caregivers of either one can read them.'))}</p>${list}${add}</div>`;
 }
 function rInfo() {
   const kid = isKid();
@@ -558,6 +606,7 @@ function rInfo() {
   <div class="two"><div><label for="cN">Name</label><input id="cN"></div><div><label for="cR">Role</label><input id="cR"></div></div><label for="cP">Phone</label><input id="cP" inputmode="tel"><div class="acts" style="margin-top:10px"><button class="pri" data-a="addC">Add contact</button></div></div>`
       : ''
   }
+  ${isSelf() ? '' : famSetupCard()}
   ${
     LIVE
       ? LIVE.teamCard(C) + LIVE.devicesCard()

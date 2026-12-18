@@ -34,7 +34,7 @@ const COOKIE = 'pl_session';
 const CONSENT_VERSION = '2026-12-04'; // bump when the consent wording changes
 // A parent or guardian's consent for a child's profile (COPPA). Recorded per adult: who agreed,
 // to which wording, and when. Nothing about the child is stored here.
-const CHILD_CONSENT_VERSION = '2026-12-13';
+const CHILD_CONSENT_VERSION = '2026-12-18';
 
 // ---------- small helpers ----------
 class HttpError extends Error {
@@ -82,7 +82,7 @@ const str = (v, max, name) => {
 // ---------- first-run setup ----------
 // The database tables and the session-signing key are created automatically
 // the first time the server runs, so deploying needs no manual steps.
-const SCHEMA_VERSION = '7';
+const SCHEMA_VERSION = '8';
 // Columns added after the first release; each is applied once and "duplicate column" is ignored.
 const ALTERS = [
   'ALTER TABLE members ADD COLUMN sections TEXT',
@@ -90,6 +90,7 @@ const ALTERS = [
   'ALTER TABLE circles ADD COLUMN recovery_pub TEXT',
   'ALTER TABLE circles ADD COLUMN rotate_pending TEXT',
   'ALTER TABLE devices ADD COLUMN asked_at INTEGER',
+  'ALTER TABLE circles ADD COLUMN kind TEXT',
 ];
 let ready = null;
 function ensureReady(env) {
@@ -307,7 +308,8 @@ async function signInDev(req, env) {
 // ---------- account ----------
 async function getMe(user, env) {
   const { results } = await env.DB.prepare(
-    'SELECT circle_id AS id, role, display_name AS displayName FROM members WHERE user_id = ? ORDER BY joined_at, rowid',
+    `SELECT m.circle_id AS id, m.role, m.display_name AS displayName, c.kind
+      FROM members m JOIN circles c ON c.id = m.circle_id WHERE m.user_id = ? ORDER BY m.joined_at, m.rowid`,
   )
     .bind(user.id)
     .all();
@@ -424,16 +426,19 @@ function blob(b) {
 }
 async function createCircle(req, user, env) {
   const b = await body(req);
-  const rec = b.recoveryPub ? str(b.recoveryPub, 200, 'recoveryPub') : null;
+  const rec = b.recoveryPub ? str(b.recoveryPub, 200, 'recoveryPub') : null,
+    // 'link': a conversation between two people this person cares for (see addLinkMember)
+    kind = b.kind === 'link' ? 'link' : null;
   await requireConsent(env, user);
   const id = crypto.randomUUID(),
     t = now();
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO circles (id, created_by, created_at, recovery_pub) VALUES (?, ?, ?, ?)').bind(
+    env.DB.prepare('INSERT INTO circles (id, created_by, created_at, recovery_pub, kind) VALUES (?, ?, ?, ?, ?)').bind(
       id,
       user.id,
       t,
       rec,
+      kind,
     ),
     env.DB.prepare(
       "INSERT INTO members (circle_id, user_id, role, display_name, joined_at) VALUES (?, ?, 'owner', ?, ?)",
@@ -442,7 +447,38 @@ async function createCircle(req, user, env) {
       "INSERT INTO circle_data (circle_id, version, iv, ciphertext, updated_at, updated_by) VALUES (?, 0, '', '', ?, ?)",
     ).bind(id, t, user.id), // empty until the first save
   ]);
-  return json({ id, role: 'owner', version: 0 }, 201);
+  return json({ id, role: 'owner', version: 0, kind }, 201);
+}
+// A family conversation (a 'link' circle) holds two people someone cares for, so they can message
+// each other. Only someone who manages both can add them: the caller must own the link and be an
+// owner or caregiver where that person is the one cared for. They join as 'recipient'. The caller's
+// device then hands the key to the devices that person already uses.
+async function addLinkMember(req, id, user, env) {
+  const b = await body(req),
+    target = str(b.userId, 80, 'userId'),
+    via = str(b.via, 80, 'via');
+  const link = await env.DB.prepare('SELECT kind FROM circles WHERE id = ?').bind(id).first();
+  if (link?.kind !== 'link') throw new HttpError(400, 'Not a family conversation');
+  if ((await membership(env, id, user.id)) !== 'owner')
+    throw new HttpError(403, 'Only the person who set this up can add to it');
+  if (!CAN_INVITE.has(await membership(env, via, user.id).catch(() => null)))
+    throw new HttpError(403, 'You can only connect people you help care for');
+  const row = await env.DB.prepare(
+    'SELECT role, display_name AS displayName FROM members WHERE circle_id = ? AND user_id = ?',
+  )
+    .bind(via, target)
+    .first();
+  if (row?.role !== 'recipient') throw new HttpError(400, 'That person needs their own Footbridge screen first');
+  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM members WHERE circle_id = ? AND role = 'recipient'")
+    .bind(id)
+    .first();
+  if (count.n >= 2) throw new HttpError(400, 'A family conversation is between two people');
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO members (circle_id, user_id, role, display_name, joined_at) VALUES (?, ?, 'recipient', ?, ?)",
+  )
+    .bind(id, target, row.displayName, now())
+    .run();
+  return json({ added: true }, 201);
 }
 async function getCircle(req, id, user, env, url) {
   const me = await memberRow(env, id, user.id),
@@ -482,7 +518,7 @@ async function getCircle(req, id, user, env, url) {
         .all()
     : { results: [] };
   const circ = await env.DB.prepare(
-    'SELECT recovery_pub AS recoveryPub, rotate_pending AS rotatePending FROM circles WHERE id = ?',
+    'SELECT recovery_pub AS recoveryPub, rotate_pending AS rotatePending, kind FROM circles WHERE id = ?',
   )
     .bind(id)
     .first();
@@ -492,6 +528,7 @@ async function getCircle(req, id, user, env, url) {
     members,
     keys,
     recoveryPub: circ?.recoveryPub || null,
+    kind: circ?.kind || null,
     rotatePending: CAN_INVITE.has(role) && !!circ?.rotatePending,
   };
   // ?since=N lets the app poll cheaply: no blob when nothing has changed
@@ -1363,6 +1400,7 @@ async function route(req, env, ctx) {
     }
     if (m === 'DELETE' && at('circles', '*', 'members', '*', 'devices', '*'))
       return removeMemberDevice(id, p[3], p[5], user, env);
+    if (m === 'POST' && at('circles', '*', 'link-members')) return addLinkMember(req, id, user, env);
     if (at('circles', '*', 'members', '*'))
       return m === 'PATCH'
         ? changeMember(req, id, p[3], user, env)

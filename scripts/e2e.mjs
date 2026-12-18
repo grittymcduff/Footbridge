@@ -502,6 +502,64 @@ ok(
   );
 }
 
+// Family messages: two people Sarah cares for (Grandma and Grandpa, each with their own screen)
+// can message each other once Sarah connects them. Only someone who manages both can.
+{
+  const gma = await signIn('Gma ' + Date.now()),
+    gpa = await signIn('Gpa ' + Date.now()),
+    stranger = await signIn('Stranger ' + Date.now());
+  for (const a of [gma, gpa, stranger]) await agree(a);
+  const mk = async (who, name) => {
+    const c = await sarah.createCircle({ name, meds: [] });
+    const inv = parseInviteLink((await sarah.invite(c, 'recipient', 'https://x')).link);
+    await who.acceptInvite(inv.inviteId, inv.secret, name);
+    await c.load();
+    return c;
+  };
+  const cg = await mk(gma, 'Grandma'),
+    cp = await mk(gpa, 'Grandpa'),
+    gmaId = (await gma.me()).user.id,
+    gpaId = (await gpa.me()).user.id;
+  const link = await sarah.createLink({ kind: 'link', a: { circle: cg.id }, b: { circle: cp.id }, msgs: [] });
+  ok(
+    link.kind === 'link' || (await sarah.me()).circles.find(c => c.id === link.id)?.kind === 'link',
+    'A family conversation is its own kind of space',
+  );
+  ok(
+    await expectError(stranger.raw('POST', `/circles/${link.id}/link-members`, { userId: gmaId, via: cg.id }), 404),
+    "Someone outside it can't add people to it",
+  );
+  ok(
+    await expectError(sarah.raw('POST', `/circles/${link.id}/link-members`, { userId: gmaId, via: cp.id }), 400),
+    'Only the person cared for in that circle can be added from it',
+  );
+  ok(
+    await expectError(sarah.raw('POST', `/circles/${circle.id}/link-members`, { userId: gmaId, via: cg.id }), 400),
+    "People can't be added this way to an ordinary care circle",
+  );
+  await sarah.addLinkMember(link, gmaId, cg);
+  await sarah.addLinkMember(link, gpaId, cp);
+  ok(link.members.filter(m => m.role === 'recipient').length === 2, 'Both people are in the conversation');
+  ok(
+    await expectError(sarah.raw('POST', `/circles/${link.id}/link-members`, { userId: jamesId, via: circle.id }), 400),
+    'A family conversation is between two people only',
+  );
+  // Grandma's own device can read it and write to it straight away, with no approval step.
+  const gl = new link.constructor(gma, link.id);
+  await gl.load();
+  ok(!gl.locked && gl.data?.kind === 'link', "Grandma's device can open the conversation right away");
+  await gl.save(d => ({ ...d, msgs: [{ id: 'm1', side: 'a', from: 'Grandma', text: 'Hello!', ts: Date.now() }] }));
+  const pl = new link.constructor(gpa, link.id);
+  await pl.load();
+  ok(pl.data?.msgs?.[0]?.text === 'Hello!', "Grandpa's device reads Grandma's message");
+  ok(
+    await expectError(gma.raw('DELETE', `/circles/${link.id}`), 403),
+    'Only the person who set it up can delete the conversation',
+  );
+  await sarah.raw('DELETE', `/circles/${link.id}`);
+  ok(await expectError(gma.raw('GET', `/circles/${link.id}`), 404), 'Turning it off deletes it for both');
+}
+
 // Account deletion hands the circle to the next caregiver
 await sarah.raw('DELETE', '/me');
 const after = (await james.raw('GET', `/circles/${circle.id}`)).out;

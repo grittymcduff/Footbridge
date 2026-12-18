@@ -276,7 +276,9 @@ export function createTeam(ctx) {
     const b = ev.target.closest('[data-l="deleteMe"], [data-l="deleteMeOk"]');
     if (!b) return;
     if (b.dataset.l === 'deleteMe') {
-      const owned = [...entries.values()].filter(e => e.circle.role === 'owner').map(e => e.local.name);
+      const owned = [...entries.values()]
+        .filter(e => e.circle.role === 'owner' && e.local.kind !== 'link')
+        .map(e => e.local.name);
       PL.openM(`<h2>Delete your account?</h2><p>This signs you out and removes you from every care team. It can't be undone.</p>
         ${owned.length ? `<p>You own the care info for <b>${owned.map(esc).join(', ')}</b>. It passes to another caregiver on that team, or is deleted if there isn't one.</p>` : ''}
         <div class="acts"><button data-a="close">Keep my account</button><button class="pri" data-l="deleteMeOk" style="background:var(--coral)">Delete my account</button></div>`);

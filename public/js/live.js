@@ -75,6 +75,8 @@ export async function start(PL) {
 
   // ---------- data ----------
   function normalize(d, id) {
+    // a family conversation between two people, not a person
+    if (d.kind === 'link') return { ...d, id, msgs: d.msgs || [] };
     const p = Object.assign(PL.blankPerson(d.name || 'Someone', d.full || d.name || 'Someone', d.rel || ''), d);
     p.id = id;
     p.prefs ??= {};
@@ -83,11 +85,13 @@ export async function start(PL) {
     if (p.kind === 'child') PL.kidDefaults(p); // chores, check-ins, goals, achievements, theme
     return p;
   }
+  const isLink = e => e.local.kind === 'link';
   function setPeople() {
     const prev = S()?.cur;
-    const people = [...entries.values()].map(e => e.local);
+    const people = [...entries.values()].filter(e => !isLink(e)).map(e => e.local);
     PL.S = {
       people,
+      links: [...entries.values()].filter(isLink).map(e => e.local),
       cur: people.some(p => p.id === prev) ? prev : people[0]?.id,
       me: user?.displayName || 'Me',
       team: [],
@@ -167,13 +171,36 @@ export async function start(PL) {
           await addEntry(circle);
           locked = locked.filter(x => x.id !== c.id);
           setPeople();
-          PL.toast('Approved', `${entries.get(c.id).local.name}'s care info is available on this device.`);
+          if (!isLink(entries.get(c.id)))
+            PL.toast('Approved', `${entries.get(c.id).local.name}'s care info is available on this device.`);
           gateKey = '';
           PL.render();
         }
       } catch {}
     }
   }, 8000);
+
+  // A family conversation someone sets up while this app is open shows up without a reload.
+  async function findNewLinks() {
+    if (!user || document.hidden || !entries.size) return;
+    const me = await api.me().catch(() => null);
+    if (!me) return;
+    let added = false;
+    for (const c of me.circles)
+      if (c.kind === 'link' && !entries.has(c.id) && !locked.some(x => x.id === c.id)) {
+        const circle = await openCircle(c.id).catch(() => null);
+        if (circle && !circle.locked) {
+          await addEntry(circle);
+          added = true;
+        }
+      }
+    if (added) {
+      S().links = [...entries.values()].filter(isLink).map(e => e.local);
+      PL.render();
+    }
+  }
+  setInterval(findNewLinks, 30000);
+  document.addEventListener('visibilitychange', () => document.hidden || findNewLinks());
 
   // ---------- saving ----------
   function changed() {
@@ -274,8 +301,10 @@ export async function start(PL) {
         got = await e.circle.refresh();
       } catch (err) {
         if (err.status === 404) {
+          const wasLink = isLink(e);
           dropCircle(e.circle.id);
-          PL.toast('Removed', 'You no longer have access to a care circle.');
+          if (wasLink) PL.toast(t('Family messages'), t('A family conversation was turned off.'));
+          else PL.toast('Removed', 'You no longer have access to a care circle.');
           any = true;
         }
         continue;
@@ -303,6 +332,7 @@ export async function start(PL) {
     const s = S();
     if (!s) return;
     s.people = s.people.filter(p => p.id !== id);
+    s.links = (s.links || []).filter(l => l.id !== id);
     if (s.cur === id) s.cur = s.people[0]?.id;
     if (!s.people.length) step = 'home';
   }
@@ -342,7 +372,7 @@ export async function start(PL) {
       <form data-f="consent"><label class="agree"><input type="checkbox" required id="cHealth"> <span>I agree that ${esc(cfg.appName)} may store the health information I enter, as described in the <a href="/privacy#health" target="_blank" rel="noopener">privacy policy</a>. If I enter information about someone else, I have their permission or am authorized to manage their care.</span></label>
       <div class="sso" style="margin-top:14px"><button class="pri">Agree and continue</button><button type="button" class="ghost" data-l="signout">No thanks, sign out</button></div></form>`;
     // home: choose who to open, add someone, or unlock on this device
-    const people = [...entries.values()].map(e => e.local);
+    const people = [...entries.values()].filter(e => !isLink(e)).map(e => e.local);
     if (caredOnly())
       return `${logo}<h1 id="gH">Welcome, ${esc(user.displayName)}</h1>${noteHtml()}
       ${people.length ? `<div class="sso">${people.map(p => `<button class="pri" data-l="open" data-id="${esc(p.id)}">${esc(t('Open my screen'))}</button>`).join('')}</div>` : ''}
@@ -389,7 +419,7 @@ export async function start(PL) {
               ),
           ),
           owner = c.role === 'owner';
-        return `<li><b>${esc(mine?.joinedAt ? t('Someone you added on {date}', { date: when(mine.joinedAt) }) : t('Someone you help care for'))}</b>
+        return `<li><b>${esc(c.kind === 'link' ? t('A family conversation') : mine?.joinedAt ? t('Someone you added on {date}', { date: when(mine.joinedAt) }) : t('Someone you help care for'))}</b>
         <span>${esc(others.length ? t('Also on this team: {names}', { names: others.join(', ') }) : t('Nobody else is on this team.'))}</span>
         <span>${esc(can.length ? t('Can unlock it: {list}', { list: can.join('; ') }) : t('No device can unlock it anymore. Without its recovery code, it can only be removed.'))}</span>
         <button type="button" class="ghost" data-l="lockRm" data-id="${esc(c.id)}" data-owner="${owner ? 1 : ''}">${esc(owner ? t('Delete it') : t('Leave this team'))}</button></li>`;
@@ -510,7 +540,8 @@ export async function start(PL) {
         await addEntry(circle);
         locked = locked.filter(c => c.id !== id);
         setPeople();
-        PL.toast('Unlocked', `${entries.get(id).local.name}'s care info is available on this device.`);
+        if (!isLink(entries.get(id)))
+          PL.toast('Unlocked', `${entries.get(id).local.name}'s care info is available on this device.`);
       }
     } catch (e) {
       note = e.message || 'Something went wrong';
@@ -747,6 +778,57 @@ export async function start(PL) {
 
   PL.openPersonForm = (kind = 'adult') => personForm(kind);
 
+  // ---------- family conversations ----------
+  // Two people someone cares for can message each other, when the person setting it up manages
+  // both (owner or caregiver). An adult needs their own Footbridge screen (they're a 'recipient'
+  // member). A child may have no account, with their screen running under a parent's account:
+  // then the parent, who sets this up and is in the conversation, is how that screen reads it.
+  const MANAGE = ['owner', 'caregiver'];
+  const recipientOf = id => entries.get(id)?.circle.members?.find(m => m.role === 'recipient');
+  const ownScreen = id => entries.get(id)?.local.kind === 'child' || !!recipientOf(id);
+  function linkable(C) {
+    const e = entries.get(C.id);
+    if (!e || !MANAGE.includes(e.circle.role)) return { ok: false, why: 'manage' };
+    if (!ownScreen(C.id)) return { ok: false, why: 'screen' };
+    const taken = new Set(
+      S()
+        .links.filter(l => l.a?.circle === C.id || l.b?.circle === C.id)
+        .map(l => (l.a.circle === C.id ? l.b.circle : l.a.circle)),
+    );
+    const others = S().people.filter(
+      p => p.id !== C.id && !taken.has(p.id) && MANAGE.includes(entries.get(p.id)?.circle.role) && ownScreen(p.id),
+    );
+    return { ok: true, others };
+  }
+  async function connect(C, P) {
+    const a = entries.get(C.id),
+      b = entries.get(P.id);
+    if (!a || !b || !ownScreen(C.id) || !ownScreen(P.id))
+      throw new Error(t('Both people need their own Footbridge screen first.'));
+    const link = await api.createLink({
+      kind: 'link',
+      a: { circle: C.id, name: C.name },
+      b: { circle: P.id, name: P.name },
+      msgs: [],
+      by: user.displayName,
+      at: Date.now(),
+    });
+    for (const [e, id] of [
+      [a, C.id],
+      [b, P.id],
+    ]) {
+      const r = recipientOf(id); // a child may have their own account too, or use a parent's
+      if (r) await api.addLinkMember(link, r.userId, e.circle);
+    }
+    await addEntry(link);
+    S().links = [...entries.values()].filter(isLink).map(e => e.local);
+  }
+  async function disconnect(id) {
+    await api.raw('DELETE', `/circles/${id}`);
+    entries.delete(id);
+    S().links = S().links.filter(l => l.id !== id);
+  }
+
   const docs = createDocs(ctx);
   startDeviceApprovals(ctx, POLL_MS);
   const push = createPush(ctx);
@@ -762,6 +844,9 @@ export async function start(PL) {
     teamCard,
     devicesCard,
     createPerson,
+    linkable,
+    connect,
+    disconnect,
     childConsent: () => childConsent().catch(() => {}),
     confirmRemove,
     signOut,

@@ -57,6 +57,7 @@ function rKid() {
         return `<button data-a="kidSend" data-t="${esc(q)}"${s ? ' class="sent"' : ''}>${esc(q)}${s ? `<span class="sentmark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>${esc(t('Sent {time}', { time: kidTime(s.ts) }))}</span>` : ''}</button>`;
       })
       .join('')}</div>${upBox()}${sentList()}</div>
+  ${familyCards()}
   ${hero && ch.some(x => !choreDone(today, x.id)) ? `<div class="heroalert" role="status"><b>${esc(t('Hero needed nearby!'))}</b> ${esc(t('{n} missions left today', { n: ch.filter(x => !choreDone(today, x.id)).length }))}</div>` : ''}
   <div class="pcard"><h2>${hero ? esc(t('Missions today')) : 'My chores today'}</h2>${ch.length ? '' : '<p class="muted">No chores today. Nice!</p>'}${ch
     .map(c => {
@@ -280,4 +281,63 @@ function custForm() {
     )
     .join('')}</div>
   <div class="acts"><button class="pri" data-a="close">Done</button></div></div>`);
+}
+
+/* ---------- family messages ---------- */
+// Two people cared for, such as a grandparent and a grandchild, can message each other. A
+// caregiver who looks after both sets it up (Care info), and caregivers can read the
+// conversation. Messages are newest first; side 'a' or 'b' says who wrote each one.
+const linksFor = (p = C) => (S.links || []).filter(l => l.a?.circle === p.id || l.b?.circle === p.id);
+const sideIn = (l, p = C) => (l.a.circle === p.id ? 'a' : 'b');
+const otherIn = (l, p = C) => (l.a.circle === p.id ? l.b : l.a);
+const FAM_QUICK = ['Love you!', 'Thinking of you', 'Call me?', 'Good night!'];
+const famOpen = new Set(); // conversations with the typing box open
+function familyCards() {
+  return linksFor()
+    .map(l => {
+      const me = sideIn(l),
+        o = otherIn(l),
+        shown = (l.msgs || []).slice(0, 6).reverse(),
+        fresh = (l.msgs || []).some(m => m.side !== me && !m.seen);
+      const rows = shown.length
+        ? shown
+            .map(
+              m =>
+                `<li class="${m.side === me ? 'mine' : 'theirs'}${m.side !== me && !m.seen ? ' new' : ''}"><b>${esc(m.side === me ? t('Me') : m.from)}</b> ${esc(m.text)} <span class="muted">${kidTime(m.ts)}</span></li>`,
+            )
+            .join('')
+        : `<li class="muted">${esc(t('No messages yet. Say hello!'))}</li>`;
+      const typing = canType()
+        ? famOpen.has(l.id)
+          ? `<label for="fm-${esc(l.id)}" class="uplbl">${esc(t('Write to {name}', { name: o.name }))}</label><textarea id="fm-${esc(l.id)}" class="uptxt" rows="2" maxlength="${UP_MAX}"></textarea>
+            <div class="nacts" style="margin-top:8px"><button class="big ghost" data-a="famClose" data-l="${esc(l.id)}">${esc(t('Cancel'))}</button><button class="big pri" data-a="famSend" data-l="${esc(l.id)}">${esc(t('Send'))}</button></div>`
+          : `<div class="nacts" style="margin-top:8px"><button class="big" data-a="famOpen" data-l="${esc(l.id)}">${esc(t('Write to {name}', { name: o.name }))}</button></div>`
+        : '';
+      return `<section class="pcard famcard" aria-labelledby="fh-${esc(l.id)}"><h2 id="fh-${esc(l.id)}">${esc(t('Messages with {name}', { name: o.name }))}</h2>
+      <ul class="famlist">${rows}</ul>
+      ${fresh ? `<div class="nacts" style="margin:8px 0"><button class="big pri" data-a="famSeen" data-l="${esc(l.id)}">${esc(t('Got it'))}</button></div>` : ''}
+      <div class="kq" role="group" aria-label="${esc(t('Quick messages to {name}', { name: o.name }))}">${FAM_QUICK.map(q => `<button class="callb" data-a="famQuick" data-l="${esc(l.id)}" data-t="${esc(q)}">${esc(t(q))}</button>`).join('')}</div>
+      ${typing}</section>`;
+    })
+    .join('');
+}
+const kidIn = l => [l.a, l.b].some(x => isKid(S.people.find(p => p.id === x.circle) || {}));
+function famSend(l, text) {
+  const me = sideIn(l),
+    o = otherIn(l);
+  (l.msgs ??= []).unshift({ id: uid(), side: me, from: C.name, text, ts: Date.now(), seen: false });
+  l.msgs.forEach(m => m.side !== me && (m.seen = true)); // replying means they read it
+  l.msgs.splice(200); // keep the latest 200
+  // The other person's own devices get it; for a child, so do the parent's, since a child's
+  // screen may run under a parent's account.
+  const note = { title: C.name, body: text, tag: 'fam:' + l.id };
+  LIVE?.push?.notify(l, 'other', note);
+  if (isKid(S.people.find(p => p.id === o.circle) || {})) LIVE?.push?.notify(l, 'team', note);
+  save();
+}
+// Conversations a child is in follow the children's notice: messages go after 90 days.
+function pruneLinkMsgs() {
+  const cut = Date.now() - KID_MSG_DAYS * 864e5;
+  for (const l of S.links || [])
+    if (kidIn(l) && l.msgs?.some(m => m.ts < cut)) l.msgs.splice(0, l.msgs.length, ...l.msgs.filter(m => m.ts >= cut));
 }

@@ -14,7 +14,9 @@ function demoState() {
   try {
     s = JSON.parse(localStorage.getItem('fb-v2'));
   } catch (e) {}
-  return s && s.people && s.people.length ? s : sample();
+  s = s && s.people && s.people.length ? s : sample();
+  s.links ??= []; // family conversations between people cared for
+  return s;
 }
 const defAlerts = () => ({
   med: { push: true, text: false, call: false },

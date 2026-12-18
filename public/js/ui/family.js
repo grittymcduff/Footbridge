@@ -805,8 +805,38 @@ function sample() {
       { ts: Date.now() - h * 7, text: 'Ava finished "Make your bed"' },
     ],
   };
+  // Margaret and her granddaughter Ava can message each other; Sarah set it up and can read it.
+  const links = [
+    {
+      id: 'L1',
+      kind: 'link',
+      a: { circle: 'p1', name: 'Margaret' },
+      b: { circle: 'p3', name: 'Ava' },
+      by: 'Sarah',
+      at: Date.now() - 864e5 * 9,
+      msgs: [
+        {
+          id: 'lm2',
+          side: 'b',
+          from: 'Ava',
+          text: 'I got an A on my spelling test!',
+          ts: Date.now() - h * 2,
+          seen: false,
+        },
+        {
+          id: 'lm1',
+          side: 'a',
+          from: 'Margaret',
+          text: 'Good luck on your spelling test today, sweetheart!',
+          ts: Date.now() - h * 27,
+          seen: true,
+        },
+      ],
+    },
+  ];
   return {
     people: [a, b, c],
+    links,
     cur: 'p1',
     me: 'Sarah',
     team: [

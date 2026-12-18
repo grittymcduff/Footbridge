@@ -397,3 +397,44 @@ function guardianForm() {
     render();
   };
 }
+
+// Family messages: connect this person with another person you care for.
+async function famConnect(P, b) {
+  if (b) b.disabled = true;
+  try {
+    if (LIVE) await LIVE.connect(C, P);
+    else
+      (S.links ??= []).push({
+        id: uid(),
+        kind: 'link',
+        a: { circle: C.id, name: C.name },
+        b: { circle: P.id, name: P.name },
+        by: S.me,
+        at: Date.now(),
+        msgs: [],
+      });
+    act(`${S.me} let ${C.name} and ${P.name} message each other`);
+    toast(t('Connected'), t('{a} and {b} can now message each other.', { a: C.name, b: P.name }));
+  } catch (e) {
+    if (b) b.disabled = false;
+    toast(t('That did not work'), e.message);
+  }
+  save();
+  render();
+}
+// When a child is one of the two, a parent or guardian agrees to the children's notice first.
+function famKidForm(P) {
+  const kid = isKid(C) ? C : P,
+    other = kid === C ? P : C;
+  openM(`<h2>${esc(t('Let {a} and {b} message each other?', { a: kid.name, b: other.name }))}</h2><form id="fFk">
+  <p>${esc(t('{kid} will be able to send {other} quick messages, and type messages only if typing is on for {kid}. Nobody else can message {kid}. You and {kid}’s care team can read the whole conversation, and turning it off deletes it. Messages are removed automatically after 90 days.', { kid: kid.name, other: other.name }))}</p>
+  <div class="agree"><label class="chk"><input type="checkbox" id="fFkC" required><span>${esc(t("I'm this child's parent or legal guardian. I've read the children's privacy notice and agree to Footbridge keeping these messages, as it describes."))} <a href="/privacy#children" target="_blank" rel="noopener">${esc(t("Children's privacy notice"))}</a></span></label></div>
+  <div class="acts"><button type="button" data-a="close">Cancel</button><button class="pri">${esc(t('Connect them'))}</button></div></form>`);
+  document.getElementById('fFk').onsubmit = e => {
+    e.preventDefault();
+    kid.famConsent = { by: S.me, at: Date.now(), version: CHILD_CONSENT_VERSION, with: other.name };
+    LIVE?.childConsent?.();
+    closeM();
+    famConnect(P, null);
+  };
+}

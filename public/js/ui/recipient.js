@@ -30,7 +30,7 @@ function rParent() {
     })
     .join('')}
   ${simple ? simpleNext(nd, nx) : ''}
-  <div class="pcard upcard"><h2>Send a message</h2><p class="muted" style="margin:-4px 0 12px">${esc(t('Type a note and your care team will see it.'))}</p>${upBox()}${sentList()}</div>
+  ${familyCards()}<div class="pcard upcard"><h2>Send a message</h2><p class="muted" style="margin:-4px 0 12px">${esc(t('Type a note and your care team will see it.'))}</p>${upBox()}${sentList()}</div>
   ${(() => {
     if (simple) return '';
     const tev = eventsOn(today),
