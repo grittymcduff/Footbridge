@@ -8,6 +8,9 @@
   X-Content-Type-Options: nosniff
   Permissions-Policy: geolocation=(), camera=(), microphone=(), interest-cohort=()
   # no-transform also stops Cloudflare from adding its analytics script to pages.
-  Cache-Control: no-transform
+  # no-cache: browsers check for a newer copy on every load (a quick "not modified" when
+  # nothing changed), so after an update nobody keeps running old scripts, or a mix of old and new.
+  Cache-Control: no-cache, no-transform
 /fonts/*
-  Cache-Control: public, max-age=31536000, immutable
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable, no-transform
